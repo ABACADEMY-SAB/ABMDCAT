@@ -2080,7 +2080,7 @@ let practiceAnswers = [];
 // SHOW SECTION
 // ==========================================
 
-function showSection(sectionId, button) {
+function showSection(sectionId, button, skipLoad = false) {
 
     document
         .querySelectorAll(".section")
@@ -2120,9 +2120,9 @@ function showSection(sectionId, button) {
     }
 
     // Load test history when Test History is opened
-if (sectionId === "test-history") {
+if (sectionId === "test-history" && !skipLoad) {
     loadTestHistory();
-    }
+}
 
    // Load ranking tests when Ranking is opened
 if (sectionId === "ranking") {
@@ -2611,15 +2611,23 @@ async function startOnlineTest(testId) {
                 document.getElementById("submittedTestTitle").textContent =
                     test.title;
 
-                document.getElementById("reviewSubmittedTest").onclick = () => {
+                document.getElementById("reviewSubmittedTest").onclick = async () => {
 
-                    if (resultId) {
-                        loadTestReview(resultId);
-                    } else {
-                        alert("Result ID not found. Please refresh Test History.");
-                    }
+    if (resultId) {
 
-                };
+        // Open Test History without triggering another history load
+        showSection("test-history", null, true);
+
+        // Display the review
+        await loadTestReview(resultId);
+
+    } else {
+
+        alert("Result ID not found. Please refresh Test History.");
+
+    }
+
+};
 
                 document.getElementById("backToTests").onclick =
                     loadAvailableTests;
