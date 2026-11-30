@@ -5,6 +5,7 @@
 const db = require("../config/database");
 const Admin = require("../models/admin");
 const Settings = require("../models/settings");
+const jwt = require("jsonwebtoken");
 
 
 // =====================================
@@ -27,86 +28,60 @@ exports.dashboard = (req, res) => {
 
 exports.login = (req, res) => {
 
-    const {
-        username,
-        password
-    } = req.body;
-
+    const { username, password } = req.body;
 
     if (!username || !password) {
-
         return res.status(400).json({
             success: false,
             message: "Username and password are required"
         });
-
     }
 
+    Admin.login(username, password, (err, result) => {
 
-    Admin.login(
-        username,
-        password,
-        (err, result) => {
+        if (err) {
+            console.error("Admin login error:", err);
 
-            if (err) {
-
-                console.error(
-                    "Admin login error:",
-                    err
-                );
-
-                return res.status(500).json({
-                    success: false,
-                    message: "Database error",
-                    error: err.message
-                });
-
-            }
-
-
-            if (result.rows.length === 0) {
-
-                return res.status(401).json({
-                    success: false,
-                    message:
-                        "Invalid username or password"
-                });
-
-            }
-
-
-            const admin = result.rows[0];
-
-
-            return res.json({
-
-                success: true,
-
-                message:
-                    "Admin Login Successful",
-
-                admin: {
-
-                    id: admin.id,
-
-                    username:
-                        admin.username,
-
-                    fullname:
-                        admin.fullname,
-
-                    created_at:
-                        admin.created_at
-
-                }
-
+            return res.status(500).json({
+                success: false,
+                message: "Database error"
             });
-
         }
-    );
 
+        if (result.rows.length === 0) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username or password"
+            });
+        }
+
+        const admin = result.rows[0];
+
+        const token = jwt.sign(
+            {
+                id: admin.id,
+                username: admin.username,
+                role: "admin"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        return res.json({
+            success: true,
+            message: "Admin Login Successful",
+            token: token,
+            admin: {
+                id: admin.id,
+                username: admin.username,
+                fullname: admin.fullname,
+                created_at: admin.created_at
+            }
+        });
+
+    });
 };
-
+   
 
 // =====================================
 // ADMIN PROFILE
