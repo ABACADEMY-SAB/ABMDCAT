@@ -136,16 +136,16 @@ router.get(
 // IMPORTANT: Keep this LAST
 // =====================================
 
-router.get(
-    "/:id",
-    testController.getTestById
-);
-
 // Admin Official Test Report
 router.get(
     "/admin/report/:id",
     adminAuth,
     testController.getTestReport
+);
+
+router.get(
+    "/:id",
+    testController.getTestById
 );
 
 module.exports = router;
