@@ -4430,17 +4430,13 @@ document
                         ).value
                     ),
 
-                 start_time:
-    document.getElementById(
-        "testStartTime"
-    ).value ||
-    null,
+                 start_time: document.getElementById("testStartTime").value
+    ? new Date(document.getElementById("testStartTime").value).toISOString()
+    : null,
 
-end_time:
-    document.getElementById(
-        "testEndTime"
-    ).value ||
-    null,
+end_time: document.getElementById("testEndTime").value
+    ? new Date(document.getElementById("testEndTime").value).toISOString()
+    : null,
 
 status:
     document.getElementById(
