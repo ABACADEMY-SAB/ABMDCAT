@@ -2136,9 +2136,16 @@ async function loadAvailableTests() {
 
     if (!container) return;
 
+    // Clear previous countdown intervals
+    if (window.availableTestCountdownIntervals) {
+        window.availableTestCountdownIntervals.forEach(clearInterval);
+    }
+
+    window.availableTestCountdownIntervals = [];
+
     container.innerHTML = `
-        <h3>Online Tests</h3>
-        <p>Loading available tests...</p>
+        <h3 style="color:#168BCB;">Online Tests</h3>
+        <p style="color:#718096;">Loading available tests...</p>
     `;
 
     try {
@@ -2153,44 +2160,251 @@ async function loadAvailableTests() {
 
         if (tests.length === 0) {
             container.innerHTML = `
-                <h3>Online Tests</h3>
-                <p>No tests are available yet.</p>
+                <h3 style="color:#168BCB;">Online Tests</h3>
+                <div style="background:#F0F9FF;padding:22px;border-radius:14px;text-align:center;">
+                    <p style="color:#64748B;">No tests are available yet.</p>
+                </div>
             `;
             return;
         }
 
         container.innerHTML = `
-            <h3>Online Tests</h3>
+            <h3 style="color:#168BCB;">Online Tests</h3>
+            <p style="color:#64748B;margin-bottom:16px;">
+                Prepare yourself and complete your scheduled tests.
+            </p>
             <div id="availableTestsList"></div>
         `;
 
         const list = document.getElementById("availableTestsList");
 
-        tests.forEach(test => {
+        tests.forEach((test, index) => {
             const card = document.createElement("div");
-            card.className = "module";
-            card.style.marginTop = "12px";
 
-            const title = document.createElement("h4");
-            title.textContent = test.title || "Untitled Test";
+            card.className = "module";
+            card.style.cssText = `
+                margin-top:16px;
+                padding:18px;
+                border:1px solid #D8EDF9;
+                border-radius:16px;
+                background:#FFFFFF;
+                box-shadow:0 3px 12px rgba(20,120,180,0.07);
+            `;
+
+            const isPublished =
+                (test.status || "").toLowerCase() === "published";
+
+            const startDate = test.start_time
+                ? new Date(test.start_time)
+                : null;
+
+            const validStart =
+                startDate && !isNaN(startDate.getTime());
+
+            const now = new Date();
+
+            const isUpcoming =
+                isPublished && validStart && now < startDate;
+
+            const heading = document.createElement("h4");
+            heading.textContent = test.title || "Untitled Test";
+            heading.style.cssText = `
+                color:#168BCB;
+                font-size:18px;
+                margin:0 0 10px;
+            `;
 
             const details = document.createElement("p");
             details.textContent =
-                `Questions: ${test.total_questions || 0} | ` +
-                `Duration: ${test.duration_minutes || 0} minutes`;
+                `Questions: ${test.total_questions || 0}  |  Duration: ${test.duration_minutes || 0} minutes`;
 
-            const status = document.createElement("p");
-            status.textContent = `Status: ${test.status || "unknown"}`;
+            details.style.cssText = `
+                color:#64748B;
+                font-size:13px;
+                margin-bottom:12px;
+            `;
 
-            card.append(title, details, status);
+            card.append(heading, details);
 
-            if ((test.status || "").toLowerCase() === "published") {
-                const startButton = document.createElement("button");
-                startButton.type = "button";
-                startButton.textContent = "Start Test";
-                startButton.className = "button primary";
-                startButton.onclick = () => startOnlineTest(test.id);
-                card.appendChild(startButton);
+            if (isUpcoming) {
+
+                const upcomingBox = document.createElement("div");
+
+                upcomingBox.style.cssText = `
+                    background:linear-gradient(135deg,#EAF7FF,#F5FBFF);
+                    border:1px solid #C8E9FA;
+                    border-radius:13px;
+                    padding:15px;
+                    margin-top:12px;
+                `;
+
+                upcomingBox.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;">
+                        <strong style="color:#168BCB;font-size:14px;">
+                            UPCOMING TEST
+                        </strong>
+                        <span style="background:#D9F0FF;color:#147DB5;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700;">
+                            SCHEDULED
+                        </span>
+                    </div>
+
+                    <p style="color:#475569;font-size:12px;margin-bottom:12px;">
+                        Your test will be available in:
+                    </p>
+
+                    <div class="test-countdown"
+                        style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;">
+
+                        <div style="background:#FFFFFF;border-radius:9px;padding:10px 3px;text-align:center;">
+                            <div class="cd-days" style="font-size:23px;font-weight:800;color:#168BCB;">00</div>
+                            <div style="font-size:9px;color:#64748B;font-weight:700;">DAYS</div>
+                        </div>
+
+                        <div style="background:#FFFFFF;border-radius:9px;padding:10px 3px;text-align:center;">
+                            <div class="cd-hours" style="font-size:23px;font-weight:800;color:#168BCB;">00</div>
+                            <div style="font-size:9px;color:#64748B;font-weight:700;">HOURS</div>
+                        </div>
+
+                        <div style="background:#FFFFFF;border-radius:9px;padding:10px 3px;text-align:center;">
+                            <div class="cd-minutes" style="font-size:23px;font-weight:800;color:#168BCB;">00</div>
+                            <div style="font-size:9px;color:#64748B;font-weight:700;">MINUTES</div>
+                        </div>
+
+                        <div style="background:#FFFFFF;border-radius:9px;padding:10px 3px;text-align:center;">
+                            <div class="cd-seconds" style="font-size:23px;font-weight:800;color:#168BCB;">00</div>
+                            <div style="font-size:9px;color:#64748B;font-weight:700;">SECONDS</div>
+                        </div>
+                    </div>
+
+                    <div style="background:#FFFFFF;border-radius:9px;padding:10px;margin-top:12px;text-align:center;">
+                        <span style="font-size:12px;color:#64748B;">Test starts at</span>
+                        <div class="test-start-date" style="font-size:14px;font-weight:700;color:#168BCB;margin-top:3px;"></div>
+                    </div>
+                `;
+
+                const startDateText = upcomingBox.querySelector(".test-start-date");
+
+                startDateText.textContent = startDate.toLocaleString([], {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                });
+
+                const countdownButton = document.createElement("button");
+
+                countdownButton.type = "button";
+                countdownButton.textContent = "Available when countdown ends";
+                countdownButton.disabled = true;
+                countdownButton.style.cssText = `
+                    width:100%;
+                    margin-top:13px;
+                    padding:12px;
+                    border:0;
+                    border-radius:9px;
+                    background:#DCEEF8;
+                    color:#4685A5;
+                    font-weight:700;
+                    cursor:not-allowed;
+                `;
+
+                upcomingBox.appendChild(countdownButton);
+                card.appendChild(upcomingBox);
+
+                const daysEl = upcomingBox.querySelector(".cd-days");
+                const hoursEl = upcomingBox.querySelector(".cd-hours");
+                const minutesEl = upcomingBox.querySelector(".cd-minutes");
+                const secondsEl = upcomingBox.querySelector(".cd-seconds");
+
+                const updateCountdown = () => {
+                    const remaining = startDate.getTime() - Date.now();
+
+                    if (remaining <= 0) {
+                        daysEl.textContent = "00";
+                        hoursEl.textContent = "00";
+                        minutesEl.textContent = "00";
+                        secondsEl.textContent = "00";
+
+                        countdownButton.disabled = false;
+                        countdownButton.textContent = "Start Test";
+                        countdownButton.style.background = "#168BCB";
+                        countdownButton.style.color = "#FFFFFF";
+                        countdownButton.style.cursor = "pointer";
+
+                        countdownButton.onclick = () => {
+                            startOnlineTest(test.id);
+                        };
+
+                        return true;
+                    }
+
+                    const days = Math.floor(remaining / 86400000);
+                    const hours = Math.floor((remaining % 86400000) / 3600000);
+                    const minutes = Math.floor((remaining % 3600000) / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+
+                    daysEl.textContent = String(days).padStart(2, "0");
+                    hoursEl.textContent = String(hours).padStart(2, "0");
+                    minutesEl.textContent = String(minutes).padStart(2, "0");
+                    secondsEl.textContent = String(seconds).padStart(2, "0");
+
+                    return false;
+                };
+
+                if (!updateCountdown()) {
+                    const interval = setInterval(() => {
+                        if (updateCountdown()) {
+                            clearInterval(interval);
+                        }
+                    }, 1000);
+
+                    window.availableTestCountdownIntervals.push(interval);
+                }
+
+            } else {
+
+                const status = document.createElement("p");
+
+                status.style.cssText = `
+                    padding:10px;
+                    border-radius:9px;
+                    background:${isPublished ? "#EAF8F0" : "#F1F5F9"};
+                    color:${isPublished ? "#16834A" : "#64748B"};
+                    font-size:12px;
+                    font-weight:700;
+                `;
+
+                if (isPublished && validStart) {
+                    status.textContent =
+                        "TEST AVAILABLE — You can start now or continue with practice after the official period.";
+                } else {
+                    status.textContent =
+                        `Status: ${test.status || "Not published"}`;
+                }
+
+                card.appendChild(status);
+
+                if (isPublished) {
+                    const startButton = document.createElement("button");
+
+                    startButton.type = "button";
+                    startButton.textContent = "Start Test";
+                    startButton.className = "button primary";
+                    startButton.style.cssText = `
+                        width:100%;
+                        margin-top:10px;
+                        padding:12px;
+                        border-radius:9px;
+                        background:#168BCB;
+                        color:#FFFFFF;
+                        border:0;
+                        font-weight:700;
+                    `;
+
+                    startButton.onclick = () => {
+                        startOnlineTest(test.id);
+                    };
+
+                    card.appendChild(startButton);
+                }
             }
 
             list.appendChild(card);
@@ -2200,15 +2414,15 @@ async function loadAvailableTests() {
         console.error("Load tests error:", error);
 
         container.innerHTML = `
-            <h3>Online Tests</h3>
-            <p>Unable to load tests. Please try again later.</p>
+            <h3 style="color:#168BCB;">Online Tests</h3>
+            <p style="color:#DC2626;">Unable to load tests. Please try again later.</p>
             <button type="button" onclick="loadAvailableTests()">
                 Retry
             </button>
         `;
     }
 }
-  
+
 
 async function startOnlineTest(testId) {
 
@@ -2629,8 +2843,11 @@ async function startOnlineTest(testId) {
 
 };
 
-                document.getElementById("backToTests").onclick =
-                    loadAvailableTests;
+              document.getElementById("backToTests").onclick = () => {
+    clearInterval(timerInterval);
+    clearTimeout(saveTimer);
+    loadAvailableTests();
+};
 
             } catch (error) {
 
@@ -2682,14 +2899,30 @@ async function startOnlineTest(testId) {
         document.getElementById("backToTests").onclick =
             loadAvailableTests;
 
+        
         // =====================================
-        // OFFICIAL TEST COUNTDOWN
+        // ABMDCAT PREMIUM TEST COUNTDOWN
         // =====================================
+
+        const timerElement =
+            document.getElementById("onlineTestTimer");
+
+        timerElement.style.cssText = `
+            display:block;
+            text-align:center;
+            padding:18px 12px;
+            margin:15px 0;
+            border-radius:14px;
+            background:linear-gradient(135deg,#E5F4FF,#F2FAFF);
+            border:1px solid #C6E7F8;
+            color:#168BCB;
+            font-size:25px;
+            font-weight:800;
+            letter-spacing:1px;
+            box-shadow:0 3px 12px rgba(22,139,203,0.08);
+        `;
 
         function updateTimer() {
-
-            const timerElement =
-                document.getElementById("onlineTestTimer");
 
             if (!timerElement || !isOfficial) return;
 
@@ -2698,22 +2931,50 @@ async function startOnlineTest(testId) {
                 Math.floor((expiresAt - Date.now()) / 1000)
             );
 
-            const minutes = Math.floor(remaining / 60);
+            const hours = Math.floor(remaining / 3600);
+            const minutes = Math.floor((remaining % 3600) / 60);
             const seconds = remaining % 60;
 
-            timerElement.textContent =
-                `Time Remaining: ${minutes}:${String(seconds).padStart(2, "0")}`;
+            const formattedTime =
+                `${String(hours).padStart(2, "0")}:` +
+                `${String(minutes).padStart(2, "0")}:` +
+                `${String(seconds).padStart(2, "0")}`;
+
+            timerElement.innerHTML = `
+                <div style="font-size:11px;letter-spacing:2px;color:#527C96;margin-bottom:7px;">
+                    TIME REMAINING
+                </div>
+
+                <div style="font-size:30px;font-weight:800;color:#168BCB;">
+                    ${formattedTime}
+                </div>
+
+                <div style="font-size:10px;font-weight:500;color:#64869B;margin-top:7px;">
+                    ABMDCAT OFFICIAL TEST
+                </div>
+            `;
+
+            if (remaining <= 300 && remaining > 0) {
+                timerElement.style.background =
+                    "linear-gradient(135deg,#FFF7E8,#FFFDF5)";
+                timerElement.style.borderColor = "#F5D49B";
+            }
 
             if (remaining <= 0) {
 
                 clearInterval(timerInterval);
 
-                timerElement.textContent = "Time expired. Submitting...";
+                timerElement.innerHTML = `
+                    <div style="font-size:17px;color:#D97706;">
+                        Time expired
+                    </div>
+                    <div style="font-size:12px;color:#64748B;margin-top:5px;">
+                        Submitting your answers...
+                    </div>
+                `;
 
                 submitCurrentAttempt(true);
-
             }
-
         }
 
         if (isOfficial) {
@@ -2724,12 +2985,16 @@ async function startOnlineTest(testId) {
 
         } else {
 
-            document.getElementById("onlineTestTimer").textContent =
-                "Unlimited Practice";
+            timerElement.style.background = "#EAF6FD";
+            timerElement.style.color = "#168BCB";
+            timerElement.style.fontSize = "17px";
+            timerElement.style.letterSpacing = "0";
 
+            timerElement.textContent = "UNLIMITED PRACTICE";
         }
 
         renderQuestion();
+
 
     } catch (error) {
 
@@ -2758,8 +3023,6 @@ async function startOnlineTest(testId) {
             loadAvailableTests;
 
     }
-
-}
 
 
 // ==========================================
@@ -2804,6 +3067,7 @@ async function loadTestHistory() {
                     padding:25px;
                     text-align:center;
                     background:white;
+                    border:1px solid #bae6fd;
                     border-radius:12px;
                 ">
                     <h3 style="color:#0284c7;">
@@ -2829,6 +3093,32 @@ async function loadTestHistory() {
 
             const resultId = Number(test.result_id);
 
+            const attemptType =
+                test.attempt_type === "official"
+                    ? "Official Test"
+                    : "Practice Test";
+
+            const attemptStatus =
+                test.attempt_status === "auto_submitted"
+                    ? "Auto-submitted"
+                    : "Submitted";
+
+            const statusColor =
+                test.attempt_status === "auto_submitted"
+                    ? "#b45309"
+                    : "#15803d";
+
+            const attemptedDate = test.started_at
+                ? new Date(test.started_at).toLocaleString(
+                    "en-PK",
+                    {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Karachi"
+                    }
+                )
+                : "Not available";
+
             return `
                 <div style="
                     background:#ffffff;
@@ -2843,16 +3133,50 @@ async function loadTestHistory() {
                     <h3 style="
                         color:#0369a1;
                         font-size:18px;
-                        margin-bottom:15px;
+                        margin-bottom:12px;
                     ">
                         ${title}
                     </h3>
+
+                    <div style="
+                        display:flex;
+                        flex-wrap:wrap;
+                        gap:8px;
+                        margin-bottom:14px;
+                    ">
+                        <span style="
+                            background:#e0f2fe;
+                            color:#0369a1;
+                            padding:6px 11px;
+                            border-radius:20px;
+                            font-size:12px;
+                            font-weight:700;
+                        ">
+                            ${attemptType}
+                        </span>
+
+                        <span style="
+                            background:#f0fdf4;
+                            color:${statusColor};
+                            padding:6px 11px;
+                            border-radius:20px;
+                            font-size:12px;
+                            font-weight:700;
+                        ">
+                            ${attemptStatus}
+                        </span>
+                    </div>
 
                     <div style="
                         background:#f0f9ff;
                         padding:14px;
                         border-radius:9px;
                     ">
+
+                        <p style="margin:7px 0;color:#475569;">
+                            Attempted On:
+                            <strong>${attemptedDate}</strong>
+                        </p>
 
                         <p style="margin:7px 0;color:#475569;">
                             Total Questions:
@@ -2870,6 +3194,15 @@ async function loadTestHistory() {
                         </p>
 
                         <p style="margin:7px 0;color:#0369a1;">
+                            Unattempted:
+                            <strong>${Number(test.unattempted_answers) || 0}</strong>
+                        </p>
+
+                        <p style="
+                            margin:7px 0;
+                            color:#0369a1;
+                            font-size:16px;
+                        ">
                             Percentage:
                             <strong>${Number(test.percentage) || 0}%</strong>
                         </p>
