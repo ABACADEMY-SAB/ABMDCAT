@@ -1363,6 +1363,110 @@ exports.testHistory = async (req, res) => {
 
 
 // =====================================
+// ADMIN - GET OFFICIAL TEST REPORT
+// =====================================
+
+exports.getTestReport = async (req, res) => {
+
+    const testId = Number(req.params.id);
+
+    if (!Number.isInteger(testId) || testId <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid test ID"
+        });
+    }
+
+    try {
+
+        // Get test information
+        const testResult = await db.query(
+            `SELECT
+                id,
+                title,
+                total_questions,
+                start_time,
+                end_time
+             FROM tests
+             WHERE id = $1`,
+            [testId]
+        );
+
+        if (testResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Test not found"
+            });
+        }
+
+        const test = testResult.rows[0];
+
+        // Report is available only after official end time
+        if (
+            !test.end_time ||
+            new Date(test.end_time) > new Date()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Official test time has not ended yet."
+            });
+        }
+
+        // Get every student, including absent students
+        const result = await db.query(
+            `SELECT
+                s.id AS student_id,
+                s.fullname AS student_name,
+                s.username,
+                ta.id AS attempt_id,
+                ta.status AS attempt_status,
+                ta.started_at,
+                ta.submitted_at,
+                r.id AS result_id,
+                COALESCE(r.total_questions, $2) AS total_questions,
+                COALESCE(r.correct_answers, 0) AS correct_answers,
+                COALESCE(r.wrong_answers, 0) AS wrong_answers,
+                COALESCE(r.unattempted_answers, 0) AS unattempted_answers,
+                COALESCE(r.percentage, 0) AS percentage,
+                CASE
+                    WHEN ta.id IS NULL THEN 'Absent'
+                    WHEN ta.status = 'in_progress' THEN 'In Progress'
+                    WHEN ta.status = 'auto_submitted' THEN 'Auto-submitted'
+                    WHEN ta.status = 'submitted' THEN 'Submitted'
+                    ELSE 'Unknown'
+                END AS report_status
+             FROM students s
+             LEFT JOIN test_attempts ta
+                ON ta.student_id = s.id
+                AND ta.test_id = $1
+                AND ta.attempt_type = 'official'
+             LEFT JOIN results r
+                ON r.id = ta.result_id
+             ORDER BY s.fullname ASC`,
+            [testId, test.total_questions]
+        );
+
+        return res.json({
+            success: true,
+            test,
+            total_students: result.rows.length,
+            report: result.rows
+        });
+
+    } catch (error) {
+
+        console.error("Admin test report error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to generate test report"
+        });
+
+    }
+};
+
+
+// =====================================
 // Leaderboard - Official Attempts Only
 // =====================================
 
