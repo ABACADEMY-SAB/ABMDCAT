@@ -1407,7 +1407,7 @@ exports.leaderboard = async (req, res) => {
             rank: index + 1,
             student_id: student.student_id,
             student_name: student.student_name,
-            percentage: Number(student.average_percentage),
+            average_percentage: Number(student.average_percentage),
             correct: Number(student.correct_answers),
             wrong: Number(student.wrong_answers),
             unattempted: Number(student.unattempted_answers),
