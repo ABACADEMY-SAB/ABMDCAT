@@ -1331,6 +1331,7 @@ exports.testHistory = async (req, res) => {
                 r.percentage,
                 ta.attempt_type,
                 ta.status AS attempt_status,
+                ta.started_at,
                 ta.submitted_at
              FROM results r
              LEFT JOIN tests t
