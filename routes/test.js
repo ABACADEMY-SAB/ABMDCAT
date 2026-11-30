@@ -9,6 +9,7 @@ const router = express.Router();
 const testController =
     require("../controllers/testController");
 
+const adminAuth = require("../middleware/adminAuth");
 
 // =====================================
 // Get All Tests
@@ -140,5 +141,11 @@ router.get(
     testController.getTestById
 );
 
+// Admin Official Test Report
+router.get(
+    "/admin/report/:id",
+    adminAuth,
+    testController.getTestReport
+);
 
 module.exports = router;
