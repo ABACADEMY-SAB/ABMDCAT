@@ -468,7 +468,13 @@ class="nav-button"
 onclick="showSection('results',this)">
 Results
 </button>
-
+    
+<button
+class="nav-button"
+onclick="showSection('test-reports',this)">
+Test Reports
+</button>
+    
 <button
 class="nav-button"
 onclick="showSection('notifications',this)">
@@ -593,6 +599,40 @@ id="dashboardResults">
 </div>
 
 </div>
+
+</section>
+
+    
+<!-- =========================
+     TEST REPORTS
+========================= -->
+
+<section
+id="test-reports"
+class="section">
+
+    <h2 class="page-title">
+        Test Reports
+    </h2>
+
+    <p class="page-description">
+        View and download official test result reports.
+    </p>
+
+    <div class="panel">
+
+        <h3>Official Test Reports</h3>
+
+        <p>
+            Reports become available automatically after
+            the official test end time.
+        </p>
+
+        <div id="testReportsContainer">
+            <p>Loading test reports...</p>
+        </div>
+
+    </div>
 
 </section>
 
@@ -3160,6 +3200,12 @@ function showSection(id, button) {
 
     }
 
+
+    if (id === "test-reports") {
+
+    loadTestReports();
+
+   }
 }
 
 
