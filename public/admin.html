@@ -4263,169 +4263,211 @@ async function generateTestReportPdf(testId) {
             s => s.report_status === "Auto-submitted"
         ).length;
 
-        const totalCorrect = students.reduce(
-            (sum, s) => sum + Number(s.correct_answers || 0), 0
-        );
-
-        const totalWrong = students.reduce(
-            (sum, s) => sum + Number(s.wrong_answers || 0), 0
-        );
-
-        const totalUnattempted = students.reduce(
-            (sum, s) => sum + Number(s.unattempted_answers || 0), 0
-        );
 
         const rows = students.map((s, index) => `
-            <tr>
-                <td>${index + 1}</td>
-                <td>${escapeHtml(s.student_name)}</td>
-                <td>${escapeHtml(s.username)}</td>
-                <td>${escapeHtml(s.report_status)}</td>
-                <td>${Number(s.correct_answers || 0)}</td>
-                <td>${Number(s.wrong_answers || 0)}</td>
-                <td>${Number(s.unattempted_answers || 0)}</td>
-                <td>${Number(s.percentage || 0).toFixed(2)}%</td>
-            </tr>
-        `).join("");
+    <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHtml(s.student_name)}</td>
+        <td>${escapeHtml(s.report_status)}</td>
+        <td>${Number(s.correct_answers || 0)}</td>
+        <td>${Number(s.wrong_answers || 0)}</td>
+        <td>${Number(s.unattempted_answers || 0)}</td>
+        <td>${Number(s.percentage || 0).toFixed(2)}%</td>
+    </tr>
+`).join("");
+        
 
         printWindow.document.open();
 
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>ABMDCAT - Test Report</title>
+        
+printWindow.document.write(`
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ABMDCAT - Official Test Report</title>
 
-                <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        color: #111;
-                        padding: 25px;
-                    }
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-                    .header {
-                        text-align: center;
-                        border-bottom: 3px solid #0ea5e9;
-                        padding-bottom: 15px;
-                        margin-bottom: 20px;
-                    }
+        body {
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+            margin: 0;
+            padding: 25px;
+            background: #fff;
+        }
 
-                    .header img {
-                        width: 75px;
-                        height: 75px;
-                        object-fit: contain;
-                    }
+        .header {
+            text-align: center;
+            padding: 22px 10px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-top: 5px solid #0ea5e9;
+            border-radius: 12px;
+        }
 
-                    h1 {
-                        color: #0284c7;
-                        margin: 5px;
-                    }
+        .header img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+        }
 
-                    .summary {
-                        display: grid;
-                        grid-template-columns: repeat(3, 1fr);
-                        gap: 10px;
-                        margin: 20px 0;
-                    }
+        h1 {
+            color: #0284c7;
+            margin: 8px 0 4px;
+            font-size: 25px;
+        }
 
-                    .summary div {
-                        border: 1px solid #ddd;
-                        padding: 10px;
-                        text-align: center;
-                    }
+        .tagline {
+            color: #64748b;
+            font-size: 12px;
+            margin: 5px 0 15px;
+        }
 
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        font-size: 11px;
-                    }
+        .report-title {
+            color: #0f172a;
+            margin: 10px 0 0;
+            font-size: 19px;
+        }
 
-                    th, td {
-                        border: 1px solid #ccc;
-                        padding: 7px;
-                        text-align: center;
-                    }
+        .test-title {
+            color: #0369a1;
+            margin-top: 25px;
+            font-size: 18px;
+        }
 
-                    th {
-                        background: #e0f5ff;
-                        color: #0369a1;
-                    }
+        .info {
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.8;
+        }
 
-                    @media print {
-                        body { padding: 5px; }
-                        tr { page-break-inside: avoid; }
-                    }
-                </style>
-            </head>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 22px;
+            font-size: 11px;
+        }
 
-            <body>
+        th {
+            background: #0284c7;
+            color: white;
+            padding: 11px 6px;
+        }
 
-                <div class="header">
-                    <img src="/logo.png" alt="ABMDCAT Logo">
-                    <h1>ABMDCAT.COM</h1>
-                    <p>Prepare Smarter. Perform Better.</p>
-                    <h2>Official Test Result Report</h2>
-                </div>
+        td {
+            border: 1px solid #dbeafe;
+            padding: 10px 5px;
+            text-align: center;
+        }
 
-                <h3>${escapeHtml(test.title)}</h3>
+        tbody tr:nth-child(even) {
+            background: #f0f9ff;
+        }
 
-                <p>
-                    <strong>Total Students:</strong> ${students.length}
-                    &nbsp; | &nbsp;
-                    <strong>Total Questions:</strong> ${Number(test.total_questions || 0)}
-                </p>
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 12px;
+            border-top: 2px solid #bae6fd;
+            color: #64748b;
+            font-size: 11px;
+        }
 
-                <p>
-                    <strong>Submitted:</strong> ${submitted}
-                    &nbsp; | &nbsp;
-                    <strong>Auto-submitted:</strong> ${autoSubmitted}
-                    &nbsp; | &nbsp;
-                    <strong>Absent:</strong> ${absent}
-                </p>
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
 
-                <div class="summary">
-                    <div>
-                        <strong>${totalCorrect}</strong>
-                        <p>Total Correct</p>
-                    </div>
-                    <div>
-                        <strong>${totalWrong}</strong>
-                        <p>Total Wrong</p>
-                    </div>
-                    <div>
-                        <strong>${totalUnattempted}</strong>
-                        <p>Total Unattempted</p>
-                    </div>
-                </div>
+        @media print {
+            body {
+                padding: 0;
+            }
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Student Name</th>
-                            <th>Username</th>
-                            <th>Status</th>
-                            <th>Correct</th>
-                            <th>Wrong</th>
-                            <th>Unattempted</th>
-                            <th>Percentage</th>
-                        </tr>
-                    </thead>
+            tr {
+                page-break-inside: avoid;
+            }
 
-                    <tbody>
-                        ${rows}
-                    </tbody>
-                </table>
+            th,
+            .header,
+            tbody tr:nth-child(even) {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
 
-                <p style="margin-top:25px;text-align:center;">
-                    ABMDCAT.COM — Official Result Report
-                </p>
+<body>
 
-            </body>
-            </html>
-        `);
+    <div class="header">
+        <img
+            src="${window.location.origin}/logo.png"
+            alt="ABMDCAT Logo"
+        >
 
-        printWindow.document.close();
+        <h1>ABMDCAT.COM</h1>
+
+        <p class="tagline">
+            Prepare Smarter. Perform Better.
+        </p>
+
+        <h2 class="report-title">
+            Official Test Result Report
+        </h2>
+    </div>
+
+    <h3 class="test-title">
+        ${escapeHtml(test.title)}
+    </h3>
+
+    <div class="info">
+        <strong>Total Students:</strong> ${students.length}
+        &nbsp; | &nbsp;
+        <strong>Total Questions:</strong> ${Number(test.total_questions || 0)}
+        <br>
+
+        <strong>Submitted:</strong> ${submitted}
+        &nbsp; | &nbsp;
+        <strong>Auto-submitted:</strong> ${autoSubmitted}
+        &nbsp; | &nbsp;
+        <strong>Absent:</strong> ${absent}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Status</th>
+                <th>Correct</th>
+                <th>Wrong</th>
+                <th>Unattempted</th>
+                <th>Percentage</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            ${rows}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        ABMDCAT.COM — Prepare Smarter. Perform Better.
+        <br>
+        Official Result Report
+    </div>
+
+</body>
+</html>
+`);
+
+printWindow.document.close();
+
+
+        
 
         printWindow.onload = () => {
             printWindow.print();
