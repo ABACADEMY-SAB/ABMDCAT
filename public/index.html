@@ -359,13 +359,20 @@ try {
 
           } else {
 
-            localStorage.setItem(
-              "admin",
-              JSON.stringify(data.admin)
-            );
+    // Save Admin Information
+    localStorage.setItem(
+        "admin",
+        JSON.stringify(data.admin)
+    );
 
-            window.location.href =
-              "/admin.html";
+    // Save Admin JWT Token
+    localStorage.setItem(
+        "adminToken",
+        data.token
+    );
+
+    window.location.href =
+        "/admin.html";
 
           }
 
