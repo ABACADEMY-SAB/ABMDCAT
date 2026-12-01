@@ -4108,6 +4108,341 @@ async function loadTests() {
 }
 
 
+/* =====================================
+   LOAD OFFICIAL TEST REPORTS
+===================================== */
+
+async function loadTestReports() {
+
+    const container = document.getElementById(
+        "testReportsContainer"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading test reports...</p>";
+
+    try {
+
+        const response = await fetch("/api/test");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load tests.");
+        }
+
+        const tests = data.tests || [];
+
+        if (tests.length === 0) {
+            container.innerHTML = "<p>No tests found.</p>";
+            return;
+        }
+
+        const now = Date.now();
+
+        container.innerHTML = `
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Official End Time</th>
+                            <th>Report</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tests.map(test => {
+
+                            const endTime = test.end_time
+                                ? new Date(test.end_time)
+                                : null;
+
+                            const available =
+                                endTime &&
+                                !Number.isNaN(endTime.getTime()) &&
+                                endTime.getTime() <= now;
+
+                            return `
+                                <tr>
+                                    <td>${escapeHtml(test.title)}</td>
+                                    <td>
+                                        ${endTime
+                                            ? escapeHtml(endTime.toLocaleString())
+                                            : "Not scheduled"}
+                                    </td>
+                                    <td>
+                                        ${available
+                                            ? `<button class="button primary"
+                                                onclick="generateTestReportPdf(${Number(test.id)})">
+                                                Generate PDF
+                                               </button>`
+                                            : "Not available yet"}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+    } catch (error) {
+
+        console.error("Test reports error:", error);
+
+        container.innerHTML =
+            `<p>${escapeHtml(error.message)}</p>`;
+
+    }
+
+}
+
+
+/* =====================================
+   GENERATE TEST REPORT PDF
+===================================== */
+
+async function generateTestReportPdf(testId) {
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        alert("Please allow pop-ups to generate the report.");
+        return;
+    }
+
+    try {
+
+        const token = localStorage.getItem("adminToken");
+
+        if (!token) {
+            throw new Error("Admin token not found. Please log in again.");
+        }
+
+        printWindow.document.write(
+            "<p style='font-family:Arial;padding:20px;'>Preparing report...</p>"
+        );
+
+        const response = await fetch(
+            `/api/test/admin/report/${testId}`,
+            {
+                headers: {
+                    "Authorization": token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to generate report."
+            );
+        }
+
+        const test = data.test;
+        const students = data.report || [];
+
+        if (students.some(student =>
+            student.report_status === "In Progress"
+        )) {
+            throw new Error(
+                "Some official attempts are still in progress. The final report is not ready yet."
+            );
+        }
+
+        const absent = students.filter(
+            s => s.report_status === "Absent"
+        ).length;
+
+        const submitted = students.filter(
+            s => s.report_status === "Submitted"
+        ).length;
+
+        const autoSubmitted = students.filter(
+            s => s.report_status === "Auto-submitted"
+        ).length;
+
+        const totalCorrect = students.reduce(
+            (sum, s) => sum + Number(s.correct_answers || 0), 0
+        );
+
+        const totalWrong = students.reduce(
+            (sum, s) => sum + Number(s.wrong_answers || 0), 0
+        );
+
+        const totalUnattempted = students.reduce(
+            (sum, s) => sum + Number(s.unattempted_answers || 0), 0
+        );
+
+        const rows = students.map((s, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHtml(s.student_name)}</td>
+                <td>${escapeHtml(s.username)}</td>
+                <td>${escapeHtml(s.report_status)}</td>
+                <td>${Number(s.correct_answers || 0)}</td>
+                <td>${Number(s.wrong_answers || 0)}</td>
+                <td>${Number(s.unattempted_answers || 0)}</td>
+                <td>${Number(s.percentage || 0).toFixed(2)}%</td>
+            </tr>
+        `).join("");
+
+        printWindow.document.open();
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>ABMDCAT - Test Report</title>
+
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        color: #111;
+                        padding: 25px;
+                    }
+
+                    .header {
+                        text-align: center;
+                        border-bottom: 3px solid #0ea5e9;
+                        padding-bottom: 15px;
+                        margin-bottom: 20px;
+                    }
+
+                    .header img {
+                        width: 75px;
+                        height: 75px;
+                        object-fit: contain;
+                    }
+
+                    h1 {
+                        color: #0284c7;
+                        margin: 5px;
+                    }
+
+                    .summary {
+                        display: grid;
+                        grid-template-columns: repeat(3, 1fr);
+                        gap: 10px;
+                        margin: 20px 0;
+                    }
+
+                    .summary div {
+                        border: 1px solid #ddd;
+                        padding: 10px;
+                        text-align: center;
+                    }
+
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: 11px;
+                    }
+
+                    th, td {
+                        border: 1px solid #ccc;
+                        padding: 7px;
+                        text-align: center;
+                    }
+
+                    th {
+                        background: #e0f5ff;
+                        color: #0369a1;
+                    }
+
+                    @media print {
+                        body { padding: 5px; }
+                        tr { page-break-inside: avoid; }
+                    }
+                </style>
+            </head>
+
+            <body>
+
+                <div class="header">
+                    <img src="/logo.png" alt="ABMDCAT Logo">
+                    <h1>ABMDCAT.COM</h1>
+                    <p>Prepare Smarter. Perform Better.</p>
+                    <h2>Official Test Result Report</h2>
+                </div>
+
+                <h3>${escapeHtml(test.title)}</h3>
+
+                <p>
+                    <strong>Total Students:</strong> ${students.length}
+                    &nbsp; | &nbsp;
+                    <strong>Total Questions:</strong> ${Number(test.total_questions || 0)}
+                </p>
+
+                <p>
+                    <strong>Submitted:</strong> ${submitted}
+                    &nbsp; | &nbsp;
+                    <strong>Auto-submitted:</strong> ${autoSubmitted}
+                    &nbsp; | &nbsp;
+                    <strong>Absent:</strong> ${absent}
+                </p>
+
+                <div class="summary">
+                    <div>
+                        <strong>${totalCorrect}</strong>
+                        <p>Total Correct</p>
+                    </div>
+                    <div>
+                        <strong>${totalWrong}</strong>
+                        <p>Total Wrong</p>
+                    </div>
+                    <div>
+                        <strong>${totalUnattempted}</strong>
+                        <p>Total Unattempted</p>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Username</th>
+                            <th>Status</th>
+                            <th>Correct</th>
+                            <th>Wrong</th>
+                            <th>Unattempted</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+
+                <p style="margin-top:25px;text-align:center;">
+                    ABMDCAT.COM — Official Result Report
+                </p>
+
+            </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+            printWindow.print();
+        };
+
+    } catch (error) {
+
+        console.error("PDF report error:", error);
+
+        printWindow.close();
+
+        alert(error.message);
+
+    }
+
+}
+
 
 /* =====================================
    RENDER TESTS
