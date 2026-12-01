@@ -1426,7 +1426,13 @@ exports.getTestReport = async (req, res) => {
                 COALESCE(r.total_questions, $2) AS total_questions,
                 COALESCE(r.correct_answers, 0) AS correct_answers,
                 COALESCE(r.wrong_answers, 0) AS wrong_answers,
-                COALESCE(r.unattempted_answers, 0) AS unattempted_answers,
+                COALESCE(
+    r.unattempted_answers,
+    CASE
+        WHEN ta.id IS NULL THEN $2
+        ELSE 0
+    END
+) AS unattempted_answers,
                 COALESCE(r.percentage, 0) AS percentage,
                 CASE
                     WHEN ta.id IS NULL THEN 'Absent'
