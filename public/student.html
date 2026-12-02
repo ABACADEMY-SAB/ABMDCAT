@@ -1769,39 +1769,65 @@
 
 
     
-    <!-- =========================
-         RESULTS
-    ========================= -->
+<!-- =========================
+     RESULTS
+========================= -->
 
-    <section
-      id="results"
-      class="section"
-    >
+<section
+    id="results"
+    class="section"
+>
 
-      <h2 class="page-title">
+    <h2 class="page-title">
         Results
-      </h2>
+    </h2>
 
+    <p class="page-description">
+        View all your previous practice and online test results.
+    </p>
 
-      <p class="page-description">
-        View your previous test results.
-      </p>
+    <div class="module">
 
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:12px;
+            margin-bottom:20px;
+        ">
 
-      <div class="module">
+            <h3 style="color:#0284c7;margin:0;">
+                My Results
+            </h3>
 
-        <h3>
-          My Results
-        </h3>
+            <select
+                id="resultFilter"
+                onchange="filterResults()"
+                style="
+                    padding:10px;
+                    border:1px solid #bae6fd;
+                    border-radius:8px;
+                    background:white;
+                    color:#0369a1;
+                "
+            >
+                <option value="all">All Results</option>
+                <option value="practice">Practice MCQs</option>
+                <option value="test">Online Tests</option>
+            </select>
 
-        <p>
-          Your test results will appear here after
-          the results API is connected.
-        </p>
+        </div>
 
-      </div>
+        <div id="resultsContainer">
 
-    </section>
+            <p>Loading results...</p>
+
+        </div>
+
+    </div>
+
+</section>
 
 
 
@@ -2124,6 +2150,11 @@ if (sectionId === "test-history" && !skipLoad) {
     loadTestHistory();
 }
 
+   // Load student results when Results is opened
+if (sectionId === "results") {
+    loadStudentResults();
+}
+  
    // Load ranking tests when Ranking is opened
 if (sectionId === "ranking") {
     loadRankingTests();
@@ -5036,7 +5067,202 @@ async function finishPractice() {
     }
 }
 
+  
+// ==========================================
+// STUDENT RESULTS
+// ==========================================
 
+let allStudentResults = [];
+
+
+// ==========================================
+// LOAD STUDENT RESULTS
+// ==========================================
+
+async function loadStudentResults() {
+
+    const container = document.getElementById(
+        "resultsContainer"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading results...</p>";
+
+    try {
+
+        const student = JSON.parse(
+            localStorage.getItem("student") || "{}"
+        );
+
+        if (!student.id) {
+            throw new Error("Student information not found. Please log in again.");
+        }
+
+        const response = await fetch(
+            `/api/result/student/${student.id}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load results."
+            );
+        }
+
+        allStudentResults = data.results || [];
+
+        filterResults();
+
+    } catch (error) {
+
+        console.error("Results loading error:", error);
+
+        container.innerHTML = `
+            <p style="color:#dc2626;">
+                ${error.message}
+            </p>
+        `;
+
+    }
+}
+
+
+// ==========================================
+// FILTER AND DISPLAY RESULTS
+// ==========================================
+
+function filterResults() {
+
+    const container = document.getElementById(
+        "resultsContainer"
+    );
+
+    const filter = document.getElementById(
+        "resultFilter"
+    ).value;
+
+    let results = [...allStudentResults];
+
+    if (filter !== "all") {
+
+        results = results.filter(result =>
+            String(result.result_type).toLowerCase() === filter
+        );
+
+    }
+
+    if (results.length === 0) {
+
+        container.innerHTML = `
+            <div style="
+                text-align:center;
+                padding:25px;
+                background:white;
+                border:1px solid #bae6fd;
+                border-radius:10px;
+            ">
+                <h3 style="color:#0284c7;">
+                    No Results Found
+                </h3>
+                <p>Your results will appear here.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = results.map(result => {
+
+        const type =
+            String(result.result_type || "").toLowerCase();
+
+        const isPractice = type === "practice";
+
+        const title = isPractice
+            ? "Practice MCQs"
+            : `Online Test${result.test_id ? " #" + result.test_id : ""}`;
+
+        const total = Number(result.total_questions) || 0;
+        const correct = Number(result.correct_answers) || 0;
+        const wrong = Number(result.wrong_answers) || 0;
+
+        const unattempted =
+            result.unattempted_answers !== undefined
+                ? Number(result.unattempted_answers)
+                : Math.max(0, total - correct - wrong);
+
+        const percentage =
+            Number(result.percentage) || 0;
+
+        const dateValue =
+            result.created_at || result.attempted_at;
+
+        const date = dateValue
+            ? new Date(dateValue).toLocaleString("en-PK", {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "Asia/Karachi"
+            })
+            : "Not available";
+
+        return `
+            <div style="
+                background:white;
+                border:1px solid #bae6fd;
+                border-left:5px solid #0ea5e9;
+                border-radius:12px;
+                padding:18px;
+                margin-bottom:15px;
+                box-shadow:0 3px 10px rgba(2,132,199,0.06);
+            ">
+
+                <h3 style="
+                    color:#0369a1;
+                    margin-top:0;
+                ">
+                    ${title}
+                </h3>
+
+                <p style="color:#64748b;">
+                    ${date}
+                </p>
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:repeat(2,minmax(0,1fr));
+                    gap:12px;
+                ">
+
+                    <p>Total Questions: <strong>${total}</strong></p>
+
+                    <p>Correct: <strong style="color:#15803d;">
+                        ${correct}
+                    </strong></p>
+
+                    <p>Wrong: <strong style="color:#dc2626;">
+                        ${wrong}
+                    </strong></p>
+
+                    <p>Unattempted: <strong>
+                        ${unattempted}
+                    </strong></p>
+
+                </div>
+
+                <h3 style="color:#0284c7;">
+                    Score: ${percentage}%
+                </h3>
+
+            </div>
+        `;
+
+    }).join("");
+
+          }
+
+  
 // ==========================================
 // REVIEW ANSWERS
 // ==========================================
