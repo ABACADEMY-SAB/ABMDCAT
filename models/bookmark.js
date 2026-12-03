@@ -94,24 +94,27 @@ class Bookmark {
 
 
     // Add wrong question
-    static addWrong(data, callback) {
 
-        db.query(
-            `INSERT INTO wrong_questions
-            (
-                student_id,
-                mcq_id
-            )
-            VALUES ($1, $2)
-            RETURNING *`,
-            [
-                data.student_id,
-                data.mcq_id
-            ],
-            callback
-        );
+static addWrong(data, callback) {
+    db.query(
+        `INSERT INTO wrong_questions
+        (
+            student_id,
+            mcq_id,
+            attempts,
+            last_attempted
+        )
+        VALUES ($1, $2, 1, CURRENT_DATE)
+        ON CONFLICT (student_id, mcq_id)
+        DO UPDATE SET
+            attempts = wrong_questions.attempts + 1,
+            last_attempted = CURRENT_DATE
+        RETURNING *`,
+        [data.student_id, data.mcq_id],
+        callback
+    );
+}
 
-    }
 
 
     // Get wrong questions
