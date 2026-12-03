@@ -1881,17 +1881,17 @@
       </p>
 
 
-      <div class="module">
+<div class="module">
 
-        <h3>
-          Revision
-        </h3>
+    <h3 style="color:#168BCB;">
+        Your Incorrect MCQs
+    </h3>
 
-        <p>
-          Your wrong questions will appear here.
-        </p>
+    <div id="wrongQuestionsContainer">
+        <p>Loading wrong questions...</p>
+    </div>
 
-      </div>
+</div>
 
     </section>
 
@@ -2140,6 +2140,11 @@ function showSection(sectionId, button, skipLoad = false) {
         loadBookmarksSection();
     }
 
+    // Load wrong questions when Wrong Questions is opened
+    if (sectionId === "wrong") {
+        loadWrongQuestions();
+    }
+  
     // Load available online tests when Tests is opened
     if (sectionId === "tests") {
         loadAvailableTests();
@@ -5790,6 +5795,94 @@ async function loadBookmarksSection() {
 }
 
 
+// ==========================================
+// LOAD WRONG QUESTIONS
+// ==========================================
+
+async function loadWrongQuestions() {
+
+    const container = document.getElementById(
+        "wrongQuestionsContainer"
+    );
+
+    if (!container) return;
+
+    const studentId = await getPracticeStudentId();
+
+    if (!studentId) {
+        container.innerHTML = "<p>Student information not found.</p>";
+        return;
+    }
+
+    container.innerHTML = "<p>Loading wrong questions...</p>";
+
+    try {
+
+        const response = await fetch(
+            `/api/bookmark/wrong/${studentId}`
+        );
+
+        const data = await response.json();
+
+        if (
+            !data.success ||
+            !Array.isArray(data.wrongQuestions)
+        ) {
+            container.innerHTML = "<p>Unable to load wrong questions.</p>";
+            return;
+        }
+
+        if (data.wrongQuestions.length === 0) {
+            container.innerHTML = "<p>No wrong questions yet.</p>";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        data.wrongQuestions.forEach((question, index) => {
+
+            const box = document.createElement("div");
+
+            box.className = "module";
+            box.style.marginBottom = "15px";
+
+            box.innerHTML = `
+                <h3>Question ${index + 1}</h3>
+
+                <p>${question.question}</p>
+
+                <p><strong>A.</strong> ${question.optiona}</p>
+                <p><strong>B.</strong> ${question.optionb}</p>
+                <p><strong>C.</strong> ${question.optionc}</p>
+                <p><strong>D.</strong> ${question.optiond}</p>
+
+                <p><strong>Attempts:</strong> ${question.attempts || 1}</p>
+
+                <p style="color:#168BCB;">
+                    <strong>Correct Answer:</strong>
+                    ${String(question.answer || "").toUpperCase()}
+                </p>
+
+                <p>
+                    <strong>Explanation:</strong>
+                    ${question.explanation || "No explanation available."}
+                </p>
+            `;
+
+            container.appendChild(box);
+
+        });
+
+    } catch (error) {
+
+        console.error("Load wrong questions error:", error);
+
+        container.innerHTML =
+            "<p>Something went wrong while loading wrong questions.</p>";
+    }
+}
+
+  
 // ==========================================
 // REMOVE BOOKMARK FROM SECTION
 // ==========================================
