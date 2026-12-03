@@ -1004,6 +1004,41 @@ async function finalizeTestAttempt(attemptId, finalStatus = "submitted") {
 
         const resultId = resultInsert.rows[0].id;
 
+        // Save incorrectly answered bank MCQs to Wrong Questions
+for (const item of snapshots) {
+
+    const q = item.question;
+
+    if (
+        q.question_source === "bank" &&
+        item.selectedAnswer !== null &&
+        item.selectedAnswer !==
+            String(q.correct_answer).trim().toLowerCase()
+    ) {
+
+        await client.query(
+            `INSERT INTO wrong_questions
+            (
+                student_id,
+                mcq_id,
+                attempts,
+                last_attempted
+            )
+            VALUES ($1, $2, 1, CURRENT_DATE)
+            ON CONFLICT (student_id, mcq_id)
+            DO UPDATE SET
+                attempts = wrong_questions.attempts + 1,
+                last_attempted = CURRENT_DATE`,
+            [
+                attempt.student_id,
+                q.source_question_id
+            ]
+        );
+
+    }
+
+}
+        
         // Save answers for review
         for (const item of snapshots) {
 
