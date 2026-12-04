@@ -93,8 +93,8 @@ exports.getNoteById = (req, res) => {
 };
 
 
-// =====================================
-// ADD NOTE
+ // =====================================
+// ADD NOTE WITH PDF UPLOAD
 // =====================================
 
 exports.addNote = (req, res) => {
@@ -104,28 +104,30 @@ exports.addNote = (req, res) => {
         chapter,
         title,
         description,
-        price,
-        pdf_link
+        price
     } = req.body;
 
+    if (!subject || !chapter || !title) {
 
-    if (
-        !subject ||
-        !chapter ||
-        !title
-    ) {
+        if (req.file) {
+            require("fs").unlinkSync(req.file.path);
+        }
 
         return res.status(400).json({
-
             success: false,
-
-            message:
-                "Subject, chapter and title are required"
-
+            message: "Subject, chapter and title are required"
         });
-
     }
 
+    if (!req.file) {
+
+        return res.status(400).json({
+            success: false,
+            message: "Please upload a PDF file"
+        });
+    }
+
+    const pdf_link = "/uploads/" + req.file.filename;
 
     Notes.create(
         {
@@ -140,41 +142,27 @@ exports.addNote = (req, res) => {
 
             if (err) {
 
-                console.error(
-                    "Add note error:",
-                    err
+                require("fs").unlink(
+                    req.file.path,
+                    () => {}
                 );
 
+                console.error("Add note error:", err);
+
                 return res.status(500).json({
-
                     success: false,
-
-                    message:
-                        "Database error",
-
-                    error:
-                        err.message
-
+                    message: "Database error",
+                    error: err.message
                 });
-
             }
 
-
             return res.status(201).json({
-
                 success: true,
-
-                message:
-                    "Note Added Successfully",
-
-                note:
-                    result.rows[0]
-
+                message: "Note Added Successfully",
+                note: result.rows[0]
             });
-
         }
     );
-
 };
 
 
