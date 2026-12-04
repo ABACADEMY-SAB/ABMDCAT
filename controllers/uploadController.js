@@ -115,6 +115,44 @@ exports.uploadMiddleware =
 
 
 // =====================================
+// NOTES PDF UPLOAD MIDDLEWARE
+// =====================================
+
+const pdfUpload = multer({
+
+    storage: storage,
+
+    limits: {
+        fileSize: 50 * 1024 * 1024
+    },
+
+    fileFilter: function (req, file, cb) {
+
+        const extension =
+            path.extname(file.originalname).toLowerCase();
+
+        if (
+            extension !== ".pdf" ||
+            file.mimetype !== "application/pdf"
+        ) {
+
+            return cb(
+                new Error("Only PDF files are allowed")
+            );
+
+        }
+
+        cb(null, true);
+
+    }
+
+});
+
+exports.pdfUploadMiddleware =
+    pdfUpload.single("pdf");
+
+
+// =====================================
 // GET ALL UPLOADS
 // =====================================
 
