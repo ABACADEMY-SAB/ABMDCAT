@@ -7,7 +7,11 @@ const notesController = require("../controllers/notesController");
 router.get("/", notesController.getAllNotes);
 
 // Add Note
-router.post("/add", notesController.addNote);
+router.post(
+    "/add",
+    require("../controllers/uploadController").pdfUploadMiddleware,
+    notesController.addNote
+);
 
 // Update Note
 router.put("/update/:id", notesController.updateNote);
