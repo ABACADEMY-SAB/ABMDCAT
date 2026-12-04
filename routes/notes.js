@@ -14,7 +14,11 @@ router.post(
 );
 
 // Update Note
-router.put("/update/:id", notesController.updateNote);
+router.put(
+    "/update/:id",
+    require("../controllers/uploadController").pdfUploadMiddleware,
+    notesController.updateNote
+);
 
 // Delete Note
 router.delete("/delete/:id", notesController.deleteNote);
