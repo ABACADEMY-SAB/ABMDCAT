@@ -167,7 +167,7 @@ exports.addNote = (req, res) => {
 
 
 // =====================================
-// UPDATE NOTE
+// UPDATE NOTE WITH OPTIONAL PDF
 // =====================================
 
 exports.updateNote = (req, res) => {
@@ -179,91 +179,86 @@ exports.updateNote = (req, res) => {
         chapter,
         title,
         description,
-        price,
-        pdf_link
+        price
     } = req.body;
 
+    const fs = require("fs");
 
-    if (
-        !subject ||
-        !chapter ||
-        !title
-    ) {
+    if (!subject || !chapter || !title) {
+
+        if (req.file) {
+            fs.unlink(req.file.path, () => {});
+        }
 
         return res.status(400).json({
-
             success: false,
-
-            message:
-                "Subject, chapter and title are required"
-
+            message: "Subject, chapter and title are required"
         });
-
     }
 
+    Notes.getById(id, (getErr, getResult) => {
 
-    Notes.update(
-        id,
-        {
-            subject,
-            chapter,
-            title,
-            description,
-            price,
-            pdf_link
-        },
-        (err, result) => {
-
-            if (err) {
-
-                console.error(
-                    "Update note error:",
-                    err
-                );
-
-                return res.status(500).json({
-
-                    success: false,
-
-                    message:
-                        "Database error",
-
-                    error:
-                        err.message
-
-                });
-
-            }
-
-
-            if (result.rows.length === 0) {
-
-                return res.status(404).json({
-
-                    success: false,
-
-                    message:
-                        "Note not found"
-
-                });
-
-            }
-
-
-            return res.json({
-
-                success: true,
-
-                message:
-                    "Note Updated Successfully",
-
-                note:
-                    result.rows[0]
-
+        if (getErr) {
+            return res.status(500).json({
+                success: false,
+                message: "Database error",
+                error: getErr.message
             });
-
         }
-    );
+
+        if (getResult.rows.length === 0) {
+
+            if (req.file) {
+                fs.unlink(req.file.path, () => {});
+            }
+
+            return res.status(404).json({
+                success: false,
+                message: "Note not found"
+            });
+        }
+
+        const pdf_link = req.file
+            ? "/uploads/" + req.file.filename
+            : getResult.rows[0].pdf_link;
+
+        Notes.update(
+            id,
+            {
+                subject,
+                chapter,
+                title,
+                description,
+                price,
+                pdf_link
+            },
+            (err, result) => {
+
+                if (err) {
+
+                    if (req.file) {
+                        fs.unlink(req.file.path, () => {});
+                    }
+
+                    console.error("Update note error:", err);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Database error",
+                        error: err.message
+                    });
+                }
+
+                return res.json({
+                    success: true,
+                    message: "Note Updated Successfully",
+                    note: result.rows[0]
+                });
+
+            }
+        );
+
+    });
 
 };
 
