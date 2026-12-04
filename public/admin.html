@@ -1922,27 +1922,34 @@ Loading tests...
                 </div>
 
 
+
                 <div style="margin-bottom:20px;">
 
-                    <label>
-                        PDF Link
-                    </label>
+    <label>
+        Upload Notes PDF
+    </label>
 
-                    <input
-                        type="url"
-                        id="adminNotePdfLink"
-                        placeholder="https://..."
-                        style="
-                            width:100%;
-                            padding:10px;
-                            margin-top:5px;
-                        "
-                    >
+    <input
+        type="file"
+        id="adminNotePdf"
+        accept=".pdf,application/pdf"
+        style="
+            width:100%;
+            padding:10px;
+            margin-top:5px;
+            border:1px solid #ccc;
+            border-radius:6px;
+        "
+    >
 
-                    <small>
-                        Enter the PDF URL. Direct PDF upload is not
-                        connected yet.
-                    </small>
+    <small style="display:block; margin-top:6px;">
+        Select a PDF file from your phone. Maximum size: 50 MB.
+    </small>
+
+    <small
+        id="adminNoteCurrentPdf"
+        style="display:block; margin-top:8px; color:#16834a;"
+    ></small>
 
                 </div>
 
@@ -7773,7 +7780,7 @@ async function loadAdminNotes() {
 }
 
 
-/* =====================================
+ /* =====================================
    OPEN ADD NOTE MODAL
 ===================================== */
 
@@ -7781,29 +7788,24 @@ function openNoteModal() {
 
     editingAdminNoteId = null;
 
-    document.getElementById(
-        "noteModalTitle"
-    ).textContent = "Add Note";
+    document.getElementById("noteModalTitle").textContent =
+        "Add Note";
 
-    document.getElementById(
-        "adminNoteForm"
-    ).reset();
+    document.getElementById("adminNoteForm").reset();
 
-    document.getElementById(
-        "adminNoteId"
-    ).value = "";
+    document.getElementById("adminNoteId").value = "";
 
-    document.getElementById(
-        "adminNotePrice"
-    ).value = "0";
+    document.getElementById("adminNotePrice").value = "0";
 
-    document.getElementById(
-        "saveNoteButton"
-    ).textContent = "Save Note";
+    document.getElementById("adminNotePdf").value = "";
 
-    document.getElementById(
-        "noteModal"
-    ).style.display = "block";
+    document.getElementById("adminNoteCurrentPdf").textContent = "";
+
+    document.getElementById("saveNoteButton").textContent =
+        "Save Note";
+
+    document.getElementById("noteModal").style.display =
+        "block";
 
 }
 
@@ -7818,16 +7820,21 @@ function closeNoteModal() {
         document.getElementById("noteModal");
 
     if (modal) {
-
         modal.style.display = "none";
-
     }
 
-}
+    const pdfInput =
+        document.getElementById("adminNotePdf");
 
+    if (pdfInput) {
+        pdfInput.value = "";
+    }
+
+    }
+    
 
 /* =====================================
-   SAVE NOTE
+   SAVE NOTE WITH DIRECT PDF UPLOAD
 ===================================== */
 
 async function saveAdminNote(event) {
@@ -7835,168 +7842,118 @@ async function saveAdminNote(event) {
     event.preventDefault();
 
     const subject =
-        document.getElementById(
-            "adminNoteSubject"
-        ).value.trim();
+        document.getElementById("adminNoteSubject").value.trim();
 
     const chapter =
-        document.getElementById(
-            "adminNoteChapter"
-        ).value.trim();
+        document.getElementById("adminNoteChapter").value.trim();
 
     const title =
-        document.getElementById(
-            "adminNoteTitle"
-        ).value.trim();
+        document.getElementById("adminNoteTitle").value.trim();
 
     const description =
-        document.getElementById(
-            "adminNoteDescription"
-        ).value.trim();
+        document.getElementById("adminNoteDescription").value.trim();
 
     const price =
-        document.getElementById(
-            "adminNotePrice"
-        ).value;
+        document.getElementById("adminNotePrice").value;
 
-    const pdf_link =
-        document.getElementById(
-            "adminNotePdfLink"
-        ).value.trim();
-
+    const pdfFile =
+        document.getElementById("adminNotePdf").files[0];
 
     if (!subject || !chapter || !title) {
-
-        alert(
-            "Subject, chapter and title are required."
-        );
-
+        alert("Subject, chapter and title are required.");
         return;
-
     }
-
-
-    const payload = {
-
-        subject: subject,
-
-        chapter: chapter,
-
-        title: title,
-
-        description:
-            description || null,
-
-        price:
-            price === ""
-            ? 0
-            : Number(price),
-
-        pdf_link:
-            pdf_link || null
-
-    };
-
 
     const editing =
         editingAdminNoteId !== null;
 
+    if (!editing && !pdfFile) {
+        alert("Please select a PDF file.");
+        return;
+    }
 
-    const url =
-        editing
+    if (pdfFile) {
+
+        if (
+            pdfFile.type !== "application/pdf" ||
+            !pdfFile.name.toLowerCase().endsWith(".pdf")
+        ) {
+            alert("Please select a valid PDF file.");
+            return;
+        }
+
+        if (pdfFile.size > 50 * 1024 * 1024) {
+            alert("PDF file must not exceed 50 MB.");
+            return;
+        }
+
+    }
+
+    const formData = new FormData();
+
+    formData.append("subject", subject);
+    formData.append("chapter", chapter);
+    formData.append("title", title);
+    formData.append("description", description);
+    formData.append(
+        "price",
+        price === "" ? 0 : Number(price)
+    );
+
+    if (pdfFile) {
+        formData.append("pdf", pdfFile);
+    }
+
+    const url = editing
         ? `${NOTES_API}/update/${editingAdminNoteId}`
         : `${NOTES_API}/add`;
 
-
-    const method =
-        editing
-        ? "PUT"
-        : "POST";
-
+    const method = editing ? "PUT" : "POST";
 
     const button =
-        document.getElementById(
-            "saveNoteButton"
-        );
-
+        document.getElementById("saveNoteButton");
 
     button.disabled = true;
-
-    button.textContent =
-        editing
-        ? "Updating..."
-        : "Saving...";
-
+    button.textContent = editing ? "Updating..." : "Uploading...";
 
     try {
 
-        const response =
-            await fetch(
-                url,
-                {
-                    method: method,
+        const response = await fetch(url, {
+            method: method,
+            body: formData
+        });
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify(payload)
-                }
-            );
-
-
-        const data =
-            await response.json();
-
+        const data = await response.json();
 
         if (!response.ok || !data.success) {
-
             throw new Error(
-                data.message ||
-                "Failed to save note"
+                data.message || "Failed to save note"
             );
-
         }
-
 
         alert(
             editing
-            ? "Note updated successfully."
-            : "Note added successfully."
+                ? "Note updated successfully."
+                : "Note added successfully."
         );
 
-
         closeNoteModal();
-
         await loadAdminNotes();
-
 
     } catch (error) {
 
-        console.error(
-            "Save note error:",
-            error
-        );
+        console.error("Save note error:", error);
 
-        alert(
-            "Error: " +
-            error.message
-        );
+        alert("Error: " + error.message);
 
     } finally {
 
         button.disabled = false;
-
-        button.textContent =
-            editing
-            ? "Update Note"
-            : "Save Note";
+        button.textContent = editing ? "Update Note" : "Save Note";
 
     }
 
-}
+    }
 
 
 /* =====================================
@@ -8007,109 +7964,73 @@ async function editAdminNote(id) {
 
     try {
 
-        const response =
-            await fetch(
-                `${NOTES_API}/${id}`
-            );
+        const response = await fetch(`${NOTES_API}/${id}`);
 
-
-        const data =
-            await response.json();
-
+        const data = await response.json();
 
         if (!response.ok || !data.success) {
+            throw new Error(data.message || "Failed to get note");
+        }
 
-            throw new Error(
-                data.message ||
-                "Failed to get note"
-            );
+        const note = data.note;
+
+        editingAdminNoteId = Number(id);
+
+        document.getElementById("noteModalTitle").textContent =
+            "Edit Note";
+
+        document.getElementById("adminNoteId").value =
+            note.id;
+
+        document.getElementById("adminNoteSubject").value =
+            note.subject || "";
+
+        document.getElementById("adminNoteChapter").value =
+            note.chapter || "";
+
+        document.getElementById("adminNoteTitle").value =
+            note.title || "";
+
+        document.getElementById("adminNoteDescription").value =
+            note.description || "";
+
+        document.getElementById("adminNotePrice").value =
+            note.price ?? 0;
+
+        // Clear previous file selection
+        document.getElementById("adminNotePdf").value = "";
+
+        // Show existing PDF information
+        const currentPdf =
+            document.getElementById("adminNoteCurrentPdf");
+
+        if (note.pdf_link) {
+
+            currentPdf.innerHTML =
+                `Current PDF: <a href="${note.pdf_link}" target="_blank" rel="noopener">View PDF</a>`;
+
+        } else {
+
+            currentPdf.textContent =
+                "No PDF currently uploaded.";
 
         }
 
-
-        const note =
-            data.note;
-
-
-        editingAdminNoteId =
-            Number(id);
-
-
-        document.getElementById(
-            "noteModalTitle"
-        ).textContent =
-            "Edit Note";
-
-
-        document.getElementById(
-            "adminNoteId"
-        ).value =
-            note.id;
-
-
-        document.getElementById(
-            "adminNoteSubject"
-        ).value =
-            note.subject || "";
-
-
-        document.getElementById(
-            "adminNoteChapter"
-        ).value =
-            note.chapter || "";
-
-
-        document.getElementById(
-            "adminNoteTitle"
-        ).value =
-            note.title || "";
-
-
-        document.getElementById(
-            "adminNoteDescription"
-        ).value =
-            note.description || "";
-
-
-        document.getElementById(
-            "adminNotePrice"
-        ).value =
-            note.price ?? 0;
-
-
-        document.getElementById(
-            "adminNotePdfLink"
-        ).value =
-            note.pdf_link || "";
-
-
-        document.getElementById(
-            "saveNoteButton"
-        ).textContent =
+        document.getElementById("saveNoteButton").textContent =
             "Update Note";
 
-
-        document.getElementById(
-            "noteModal"
-        ).style.display =
+        document.getElementById("noteModal").style.display =
             "block";
-
 
     } catch (error) {
 
-        console.error(
-            "Edit note error:",
-            error
-        );
+        console.error("Edit note error:", error);
 
-        alert(
-            "Error: " +
-            error.message
-        );
+        alert("Error: " + error.message);
 
     }
 
-}
+    }
 
 
 /* =====================================
