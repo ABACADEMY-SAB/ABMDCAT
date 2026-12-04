@@ -5038,6 +5038,58 @@ async function finishPractice() {
             return;
         }
 
+        // Save incorrectly answered practice MCQs
+        for (let index = 0; index < practiceQuestions.length; index++) {
+
+            const question = practiceQuestions[index];
+            const selectedAnswer = practiceAnswers[index];
+
+            // Ignore unanswered questions
+            if (!selectedAnswer) continue;
+
+            const correctAnswer = String(question.answer)
+                .trim()
+                .toUpperCase();
+
+            if (
+                String(selectedAnswer).trim().toUpperCase() !==
+                correctAnswer
+            ) {
+
+                try {
+
+                    const wrongResponse = await fetch(
+                        "/api/bookmark/wrong/add",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                student_id: student.id,
+                                mcq_id: question.id
+                            })
+                        }
+                    );
+
+                    if (!wrongResponse.ok) {
+                        console.error(
+                            "Could not save wrong practice MCQ:",
+                            question.id
+                        );
+                    }
+
+                } catch (error) {
+                    console.error(
+                        "Wrong practice MCQ error:",
+                        error
+                    );
+                }
+
+            }
+        }
+
+
         const response = await fetch("/api/result/practice", {
             method: "POST",
             headers: {
