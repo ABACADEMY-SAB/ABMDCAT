@@ -927,6 +927,43 @@
       line-height: 1.6;
 
     }
+
+
+    /* =================================
+   STUDENT SECTION TABS
+================================= */
+
+.section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.section-tab-button {
+    border: 1px solid #dbeafe;
+    background: white;
+    color: #0284c7;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.section-tab-button:hover {
+    background: #eef9ff;
+}
+
+.section-tab-button.active {
+    background: #e0f5ff;
+    border-color: #7dd3fc;
+    color: #0284c7;
+}
+
     
   </style>
 
@@ -971,132 +1008,102 @@
     ABMDCAT Student Panel
   </h1>
 
+  <div style="display:flex; align-items:center; gap:12px;">
 
-  <button
-    class="logout"
-    onclick="logout()"
-  >
-    Logout
-  </button>
+    <button
+      type="button"
+      onclick="showSection('notifications', null)"
+      title="Notifications"
+      style="
+        position:relative;
+        border:none;
+        background:white;
+        color:#0284c7;
+        width:40px;
+        height:40px;
+        border-radius:8px;
+        font-size:21px;
+        cursor:pointer;
+      "
+    >
+      🔔
+    </button>
+
+    <button
+      class="logout"
+      onclick="logout()"
+    >
+      Logout
+    </button>
+
+  </div>
 
 </header>
-
 
 
 <div class="layout">
 
 
-  <!-- =========================
-       SIDEBAR
-  ========================= -->
+<!-- =========================
+     SIDEBAR
+========================= -->
 
-  <aside class="sidebar">
-
+<aside class="sidebar">
 
     <div class="sidebar-title">
-      Student
+        Student
     </div>
 
-
     <button
-      class="nav-button active"
-      onclick="showSection('dashboard', this)"
+        class="nav-button active"
+        onclick="showSection('dashboard', this)"
     >
-      Dashboard
+        Dashboard
     </button>
 
-
     <button
-      class="nav-button"
-      onclick="showSection('profile', this)"
+        class="nav-button"
+        onclick="showSection('practice', this)"
     >
-      Profile
+        Practice MCQs
     </button>
 
-
     <button
-      class="nav-button"
-      onclick="showSection('practice', this)"
+        class="nav-button"
+        onclick="showSection('tests', this)"
     >
-      Practice MCQs
+        Tests
     </button>
 
-
     <button
-      class="nav-button"
-      onclick="showSection('tests', this)"
+        class="nav-button"
+        onclick="showSection('performance', this)"
     >
-      Tests
+        My Performance
     </button>
 
-
-
     <button
-  class="nav-button"
-  onclick="showSection('test-history', this)"
->
-  Test History
-    </button>
-
-    
-    <button
-      class="nav-button"
-      onclick="showSection('results', this)"
+        class="nav-button"
+        onclick="showSection('revision', this)"
     >
-      Results
+        My Revision
     </button>
-
 
     <button
-      class="nav-button"
-      onclick="showSection('bookmarks', this)"
+        class="nav-button"
+        onclick="showSection('notes', this)"
     >
-      Bookmarks
+        Notes
     </button>
-
 
     <button
-      class="nav-button"
-      onclick="showSection('wrong', this)"
+        class="nav-button"
+        onclick="showSection('profile', this)"
     >
-      Wrong Questions
+        Profile
     </button>
 
-
-    <button
-      class="nav-button"
-      onclick="showSection('ranking', this)"
-    >
-      Ranking
-    </button>
-
-
-    <button
-      class="nav-button"
-      onclick="showSection('notes', this)"
-    >
-      Notes
-    </button>
-
-
-    <button
-      class="nav-button"
-      onclick="showSection('notifications', this)"
-    >
-      Notifications
-    </button>
-
-
-    <button
-      class="nav-button"
-      onclick="showSection('settings', this)"
-    >
-      Settings
-    </button>
-
-
-  </aside>
-
+</aside>
 
 
   <!-- =========================
@@ -1245,7 +1252,18 @@
         My Profile
       </h2>
 
+       <div class="section-tabs">
+    <button class="section-tab-button active"
+        onclick="showSection('profile', null)">
+        Profile
+    </button>
 
+    <button class="section-tab-button"
+        onclick="showSection('settings', null)">
+        Settings
+    </button>
+       </div>
+      
       <p class="page-description">
         Your ABMDCAT student information.
       </p>
@@ -1717,7 +1735,18 @@
         Tests
       </h2>
 
+<div class="section-tabs">
+    <button class="section-tab-button active"
+        onclick="showSection('tests', null)">
+        Available Tests
+    </button>
 
+    <button class="section-tab-button"
+        onclick="showSection('test-history', null)">
+        Test History
+    </button>
+</div>
+      
       <p class="page-description">
         Take available online tests.
       </p>
@@ -1753,6 +1782,18 @@
     Test History
   </h2>
 
+  <div class="section-tabs">
+    <button class="section-tab-button"
+        onclick="showSection('tests', null)">
+        Available Tests
+    </button>
+
+    <button class="section-tab-button active"
+        onclick="showSection('test-history', null)">
+        Test History
+    </button>
+  </div>
+  
   <p class="page-description">
     View your previously attempted online tests.
   </p>
@@ -1782,6 +1823,18 @@
         Results
     </h2>
 
+    <div class="section-tabs">
+    <button class="section-tab-button active"
+        onclick="showSection('results', null)">
+        Results
+    </button>
+
+    <button class="section-tab-button"
+        onclick="showSection('ranking', null)">
+        Ranking
+    </button>
+</div>
+  
     <p class="page-description">
         View all your previous practice and online test results.
     </p>
@@ -1844,6 +1897,18 @@
     Bookmarks
   </h2>
 
+  <div class="section-tabs">
+    <button class="section-tab-button active"
+        onclick="showSection('bookmarks', null)">
+        Bookmarks
+    </button>
+
+    <button class="section-tab-button"
+        onclick="showSection('wrong', null)">
+        Wrong Questions
+    </button>
+  </div>
+  
   <p class="page-description">
     MCQs you saved for later revision.
   </p>
@@ -1875,7 +1940,18 @@
         Wrong Questions
       </h2>
 
+      <div class="section-tabs">
+    <button class="section-tab-button"
+        onclick="showSection('bookmarks', null)">
+        Bookmarks
+    </button>
 
+    <button class="section-tab-button active"
+        onclick="showSection('wrong', null)">
+        Wrong Questions
+    </button>
+      </div>
+      
       <p class="page-description">
         Review questions you answered incorrectly.
       </p>
@@ -1910,6 +1986,18 @@
         Ranking
     </h2>
 
+    <div class="section-tabs">
+    <button class="section-tab-button"
+        onclick="showSection('results', null)">
+        Results
+    </button>
+
+    <button class="section-tab-button active"
+        onclick="showSection('ranking', null)">
+        Ranking
+    </button>
+    </div>
+  
     <p class="page-description">
         See your performance and compare your ranking with other students.
     </p>
@@ -2054,7 +2142,18 @@
         Settings
       </h2>
 
+       <div class="section-tabs">
+    <button class="section-tab-button"
+        onclick="showSection('profile', null)">
+        Profile
+    </button>
 
+    <button class="section-tab-button active"
+        onclick="showSection('settings', null)">
+        Settings
+    </button>
+       </div>
+      
       <p class="page-description">
         Manage your account settings.
       </p>
@@ -2103,66 +2202,86 @@ let practiceAnswers = [];
 
 
 // ==========================================
-// SHOW SECTION
+// STUDENT SECTION NAVIGATION
 // ==========================================
 
 function showSection(sectionId, button, skipLoad = false) {
 
-    document
-        .querySelectorAll(".section")
-        .forEach(section => {
-            section.style.display = "none";
-        });
+    const sectionAliases = {
+        performance: "results",
+        revision: "bookmarks"
+    };
 
-    const section = document.getElementById(sectionId);
+    const actualSectionId =
+        sectionAliases[sectionId] || sectionId;
+
+    // Hide all sections
+    document.querySelectorAll(".section").forEach(section => {
+        section.style.display = "none";
+    });
+
+    // Show selected section
+    const section = document.getElementById(actualSectionId);
 
     if (section) {
         section.style.display = "block";
     }
 
-    document
-        .querySelectorAll(".sidebar button")
-        .forEach(btn => {
+    // Update sidebar active button
+    if (button && button.closest(".sidebar")) {
+
+        document.querySelectorAll(".sidebar .nav-button").forEach(btn => {
             btn.classList.remove("active");
         });
 
-    if (button) {
         button.classList.add("active");
     }
 
-    // Load practice data when Practice is opened
-    if (sectionId === "practice") {
+    // Update selected internal tab
+    document.querySelectorAll(".section-tab-button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (section) {
+        section.querySelectorAll(".section-tab-button").forEach(btn => {
+
+            const onclickText = btn.getAttribute("onclick") || "";
+
+            if (onclickText.includes(
+                "showSection('" + actualSectionId + "'"
+            )) {
+                btn.classList.add("active");
+            }
+        });
+    }
+
+    // Load section data
+    if (actualSectionId === "practice") {
         loadPracticeSubjects();
     }
 
-    // Load bookmarks when Bookmarks is opened
-    if (sectionId === "bookmarks") {
+    if (actualSectionId === "bookmarks") {
         loadBookmarksSection();
     }
 
-    // Load wrong questions when Wrong Questions is opened
-    if (sectionId === "wrong") {
+    if (actualSectionId === "wrong") {
         loadWrongQuestions();
     }
-  
-    // Load available online tests when Tests is opened
-    if (sectionId === "tests") {
+
+    if (actualSectionId === "tests") {
         loadAvailableTests();
     }
 
-    // Load test history when Test History is opened
-if (sectionId === "test-history" && !skipLoad) {
-    loadTestHistory();
-}
+    if (actualSectionId === "test-history" && !skipLoad) {
+        loadTestHistory();
+    }
 
-   // Load student results when Results is opened
-if (sectionId === "results") {
-    loadStudentResults();
-}
-  
-   // Load ranking tests when Ranking is opened
-if (sectionId === "ranking") {
-    loadRankingTests();
+    if (actualSectionId === "results") {
+        loadStudentResults();
+    }
+
+    if (actualSectionId === "ranking") {
+        loadRankingTests();
     }
 }
 
