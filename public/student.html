@@ -6203,13 +6203,13 @@ if (testsElement) {
       
         // Average Score
 
-        const averageElement =
-            document.getElementById("averageScore");
+const averageElement =
+    document.getElementById("averageScore");
 
-        if (averageElement) {
-            averageElement.textContent =
-                `${data.statistics?.average || 0}%`;
-        }
+if (averageElement) {
+    averageElement.textContent =
+        `${Number(data.statistics?.average || 0).toFixed(2)}%`;
+}
 
 
         // Bookmarks
