@@ -3,6 +3,7 @@
 // =====================================
 
 const Student = require("../models/student");
+const jwt = require("jsonwebtoken");
 
 
 // =====================================
@@ -117,112 +118,76 @@ exports.register = (req, res) => {
 
 exports.login = (req, res) => {
 
-    const {
-        username,
-        password
-    } = req.body;
-
+    const { username, password } = req.body;
 
     if (!username || !password) {
-
         return res.status(400).json({
             success: false,
-            message:
-                "Username and password are required"
+            message: "Username and password are required"
         });
-
     }
 
+    Student.getByUsername(username, (err, result) => {
 
-    Student.getByUsername(
-        username,
-        (err, result) => {
+        if (err) {
+            console.error("Student login error:", err);
 
-            if (err) {
-
-                console.error(
-                    "Student login error:",
-                    err
-                );
-
-                return res.status(500).json({
-                    success: false,
-                    message: "Database error"
-                });
-
-            }
-
-
-            if (result.rows.length === 0) {
-
-                return res.status(401).json({
-                    success: false,
-                    message:
-                        "Invalid username or password"
-                });
-
-            }
-
-
-            const student =
-                result.rows[0];
-
-
-            if (student.password !== password) {
-
-                return res.status(401).json({
-                    success: false,
-                    message:
-                        "Invalid username or password"
-                });
-
-            }
-
-
-            if (student.status === "blocked") {
-
-                return res.status(403).json({
-                    success: false,
-                    message:
-                        "Your account has been blocked"
-                });
-
-            }
-
-
-            return res.json({
-
-                success: true,
-
-                message:
-                    "Student Login Successful",
-
-                student: {
-
-                    id: student.id,
-
-                    username:
-                        student.username,
-
-                    fullname:
-                        student.fullname,
-
-                    email:
-                        student.email,
-
-                    phone:
-                        student.phone,
-
-                    status:
-                        student.status
-
-                }
-
+            return res.status(500).json({
+                success: false,
+                message: "Database error"
             });
-
         }
-    );
 
+        if (result.rows.length === 0) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username or password"
+            });
+        }
+
+        const student = result.rows[0];
+
+        if (student.password !== password) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username or password"
+            });
+        }
+
+        if (student.status === "blocked") {
+            return res.status(403).json({
+                success: false,
+                message: "Your account has been blocked"
+            });
+        }
+
+        const token = jwt.sign(
+            {
+                id: student.id,
+                username: student.username,
+                role: "student"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        return res.json({
+            success: true,
+            message: "Student Login Successful",
+
+            token: token,
+
+            student: {
+                id: student.id,
+                username: student.username,
+                fullname: student.fullname,
+                email: student.email,
+                phone: student.phone,
+                status: student.status
+            }
+        });
+
+    });
 };
 
 
