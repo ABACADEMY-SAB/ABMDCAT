@@ -1,27 +1,35 @@
+
 const express = require("express");
 const router = express.Router();
 
 const notesController = require("../controllers/notesController");
+const adminAuth = require("../middleware/adminAuth");
 
-// Get All Notes
+// Get All Notes - Public
 router.get("/", notesController.getAllNotes);
 
-// Add Note
+// Add Note - Admin Only
 router.post(
     "/add",
+    adminAuth,
     require("../controllers/uploadController").pdfUploadMiddleware,
     notesController.addNote
 );
 
-// Update Note
+// Update Note - Admin Only
 router.put(
     "/update/:id",
+    adminAuth,
     require("../controllers/uploadController").pdfUploadMiddleware,
     notesController.updateNote
 );
 
-// Delete Note
-router.delete("/delete/:id", notesController.deleteNote);
+// Delete Note - Admin Only
+router.delete(
+    "/delete/:id",
+    adminAuth,
+    notesController.deleteNote
+);
 
 // Buy Note
 router.post("/buy/:id", notesController.buyNote);
@@ -35,10 +43,14 @@ router.get("/purchases/:studentId", notesController.purchaseHistory);
 // Note Categories
 router.get("/categories", notesController.categories);
 
-// Upload PDF
-router.post("/upload-pdf", notesController.uploadPdf);
+// Upload PDF - Admin Only
+router.post(
+    "/upload-pdf",
+    adminAuth,
+    notesController.uploadPdf
+);
 
-// Get Note By ID — MUST BE LAST
+// Get Note By ID - Public (MUST BE LAST)
 router.get("/:id", notesController.getNoteById);
 
 module.exports = router;
