@@ -4,6 +4,7 @@ const router = express.Router();
 
 const notesController = require("../controllers/notesController");
 const adminAuth = require("../middleware/adminAuth");
+const auth = require("../middleware/auth");
 
 // Get All Notes - Public
 router.get("/", notesController.getAllNotes);
@@ -31,16 +32,28 @@ router.delete(
     notesController.deleteNote
 );
 
-// Buy Note
-router.post("/buy/:id", notesController.buyNote);
+// Buy Note - Student Only
+router.post(
+    "/buy/:id",
+    auth,
+    notesController.buyNote
+);
 
-// Download Note
-router.get("/download/:id", notesController.downloadNote);
+// Download Note - Student Only
+router.get(
+    "/download/:id",
+    auth,
+    notesController.downloadNote
+);
 
-// Purchase History
-router.get("/purchases/:studentId", notesController.purchaseHistory);
+// Purchase History - Student Only
+router.get(
+    "/purchases/:studentId",
+    auth,
+    notesController.purchaseHistory
+);
 
-// Note Categories
+// Note Categories - Public
 router.get("/categories", notesController.categories);
 
 // Upload PDF - Admin Only
