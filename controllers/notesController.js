@@ -335,64 +335,37 @@ exports.buyNote = (req, res) => {
 
     const { id } = req.params;
 
-    const {
-        student_id,
-        payment_method
-    } = req.body;
+    const student_id = req.student.id;
 
+    const payment_method =
+        req.body.payment_method || "manual";
 
     if (!student_id) {
-
-        return res.status(400).json({
-
+        return res.status(401).json({
             success: false,
-
-            message:
-                "Student ID is required"
-
+            message: "Student authentication required"
         });
-
     }
-
 
     Notes.buy(
         student_id,
         id,
-        payment_method || "manual",
+        payment_method,
         (err, result) => {
 
             if (err) {
-
-                console.error(
-                    "Buy note error:",
-                    err
-                );
+                console.error("Buy note error:", err);
 
                 return res.status(500).json({
-
                     success: false,
-
-                    message:
-                        "Database error",
-
-                    error:
-                        err.message
-
+                    message: "Database error"
                 });
-
             }
 
-
             return res.status(201).json({
-
                 success: true,
-
-                message:
-                    "Purchase Successful",
-
-                purchase:
-                    result.rows[0]
-
+                message: "Purchase Successful",
+                purchase: result.rows[0]
             });
 
         }
