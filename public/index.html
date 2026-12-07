@@ -344,15 +344,22 @@ try {
 
           // Student Login
 
-          if (loginType === "student") {
+if (loginType === "student") {
 
-            localStorage.setItem(
-              "student",
-              JSON.stringify(data.student)
-            );
+    // Save Student Information
+    localStorage.setItem(
+        "student",
+        JSON.stringify(data.student)
+    );
 
-            window.location.href =
-              "/student.html";
+    // Save Student JWT Token
+    localStorage.setItem(
+        "studentToken",
+        data.token
+    );
+
+    window.location.href =
+        "/student.html";
 
 
           // Admin Login
