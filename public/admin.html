@@ -7636,6 +7636,12 @@ async function uploadMcqExcel() {
 
 const NOTES_API = "/api/notes";
 
+function getNotesAdminHeaders() {
+    return {
+        Authorization: localStorage.getItem("adminToken") || ""
+    };
+}
+
 let editingAdminNoteId = null;
 
 
@@ -7919,10 +7925,11 @@ async function saveAdminNote(event) {
     try {
 
         const response = await fetch(url, {
-            method: method,
-            body: formData
-        });
-
+    method: method,
+    headers: getNotesAdminHeaders(),
+    body: formData
+});
+        
         const data = await response.json();
 
         if (!response.ok || !data.success) {
@@ -8058,7 +8065,8 @@ async function deleteAdminNote(id) {
             await fetch(
                 `${NOTES_API}/delete/${id}`,
                 {
-                    method: "DELETE"
+    method: "DELETE",
+    headers: getNotesAdminHeaders()
                 }
             );
 
