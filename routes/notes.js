@@ -3,67 +3,149 @@ const express = require("express");
 const router = express.Router();
 
 const notesController = require("../controllers/notesController");
+const packageController = require("../controllers/notePackageController");
 const adminAuth = require("../middleware/adminAuth");
 const auth = require("../middleware/auth");
 
-// Get All Notes - Public
+const uploadController = require("../controllers/uploadController");
+
+// =====================================
+// NEW NOTES PACKAGE APIs
+// =====================================
+
+// Public: Available packages
+router.get("/packages", packageController.getPackages);
+
+// Admin: All packages (including unavailable)
+router.get(
+    "/packages/admin",
+    adminAuth,
+    packageController.getAllPackages
+);
+
+// Public: Package details
+router.get("/packages/:id", packageController.getPackageById);
+
+// Admin: Add package
+router.post(
+    "/packages",
+    adminAuth,
+    packageController.addPackage
+);
+
+// Admin: Update package
+router.put(
+    "/packages/:id",
+    adminAuth,
+    packageController.updatePackage
+);
+
+// Admin: Delete package
+router.delete(
+    "/packages/:id",
+    adminAuth,
+    packageController.deletePackage
+);
+
+// =====================================
+// SAMPLE PAGE APIs
+// =====================================
+
+// Public: Active sample pages
+router.get("/sample-pages", packageController.getSamplePages);
+
+// Admin: All sample pages
+router.get(
+    "/sample-pages/admin",
+    adminAuth,
+    packageController.getAllSamplePages
+);
+
+// Admin: Add sample page
+router.post(
+    "/sample-pages",
+    adminAuth,
+    packageController.addSamplePage
+);
+
+// Admin: Update sample page
+router.put(
+    "/sample-pages/:id",
+    adminAuth,
+    packageController.updateSamplePage
+);
+
+// Admin: Delete sample page
+router.delete(
+    "/sample-pages/:id",
+    adminAuth,
+    packageController.deleteSamplePage
+);
+
+// =====================================
+// NOTES IMAGE UPLOAD
+// =====================================
+
+router.post(
+    "/upload-image",
+    adminAuth,
+    uploadController.imageUploadMiddleware,
+    packageController.uploadImage
+);
+
+// =====================================
+// EXISTING NOTES APIs (TEMPORARILY KEPT)
+// =====================================
+
 router.get("/", notesController.getAllNotes);
 
-// Add Note - Admin Only
 router.post(
     "/add",
     adminAuth,
-    require("../controllers/uploadController").pdfUploadMiddleware,
+    uploadController.pdfUploadMiddleware,
     notesController.addNote
 );
 
-// Update Note - Admin Only
 router.put(
     "/update/:id",
     adminAuth,
-    require("../controllers/uploadController").pdfUploadMiddleware,
+    uploadController.pdfUploadMiddleware,
     notesController.updateNote
 );
 
-// Delete Note - Admin Only
 router.delete(
     "/delete/:id",
     adminAuth,
     notesController.deleteNote
 );
 
-// Buy Note - Student Only
 router.post(
     "/buy/:id",
     auth,
     notesController.buyNote
 );
 
-// Download Note - Student Only
 router.get(
     "/download/:id",
     auth,
     notesController.downloadNote
 );
 
-// Purchase History - Student Only
 router.get(
     "/purchases/:studentId",
     auth,
     notesController.purchaseHistory
 );
 
-// Note Categories - Public
 router.get("/categories", notesController.categories);
 
-// Upload PDF - Admin Only
 router.post(
     "/upload-pdf",
     adminAuth,
     notesController.uploadPdf
 );
 
-// Get Note By ID - Public (MUST BE LAST)
+// Keep this single-parameter route last
 router.get("/:id", notesController.getNoteById);
 
 module.exports = router;
