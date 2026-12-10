@@ -7639,10 +7639,14 @@ async function uploadMcqExcel() {
 
 
 /* =====================================
-   NOTES MANAGEMENT
+   NOTES PACKAGE MANAGEMENT
 ===================================== */
 
 const NOTES_API = "/api/notes";
+
+let adminSamplePagesCache = [];
+let editingPackageImagePath = null;
+let editingSampleImagePath = null;
 
 function getNotesAdminHeaders() {
     return {
@@ -7650,474 +7654,541 @@ function getNotesAdminHeaders() {
     };
 }
 
-let editingAdminNoteId = null;
+function notesEscapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
 
+function notesEscapeAttribute(value) {
+    return notesEscapeHtml(value);
+}
+
+async function notesApiRequest(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function showNotesTab(tab) {
+    const packagesPanel = document.getElementById("notesPackagesTab");
+    const samplesPanel = document.getElementById("notesSamplesTab");
+
+    if (packagesPanel) {
+        packagesPanel.style.display = tab === "packages" ? "block" : "none";
+    }
+
+    if (samplesPanel) {
+        samplesPanel.style.display = tab === "samples" ? "block" : "none";
+    }
+
+    if (tab === "packages") {
+        loadAdminPackages();
+    } else {
+        loadAdminSamplePages();
+    }
+}
+
+async function loadNotesManagement() {
+    await Promise.all([
+        loadAdminPackages(),
+        loadAdminSamplePages()
+    ]);
+}
 
 /* =====================================
-   LOAD ALL NOTES
+   LOAD PACKAGES
 ===================================== */
 
-async function loadAdminNotes() {
-
-    const tbody =
-        document.getElementById("adminNotesTableBody");
-
+async function loadAdminPackages() {
+    const tbody = document.getElementById("adminPackagesTableBody");
     if (!tbody) return;
 
     tbody.innerHTML = `
-        <tr>
-            <td colspan="7" style="text-align:center;">
-                Loading notes...
-            </td>
-        </tr>
+        <tr><td colspan="6">Loading packages...</td></tr>
     `;
 
     try {
-
-        const response =
-            await fetch(NOTES_API);
-
-        const data =
-            await response.json();
-
-        if (!response.ok || !data.success) {
-
-            throw new Error(
-                data.message || "Failed to load notes"
-            );
-
-        }
-
-        const notes = data.notes || [];
-
-        if (notes.length === 0) {
-
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7" style="text-align:center;">
-                        No notes found.
-                    </td>
-                </tr>
-            `;
-
-            return;
-        }
-
-        tbody.innerHTML = notes.map(note => {
-
-            const pdf =
-                note.pdf_link
-                ? `
-                    <a
-                        href="${escapeNoteAttribute(note.pdf_link)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        📄 Open
-                    </a>
-                  `
-                : "No PDF";
-
-            return `
-                <tr>
-
-                    <td>
-                        ${escapeNoteHtml(note.id)}
-                    </td>
-
-                    <td>
-                        ${escapeNoteHtml(note.subject)}
-                    </td>
-
-                    <td>
-                        ${escapeNoteHtml(note.chapter)}
-                    </td>
-
-                    <td>
-                        ${escapeNoteHtml(note.title)}
-                    </td>
-
-                    <td>
-                        ${escapeNoteHtml(
-                            note.price ?? 0
-                        )}
-                    </td>
-
-                    <td>
-                        ${pdf}
-                    </td>
-
-                    <td>
-
-                        <button
-                            type="button"
-                            onclick="editAdminNote(${Number(note.id)})"
-                        >
-                            ✏️ Edit
-                        </button>
-
-                        <button
-                            type="button"
-                            onclick="deleteAdminNote(${Number(note.id)})"
-                        >
-                            🗑️ Delete
-                        </button>
-
-                    </td>
-
-                </tr>
-            `;
-
-        }).join("");
-
-    } catch (error) {
-
-        console.error(
-            "Load notes error:",
-            error
+        const data = await notesApiRequest(
+            `${NOTES_API}/packages/admin`,
+            { headers: getNotesAdminHeaders() }
         );
 
-        tbody.innerHTML = `
+        const packages = data.packages || [];
+
+        if (!packages.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="6">No packages added yet.</td></tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = packages.map(pkg => `
             <tr>
-                <td
-                    colspan="7"
-                    style="text-align:center;color:red;"
-                >
-                    Failed to load notes:
-                    ${escapeNoteHtml(error.message)}
+                <td>${pkg.id}</td>
+                <td>${notesEscapeHtml(pkg.title)}</td>
+                <td>${notesEscapeHtml(pkg.package_type)}</td>
+                <td>${notesEscapeHtml(pkg.class_level)}</td>
+                <td>PKR ${Number(pkg.price || 0).toLocaleString()}</td>
+                <td>
+                    ${pkg.is_available ? "Available" : "Unavailable"}
+                </td>
+                <td>
+                    <button onclick="editAdminPackage(${Number(pkg.id)})">
+                        Edit
+                    </button>
+                    <button onclick="deleteAdminPackage(${Number(pkg.id)})">
+                        Delete
+                    </button>
                 </td>
             </tr>
+        `).join("");
+
+    } catch (error) {
+        tbody.innerHTML = `
+            <tr><td colspan="7">${notesEscapeHtml(error.message)}</td></tr>
         `;
-
     }
-
 }
 
-
- /* =====================================
-   OPEN ADD NOTE MODAL
+/* =====================================
+   PACKAGE MODAL
 ===================================== */
 
-function openNoteModal() {
+function openPackageModal() {
+    const form = document.getElementById("adminPackageForm");
+    if (!form) return;
 
-    editingAdminNoteId = null;
+    form.reset();
 
-    document.getElementById("noteModalTitle").textContent =
-        "Add Note";
+    document.getElementById("adminPackageId").value = "";
+    document.getElementById("packageModalTitle").textContent = "Add Notes Package";
+    document.getElementById("adminPackageAvailable").checked = true;
 
-    document.getElementById("adminNoteForm").reset();
+    editingPackageImagePath = null;
 
-    document.getElementById("adminNoteId").value = "";
+    document.getElementById("adminPackageCurrentImage").innerHTML = "";
 
-    document.getElementById("adminNotePrice").value = "0";
+    updatePackageSubjectField();
 
-    document.getElementById("adminNotePdf").value = "";
-
-    document.getElementById("adminNoteCurrentPdf").textContent = "";
-
-    document.getElementById("saveNoteButton").textContent =
-        "Save Note";
-
-    document.getElementById("noteModal").style.display =
-        "block";
-
+    document.getElementById("packageModal").style.display = "flex";
 }
 
+function closePackageModal() {
+    document.getElementById("packageModal").style.display = "none";
+}
+
+function updatePackageSubjectField() {
+    const type = document.getElementById("adminPackageType").value;
+    const subjectGroup = document.getElementById("adminPackageSubjectGroup");
+    const classField = document.getElementById("adminPackageClass");
+
+    if (subjectGroup) {
+        subjectGroup.style.display = type === "subject" ? "block" : "none";
+    }
+
+    if (type === "full_mdcat") {
+        classField.value = "both";
+        classField.disabled = true;
+    } else {
+        classField.disabled = false;
+
+        if (classField.value === "both") {
+            classField.value = "11";
+        }
+    }
+}
 
 /* =====================================
-   CLOSE NOTE MODAL
+   UPLOAD NOTES IMAGE
 ===================================== */
 
-function closeNoteModal() {
+async function uploadNotesImage(file) {
+    if (!file) return null;
 
-    const modal =
-        document.getElementById("noteModal");
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
 
-    if (modal) {
-        modal.style.display = "none";
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error("Only JPG, PNG and WEBP images are allowed.");
     }
 
-    const pdfInput =
-        document.getElementById("adminNotePdf");
-
-    if (pdfInput) {
-        pdfInput.value = "";
-    }
-
-    }
-    
-
-/* =====================================
-   SAVE NOTE WITH DIRECT PDF UPLOAD
-===================================== */
-
-async function saveAdminNote(event) {
-
-    event.preventDefault();
-
-    const subject =
-        document.getElementById("adminNoteSubject").value.trim();
-
-    const chapter =
-        document.getElementById("adminNoteChapter").value.trim();
-
-    const title =
-        document.getElementById("adminNoteTitle").value.trim();
-
-    const description =
-        document.getElementById("adminNoteDescription").value.trim();
-
-    const price =
-        document.getElementById("adminNotePrice").value;
-
-    const pdfFile =
-        document.getElementById("adminNotePdf").files[0];
-
-    if (!subject || !chapter || !title) {
-        alert("Subject, chapter and title are required.");
-        return;
-    }
-
-    const editing =
-        editingAdminNoteId !== null;
-
-    if (!editing && !pdfFile) {
-        alert("Please select a PDF file.");
-        return;
-    }
-
-    if (pdfFile) {
-
-        if (
-            pdfFile.type !== "application/pdf" ||
-            !pdfFile.name.toLowerCase().endsWith(".pdf")
-        ) {
-            alert("Please select a valid PDF file.");
-            return;
-        }
-
-        if (pdfFile.size > 50 * 1024 * 1024) {
-            alert("PDF file must not exceed 50 MB.");
-            return;
-        }
-
+    if (file.size > 10 * 1024 * 1024) {
+        throw new Error("Image size must be 10 MB or less.");
     }
 
     const formData = new FormData();
+    formData.append("image", file);
 
-    formData.append("subject", subject);
-    formData.append("chapter", chapter);
-    formData.append("title", title);
-    formData.append("description", description);
-    formData.append(
-        "price",
-        price === "" ? 0 : Number(price)
+    const data = await notesApiRequest(
+        `${NOTES_API}/upload-image`,
+        {
+            method: "POST",
+            headers: getNotesAdminHeaders(),
+            body: formData
+        }
     );
 
-    if (pdfFile) {
-        formData.append("pdf", pdfFile);
-    }
-
-    const url = editing
-        ? `${NOTES_API}/update/${editingAdminNoteId}`
-        : `${NOTES_API}/add`;
-
-    const method = editing ? "PUT" : "POST";
-
-    const button =
-        document.getElementById("saveNoteButton");
-
-    button.disabled = true;
-    button.textContent = editing ? "Updating..." : "Uploading...";
-
-    try {
-
-        const response = await fetch(url, {
-    method: method,
-    headers: getNotesAdminHeaders(),
-    body: formData
-});
-        
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message || "Failed to save note"
-            );
-        }
-
-        alert(
-            editing
-                ? "Note updated successfully."
-                : "Note added successfully."
-        );
-
-        closeNoteModal();
-        await loadAdminNotes();
-
-    } catch (error) {
-
-        console.error("Save note error:", error);
-
-        alert("Error: " + error.message);
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent = editing ? "Update Note" : "Save Note";
-
-    }
-
-    }
-
-
-/* =====================================
-   EDIT NOTE
-===================================== */
-
-async function editAdminNote(id) {
-
-    try {
-
-        const response = await fetch(`${NOTES_API}/${id}`);
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || "Failed to get note");
-        }
-
-        const note = data.note;
-
-        editingAdminNoteId = Number(id);
-
-        document.getElementById("noteModalTitle").textContent =
-            "Edit Note";
-
-        document.getElementById("adminNoteId").value =
-            note.id;
-
-        document.getElementById("adminNoteSubject").value =
-            note.subject || "";
-
-        document.getElementById("adminNoteChapter").value =
-            note.chapter || "";
-
-        document.getElementById("adminNoteTitle").value =
-            note.title || "";
-
-        document.getElementById("adminNoteDescription").value =
-            note.description || "";
-
-        document.getElementById("adminNotePrice").value =
-            note.price ?? 0;
-
-        // Clear previous file selection
-        document.getElementById("adminNotePdf").value = "";
-
-        // Show existing PDF information
-        const currentPdf =
-            document.getElementById("adminNoteCurrentPdf");
-
-        if (note.pdf_link) {
-
-            currentPdf.innerHTML =
-                `Current PDF: <a href="${note.pdf_link}" target="_blank" rel="noopener">View PDF</a>`;
-
-        } else {
-
-            currentPdf.textContent =
-                "No PDF currently uploaded.";
-
-        }
-
-        document.getElementById("saveNoteButton").textContent =
-            "Update Note";
-
-        document.getElementById("noteModal").style.display =
-            "block";
-
-    } catch (error) {
-
-        console.error("Edit note error:", error);
-
-        alert("Error: " + error.message);
-
-    }
-
-    }
-
-
-/* =====================================
-   DELETE NOTE
-===================================== */
-
-async function deleteAdminNote(id) {
-
-    const confirmed =
-        confirm(
-            "Are you sure you want to delete this note?"
-        );
-
-
-    if (!confirmed) {
-
-        return;
-
-    }
-
-
-    try {
-
-        const response =
-            await fetch(
-                `${NOTES_API}/delete/${id}`,
-                {
-    method: "DELETE",
-    headers: getNotesAdminHeaders()
-                }
-            );
-
-
-        const data =
-            await response.json();
-
-
-        if (!response.ok || !data.success) {
-
-            throw new Error(
-                data.message ||
-                "Failed to delete note"
-            );
-
-        }
-
-
-        alert(
-            "Note deleted successfully."
-        );
-
-
-        await loadAdminNotes();
-
-
-    } catch (error) {
-
-        console.error(
-            "Delete note error:",
-            error
-        );
-
-        alert(
-            "Error: " +
-            error.message
-        );
-
-    }
-
+    return data.image_path || data.image || data.path || data.url;
 }
 
+/* =====================================
+   ADD / UPDATE PACKAGE
+===================================== */
 
+async function saveAdminPackage(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("savePackageButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const id = document.getElementById("adminPackageId").value;
+        const type = document.getElementById("adminPackageType").value;
+
+        const imageFile = document.getElementById("adminPackageImage").files[0];
+
+        let coverImage = editingPackageImagePath;
+
+        if (imageFile) {
+            coverImage = await uploadNotesImage(imageFile);
+        }
+
+        const payload = {
+            package_type: type,
+            class_level: document.getElementById("adminPackageClass").value,
+            subject: type === "subject"
+                ? document.getElementById("adminPackageSubject").value
+                : null,
+            title: document.getElementById("adminPackageTitle").value.trim(),
+            description: document.getElementById("adminPackageDescription").value.trim(),
+            price: Number(document.getElementById("adminPackagePrice").value),
+            cover_image: coverImage,
+            is_available: document.getElementById("adminPackageAvailable").checked
+        };
+
+        if (!payload.title || !Number.isFinite(payload.price) || payload.price < 0) {
+            throw new Error("Please enter a valid title and price.");
+        }
+
+        const url = id
+            ? `${NOTES_API}/packages/${id}`
+            : `${NOTES_API}/packages`;
+
+        await notesApiRequest(url, {
+            method: id ? "PUT" : "POST",
+            headers: {
+                ...getNotesAdminHeaders(),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        alert(id ? "Package updated successfully." : "Package added successfully.");
+
+        closePackageModal();
+        await loadAdminPackages();
+
+    } catch (error) {
+        alert(error.message || "Could not save package.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save Package";
+    }
+}
+
+/* =====================================
+   EDIT PACKAGE
+===================================== */
+
+async function editAdminPackage(id) {
+    try {
+        const data = await notesApiRequest(`${NOTES_API}/packages/${id}`);
+        const pkg = data.package;
+
+        if (!pkg) {
+            throw new Error("Package not found.");
+        }
+
+        document.getElementById("adminPackageId").value = pkg.id;
+        document.getElementById("adminPackageType").value = pkg.package_type;
+        document.getElementById("adminPackageClass").value = pkg.class_level;
+        document.getElementById("adminPackageSubject").value = pkg.subject || "Physics";
+        document.getElementById("adminPackageTitle").value = pkg.title || "";
+        document.getElementById("adminPackageDescription").value = pkg.description || "";
+        document.getElementById("adminPackagePrice").value = pkg.price || 0;
+        document.getElementById("adminPackageAvailable").checked = pkg.is_available !== false;
+
+        document.getElementById("adminPackageImage").value = "";
+
+        editingPackageImagePath = pkg.cover_image || null;
+
+        document.getElementById("adminPackageCurrentImage").innerHTML =
+            editingPackageImagePath
+                ? `<img src="${notesEscapeAttribute(editingPackageImagePath)}"
+                     alt="Current cover" style="max-width:100px;max-height:100px;">`
+                : "No cover image uploaded.";
+
+        document.getElementById("packageModalTitle").textContent = "Edit Notes Package";
+
+        updatePackageSubjectField();
+
+        document.getElementById("packageModal").style.display = "flex";
+
+    } catch (error) {
+        alert(error.message || "Could not load package.");
+    }
+}
+
+/* =====================================
+   DELETE PACKAGE
+===================================== */
+
+async function deleteAdminPackage(id) {
+    if (!confirm("Are you sure you want to delete this package?")) {
+        return;
+    }
+
+    try {
+        await notesApiRequest(`${NOTES_API}/packages/${id}`, {
+            method: "DELETE",
+            headers: getNotesAdminHeaders()
+        });
+
+        alert("Package deleted successfully.");
+        await loadAdminPackages();
+
+    } catch (error) {
+        alert(error.message || "Could not delete package.");
+    }
+}
+
+/* =====================================
+   LOAD SAMPLE PAGES
+===================================== */
+
+async function loadAdminSamplePages() {
+    const tbody = document.getElementById("adminSamplePagesTableBody");
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr><td colspan="7">Loading sample pages...</td></tr>
+    `;
+
+    try {
+        const data = await notesApiRequest(
+            `${NOTES_API}/sample-pages/admin`,
+            { headers: getNotesAdminHeaders() }
+        );
+
+        adminSamplePagesCache = data.pages || data.samplePages || [];
+
+        if (!adminSamplePagesCache.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="7">No sample pages added yet.</td></tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = adminSamplePagesCache.map(page => `
+            <tr>
+                <td>${page.id}</td>
+                <td>${notesEscapeHtml(page.class_level)}</td>
+                <td>${notesEscapeHtml(page.subject)}</td>
+                <td>${notesEscapeHtml(page.chapter)}</td>
+                <td>${page.page_number}</td>
+                <td>
+                    <img src="${notesEscapeAttribute(page.image_path)}"
+                         alt="Sample page"
+                         style="width:55px;height:65px;object-fit:cover;">
+                </td>
+                <td>${page.is_active ? "Active" : "Inactive"}</td>
+                <td>
+                    <button onclick="editAdminSamplePage(${Number(page.id)})">
+                        Edit
+                    </button>
+                    <button onclick="deleteAdminSamplePage(${Number(page.id)})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        tbody.innerHTML = `
+            <tr><td colspan="8">${notesEscapeHtml(error.message)}</td></tr>
+        `;
+    }
+}
+
+/* =====================================
+   SAMPLE PAGE MODAL
+===================================== */
+
+function openSamplePageModal() {
+    const form = document.getElementById("adminSamplePageForm");
+    if (!form) return;
+
+    form.reset();
+
+    document.getElementById("adminSamplePageId").value = "";
+    document.getElementById("adminSamplePageNumber").value = 1;
+    document.getElementById("adminSampleActive").checked = true;
+
+    editingSampleImagePath = null;
+
+    document.getElementById("adminSampleCurrentImage").innerHTML = "";
+
+    document.getElementById("samplePageModal").style.display = "flex";
+}
+
+function closeSamplePageModal() {
+    document.getElementById("samplePageModal").style.display = "none";
+}
+
+/* =====================================
+   ADD / UPDATE SAMPLE PAGE
+===================================== */
+
+async function saveAdminSamplePage(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("saveSamplePageButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const id = document.getElementById("adminSamplePageId").value;
+        const imageFile = document.getElementById("adminSampleImage").files[0];
+
+        let imagePath = editingSampleImagePath;
+
+        if (imageFile) {
+            imagePath = await uploadNotesImage(imageFile);
+        }
+
+        if (!imagePath) {
+            throw new Error("Please select a sample page image.");
+        }
+
+        const payload = {
+            class_level: document.getElementById("adminSampleClass").value,
+            subject: document.getElementById("adminSampleSubject").value,
+            chapter: document.getElementById("adminSampleChapter").value.trim(),
+            page_number: Number(document.getElementById("adminSamplePageNumber").value),
+            image_path: imagePath,
+            is_active: document.getElementById("adminSampleActive").checked
+        };
+
+        if (!payload.chapter || !Number.isInteger(payload.page_number) || payload.page_number < 1) {
+            throw new Error("Please enter a chapter and a valid page number.");
+        }
+
+        const url = id
+            ? `${NOTES_API}/sample-pages/${id}`
+            : `${NOTES_API}/sample-pages`;
+
+        await notesApiRequest(url, {
+            method: id ? "PUT" : "POST",
+            headers: {
+                ...getNotesAdminHeaders(),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        alert(id ? "Sample page updated successfully." : "Sample page added successfully.");
+
+        closeSamplePageModal();
+        await loadAdminSamplePages();
+
+    } catch (error) {
+        alert(error.message || "Could not save sample page.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save Sample Page";
+    }
+}
+
+/* =====================================
+   EDIT SAMPLE PAGE
+===================================== */
+
+function editAdminSamplePage(id) {
+    const page = adminSamplePagesCache.find(item => Number(item.id) === Number(id));
+
+    if (!page) {
+        alert("Sample page not found. Please refresh the list.");
+        return;
+    }
+
+    document.getElementById("adminSamplePageId").value = page.id;
+    document.getElementById("adminSampleClass").value = page.class_level;
+    document.getElementById("adminSampleSubject").value = page.subject;
+    document.getElementById("adminSampleChapter").value = page.chapter;
+    document.getElementById("adminSamplePageNumber").value = page.page_number;
+    document.getElementById("adminSampleActive").checked = page.is_active !== false;
+    document.getElementById("adminSampleImage").value = "";
+
+    editingSampleImagePath = page.image_path;
+
+    document.getElementById("adminSampleCurrentImage").innerHTML =
+        `<img src="${notesEscapeAttribute(page.image_path)}"
+              alt="Current sample page"
+              style="max-width:120px;max-height:150px;">`;
+
+    document.getElementById("samplePageModal").style.display = "flex";
+}
+
+/* =====================================
+   DELETE SAMPLE PAGE
+===================================== */
+
+async function deleteAdminSamplePage(id) {
+    if (!confirm("Are you sure you want to delete this sample page?")) {
+        return;
+    }
+
+    try {
+        await notesApiRequest(`${NOTES_API}/sample-pages/${id}`, {
+            method: "DELETE",
+            headers: getNotesAdminHeaders()
+        });
+
+        alert("Sample page deleted successfully.");
+        await loadAdminSamplePages();
+
+    } catch (error) {
+        alert(error.message || "Could not delete sample page.");
+    }
+}
+
+/* =====================================
+   NOTES EVENT SETUP
+===================================== */
+
+const packageTypeField = document.getElementById("adminPackageType");
+
+if (packageTypeField) {
+    packageTypeField.addEventListener("change", updatePackageSubjectField);
+}
+
+    
 /* =====================================
    ESCAPE HTML
 ===================================== */
