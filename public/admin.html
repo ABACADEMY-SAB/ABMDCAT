@@ -7682,20 +7682,37 @@ async function notesApiRequest(url, options = {}) {
 }
 
 function showNotesTab(tab) {
-    const packagesPanel = document.getElementById("notesPackagesTab");
-    const samplesPanel = document.getElementById("notesSamplesTab");
 
+    const packagesButton = document.getElementById("notesPackagesTab");
+    const samplesButton = document.getElementById("notesSamplesTab");
+
+    const packagesPanel = document.getElementById("notesPackagesPanel");
+    const samplesPanel = document.getElementById("notesSamplesPanel");
+
+    // Show the selected panel
     if (packagesPanel) {
-        packagesPanel.style.display = tab === "packages" ? "block" : "none";
+        packagesPanel.style.display =
+            tab === "packages" ? "block" : "none";
     }
 
     if (samplesPanel) {
-        samplesPanel.style.display = tab === "samples" ? "block" : "none";
+        samplesPanel.style.display =
+            tab === "samples" ? "block" : "none";
     }
 
+    // Keep both buttons visible
+    if (packagesButton) {
+        packagesButton.style.display = "inline-block";
+    }
+
+    if (samplesButton) {
+        samplesButton.style.display = "inline-block";
+    }
+
+    // Load the selected section
     if (tab === "packages") {
         loadAdminPackages();
-    } else {
+    } else if (tab === "samples") {
         loadAdminSamplePages();
     }
 }
