@@ -189,6 +189,10 @@ const imageUpload = multer({
 exports.imageUploadMiddleware =
     imageUpload.single("image");
 
+// Bulk upload images for complete sample chapters
+exports.imagesUploadMiddleware =
+    imageUpload.array("images", 100);
+
 
 // =====================================
 // GET ALL UPLOADS
