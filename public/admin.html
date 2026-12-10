@@ -1641,339 +1641,254 @@ Loading tests...
 
 
 <!-- =========================
-     NOTES
+     NOTES MANAGEMENT
 ========================= -->
 
 <section id="notes" class="section">
 
-    <h2 class="page-title">
-        Notes
-    </h2>
+    <h2 class="page-title">Notes</h2>
 
     <div class="panel">
 
-        <div style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            gap:10px;
-            flex-wrap:wrap;
-            margin-bottom:20px;
-        ">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
 
             <div>
-                <h3 style="margin:0;">
-                    Notes Management
-                </h3>
-
+                <h3 style="margin:0;">Notes Management</h3>
                 <p style="margin:5px 0 0;">
-                    Add, edit, view and delete study notes.
+                    Manage physical packages and free sample previews.
                 </p>
             </div>
 
-            <div style="
-                display:flex;
-                gap:10px;
-                flex-wrap:wrap;
-            ">
+            <button type="button" class="btn"
+                onclick="loadNotesManagement()">
+                🔄 Refresh
+            </button>
 
-                <button
-                    type="button"
-                    onclick="loadAdminNotes()"
-                    class="btn">
-                    🔄 Refresh
+        </div>
+
+        <!-- MANAGEMENT TABS -->
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+
+            <button type="button" class="btn"
+                id="notesPackagesTab"
+                onclick="showNotesTab('packages')">
+                📦 Packages
+            </button>
+
+            <button type="button" class="btn"
+                id="notesSamplesTab"
+                onclick="showNotesTab('samples')">
+                🖼️ Sample Pages
+            </button>
+
+        </div>
+
+        <!-- PACKAGES PANEL -->
+
+        <div id="notesPackagesPanel">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+
+                <h3>Physical Notes Packages</h3>
+
+                <button type="button" class="btn"
+                    onclick="openPackageModal()">
+                    ➕ Add Package
                 </button>
 
-                <button
-                    type="button"
-                    onclick="openNoteModal()"
-                    class="btn">
-                    ➕ Add Note
-                </button>
+            </div>
+
+            <div style="width:100%;overflow-x:auto;">
+
+                <table style="width:100%;border-collapse:collapse;min-width:850px;">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Package</th>
+                            <th>Type</th>
+                            <th>Class</th>
+                            <th>Subject</th>
+                            <th>Price</th>
+                            <th>Availability</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminPackagesTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align:center;">
+                                Loading packages...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
 
             </div>
 
         </div>
 
+        <!-- SAMPLE PAGES PANEL -->
 
-        <!-- Notes Table -->
+        <div id="notesSamplesPanel" style="display:none;">
 
-        <div style="
-            width:100%;
-            overflow-x:auto;
-        ">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
 
-            <table
-                style="
-                    width:100%;
-                    border-collapse:collapse;
-                    min-width:850px;
-                "
-            >
+                <div>
+                    <h3>Free Sample Pages</h3>
+                    <p>Upload and organize chapter-wise preview images.</p>
+                </div>
 
-                <thead>
+                <button type="button" class="btn"
+                    onclick="openSamplePageModal()">
+                    ➕ Add Sample Page
+                </button>
 
-                    <tr>
+            </div>
 
-                        <th>ID</th>
+            <div style="width:100%;overflow-x:auto;">
 
-                        <th>Subject</th>
+                <table style="width:100%;border-collapse:collapse;min-width:800px;">
 
-                        <th>Chapter</th>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Class</th>
+                            <th>Subject</th>
+                            <th>Chapter</th>
+                            <th>Page</th>
+                            <th>Preview</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
 
-                        <th>Title</th>
+                    <tbody id="adminSamplePagesTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align:center;">
+                                Loading sample pages...
+                            </td>
+                        </tr>
+                    </tbody>
 
-                        <th>Price</th>
+                </table>
 
-                        <th>PDF</th>
-
-                        <th>Actions</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody id="adminNotesTableBody">
-
-                    <tr>
-
-                        <td
-                            colspan="7"
-                            style="text-align:center;"
-                        >
-                            Loading notes...
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
+            </div>
 
         </div>
 
     </div>
 
+    <!-- PACKAGE MODAL -->
 
-    <!-- =========================
-         ADD / EDIT NOTE MODAL
-    ========================= -->
+    <div id="packageModal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;padding:15px;overflow-y:auto;">
 
-    <div
-        id="noteModal"
-        style="
-            display:none;
-            position:fixed;
-            inset:0;
-            background:rgba(0,0,0,.55);
-            z-index:9999;
-            padding:20px;
-            overflow-y:auto;
-        "
-    >
+        <div style="max-width:600px;margin:30px auto;background:white;border-radius:12px;padding:22px;">
 
-        <div
-            style="
-                max-width:600px;
-                margin:40px auto;
-                background:white;
-                border-radius:12px;
-                padding:25px;
-            "
-        >
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
 
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                margin-bottom:20px;
-            ">
+                <h3 id="packageModalTitle">Add Package</h3>
 
-                <h3 id="noteModalTitle">
-                    Add Note
-                </h3>
-
-                <button
-                    type="button"
-                    onclick="closeNoteModal()"
-                    style="
-                        border:none;
-                        background:none;
-                        font-size:25px;
-                        cursor:pointer;
-                    "
-                >
+                <button type="button"
+                    onclick="closePackageModal()"
+                    style="border:none;background:none;font-size:25px;">
                     ×
                 </button>
 
             </div>
 
+            <form id="adminPackageForm"
+                onsubmit="saveAdminPackage(event)">
 
-            <form
-                id="adminNoteForm"
-                onsubmit="saveAdminNote(event)"
-            >
+                <input type="hidden" id="adminPackageId">
 
-                <input
-                    type="hidden"
-                    id="adminNoteId"
-                >
+                <label>Package Type</label>
 
+                <select id="adminPackageType" required
+                    onchange="updatePackageSubjectField()"
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
 
-                <div style="margin-bottom:15px;">
+                    <option value="subject">Individual Subject Package</option>
+                    <option value="class_science">Complete Science Package</option>
+                    <option value="full_mdcat">Full MDCAT Package</option>
 
-                    <label>
-                        Subject
-                    </label>
+                </select>
 
-                    <input
-                        type="text"
-                        id="adminNoteSubject"
-                        required
-                        style="
-                            width:100%;
-                            padding:10px;
-                            margin-top:5px;
-                        "
-                    >
+                <label>Class</label>
 
-                </div>
+                <select id="adminPackageClass" required
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
 
+                    <option value="11">11th Class</option>
+                    <option value="12">12th Class</option>
+                    <option value="both">11th + 12th Class</option>
 
-                <div style="margin-bottom:15px;">
+                </select>
 
-                    <label>
-                        Chapter
-                    </label>
+                <div id="adminPackageSubjectGroup"
+                    style="margin-bottom:15px;">
 
-                    <input
-                        type="text"
-                        id="adminNoteChapter"
-                        required
-                        style="
-                            width:100%;
-                            padding:10px;
-                            margin-top:5px;
-                        "
-                    >
+                    <label>Subject</label>
+
+                    <select id="adminPackageSubject"
+                        style="width:100%;padding:11px;margin-top:7px;">
+
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+
+                    </select>
 
                 </div>
 
+                <label>Package Title</label>
 
-                <div style="margin-bottom:15px;">
+                <input type="text" id="adminPackageTitle"
+                    required maxlength="200"
+                    placeholder="Example: 11th Class Physics Notes"
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
 
-                    <label>
-                        Title
-                    </label>
+                <label>Description</label>
 
-                    <input
-                        type="text"
-                        id="adminNoteTitle"
-                        required
-                        style="
-                            width:100%;
-                            padding:10px;
-                            margin-top:5px;
-                        "
-                    >
+                <textarea id="adminPackageDescription"
+                    rows="4"
+                    placeholder="Describe what this package includes..."
+                    style="width:100%;padding:11px;margin:7px 0 15px;"></textarea>
 
-                </div>
+                <label>Price (PKR)</label>
 
+                <input type="number" id="adminPackagePrice"
+                    min="0" step="0.01" required
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
 
-                <div style="margin-bottom:15px;">
+                <label>Package Cover Image</label>
 
-                    <label>
-                        Description
-                    </label>
+                <input type="file" id="adminPackageImage"
+                    accept="image/jpeg,image/png,image/webp"
+                    style="width:100%;padding:10px;margin:7px 0;">
 
-                    <textarea
-                        id="adminNoteDescription"
-                        rows="4"
-                        style="
-                            width:100%;
-                            padding:10px;
-                            margin-top:5px;
-                            resize:vertical;
-                        "
-                    ></textarea>
+                <small id="adminPackageCurrentImage"
+                    style="display:block;margin-bottom:15px;color:#16834a;">
+                </small>
 
-                </div>
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
+                    <input type="checkbox" id="adminPackageAvailable" checked>
+                    Package Available
+                </label>
 
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
 
-                <div style="margin-bottom:15px;">
-
-                    <label>
-                        Price
-                    </label>
-
-                    <input
-                        type="number"
-                        id="adminNotePrice"
-                        min="0"
-                        step="0.01"
-                        value="0"
-                        style="
-                            width:100%;
-                            padding:10px;
-                            margin-top:5px;
-                        "
-                    >
-
-                </div>
-
-
-
-                <div style="margin-bottom:20px;">
-
-    <label>
-        Upload Notes PDF
-    </label>
-
-    <input
-        type="file"
-        id="adminNotePdf"
-        accept=".pdf,application/pdf"
-        style="
-            width:100%;
-            padding:10px;
-            margin-top:5px;
-            border:1px solid #ccc;
-            border-radius:6px;
-        "
-    >
-
-    <small style="display:block; margin-top:6px;">
-        Select a PDF file from your phone. Maximum size: 50 MB.
-    </small>
-
-    <small
-        id="adminNoteCurrentPdf"
-        style="display:block; margin-top:8px; color:#16834a;"
-    ></small>
-
-                </div>
-
-
-                <div style="
-                    display:flex;
-                    justify-content:flex-end;
-                    gap:10px;
-                ">
-
-                    <button
-                        type="button"
-                        onclick="closeNoteModal()"
-                        class="btn"
-                    >
+                    <button type="button" class="btn"
+                        onclick="closePackageModal()">
                         Cancel
                     </button>
 
-                    <button
-                        type="submit"
-                        class="btn"
-                        id="saveNoteButton"
-                    >
-                        Save Note
+                    <button type="submit" class="btn"
+                        id="savePackageButton">
+                        Save Package
                     </button>
 
                 </div>
@@ -1984,7 +1899,100 @@ Loading tests...
 
     </div>
 
-</section>
+    <!-- SAMPLE PAGE MODAL -->
+
+    <div id="samplePageModal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;padding:15px;overflow-y:auto;">
+
+        <div style="max-width:600px;margin:30px auto;background:white;border-radius:12px;padding:22px;">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+
+                <h3 id="samplePageModalTitle">Add Sample Page</h3>
+
+                <button type="button"
+                    onclick="closeSamplePageModal()"
+                    style="border:none;background:none;font-size:25px;">
+                    ×
+                </button>
+
+            </div>
+
+            <form id="adminSamplePageForm"
+                onsubmit="saveAdminSamplePage(event)">
+
+                <input type="hidden" id="adminSamplePageId">
+
+                <label>Class</label>
+
+                <select id="adminSampleClass" required
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
+
+                    <option value="11">11th Class</option>
+                    <option value="12">12th Class</option>
+
+                </select>
+
+                <label>Subject</label>
+
+                <select id="adminSampleSubject" required
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
+
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+
+                </select>
+
+                <label>Chapter Name</label>
+
+                <input type="text" id="adminSampleChapter"
+                    required maxlength="200"
+                    placeholder="Example: Physical Quantities"
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
+
+                <label>Page Number</label>
+
+                <input type="number" id="adminSamplePageNumber"
+                    min="1" step="1" required
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
+
+                <label>Sample Page Image</label>
+
+                <input type="file" id="adminSampleImage"
+                    accept="image/jpeg,image/png,image/webp"
+                    style="width:100%;padding:10px;margin:7px 0;">
+
+                <small id="adminSampleCurrentImage"
+                    style="display:block;margin-bottom:15px;color:#16834a;">
+                </small>
+
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
+                    <input type="checkbox" id="adminSampleActive" checked>
+                    Show this page to students
+                </label>
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+
+                    <button type="button" class="btn"
+                        onclick="closeSamplePageModal()">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn"
+                        id="saveSamplePageButton">
+                        Save Sample Page
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section
 
 
 <!-- =========================
