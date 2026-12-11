@@ -8212,52 +8212,84 @@ async function saveAdminSamplePage(event) {
 ===================================== */
 
 function editAdminSamplePage(id) {
-    const page = adminSamplePagesCache.find(
-        item => Number(item.id) === Number(id)
-    );
+    try {
+        const page = adminSamplePagesCache.find(
+            item => Number(item.id) === Number(id)
+        );
 
-    if (!page) {
-        alert("Sample page not found. Please refresh the list.");
-        return;
+        if (!page) {
+            alert("Sample page not found. Please refresh the list.");
+            return;
+        }
+
+        const requiredIds = [
+            "adminSamplePageForm",
+            "adminSamplePageId",
+            "adminSampleClass",
+            "adminSampleSubject",
+            "adminSampleChapter",
+            "adminSamplePageNumber",
+            "adminSampleActive",
+            "adminSampleImages",
+            "adminSamplePageNumberGroup",
+            "samplePageModalTitle",
+            "adminSampleImagesLabel",
+            "adminSampleUploadHelp",
+            "saveSamplePageButton",
+            "adminSampleCurrentImage",
+            "samplePageModal"
+        ];
+
+        const missing = requiredIds.filter(
+            elementId => !document.getElementById(elementId)
+        );
+
+        if (missing.length) {
+            alert("Missing HTML elements: " + missing.join(", "));
+            return;
+        }
+
+        document.getElementById("adminSamplePageForm").reset();
+
+        document.getElementById("adminSamplePageId").value = page.id;
+        document.getElementById("adminSampleClass").value = page.class_level;
+        document.getElementById("adminSampleSubject").value = page.subject;
+        document.getElementById("adminSampleChapter").value = page.chapter;
+        document.getElementById("adminSamplePageNumber").value = page.page_number;
+        document.getElementById("adminSampleActive").checked =
+            page.is_active !== false;
+
+        document.getElementById("adminSampleImages").value = "";
+
+        document.getElementById("adminSamplePageNumberGroup").style.display = "block";
+
+        document.getElementById("samplePageModalTitle").textContent =
+            "Edit Sample Page";
+
+        document.getElementById("adminSampleImagesLabel").textContent =
+            "Replace Page Image (Optional)";
+
+        document.getElementById("adminSampleUploadHelp").textContent =
+            "Select one image only if you want to replace the existing page image.";
+
+        document.getElementById("saveSamplePageButton").textContent =
+            "Save Changes";
+
+        editingSampleImagePath = page.image_path;
+
+        document.getElementById("adminSampleCurrentImage").innerHTML =
+            `<img src="${notesEscapeAttribute(page.image_path)}"
+                  alt="Current sample page"
+                  style="max-width:120px;max-height:150px;">`;
+
+        document.getElementById("samplePageModal").style.display = "flex";
+
+    } catch (error) {
+        alert("Edit error: " + error.message);
     }
-
-    document.getElementById("adminSamplePageForm").reset();
-
-    document.getElementById("adminSamplePageId").value = page.id;
-    document.getElementById("adminSampleClass").value = page.class_level;
-    document.getElementById("adminSampleSubject").value = page.subject;
-    document.getElementById("adminSampleChapter").value = page.chapter;
-    document.getElementById("adminSamplePageNumber").value = page.page_number;
-    document.getElementById("adminSampleActive").checked =
-        page.is_active !== false;
-
-    document.getElementById("adminSampleImages").value = "";
-
-    document.getElementById("adminSamplePageNumberGroup").style.display = "block";
-
-    document.getElementById("samplePageModalTitle").textContent =
-        "Edit Sample Page";
-
-    document.getElementById("adminSampleImagesLabel").textContent =
-        "Replace Page Image (Optional)";
-
-    document.getElementById("adminSampleUploadHelp").textContent =
-        "Select one image only if you want to replace the existing page image.";
-
-    document.getElementById("saveSamplePageButton").textContent =
-        "Save Changes";
-
-    editingSampleImagePath = page.image_path;
-
-    document.getElementById("adminSampleCurrentImage").innerHTML =
-        `<img src="${notesEscapeAttribute(page.image_path)}"
-              alt="Current sample page"
-              style="max-width:120px;max-height:150px;">`;
-
-    document.getElementById("samplePageModal").style.display = "flex";
 }
 
-
+ 
 /* =====================================
    DELETE SAMPLE PAGE
 ===================================== */
