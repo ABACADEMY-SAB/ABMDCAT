@@ -94,6 +94,18 @@ router.post(
 );
 
 // =====================================
+// UPLOAD COMPLETE SAMPLE CHAPTER
+// ADMIN - MULTIPLE IMAGES
+// =====================================
+
+router.post(
+    "/upload-sample-chapter",
+    adminAuth,
+    uploadController.imagesUploadMiddleware,
+    packageController.uploadSampleChapter
+);
+
+// =====================================
 // EXISTING NOTES APIs (TEMPORARILY KEPT)
 // =====================================
 
