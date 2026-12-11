@@ -452,3 +452,69 @@ exports.uploadImage = (req, res) => {
         image_path: "/uploads/" + req.file.filename
     });
 };
+
+// =====================================
+// UPLOAD COMPLETE SAMPLE CHAPTER
+// ADMIN - MULTIPLE IMAGES
+// =====================================
+
+exports.uploadSampleChapter = (req, res) => {
+
+    const { class_level, subject, chapter } = req.body;
+
+    if (!class_level || !subject || !chapter) {
+        return res.status(400).json({
+            success: false,
+            message: "Class, subject and chapter are required"
+        });
+    }
+
+    if (!["11", "12"].includes(class_level)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid class level"
+        });
+    }
+
+    if (!["Physics", "Chemistry", "Biology"].includes(subject)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid subject"
+        });
+    }
+
+    if (!req.files || req.files.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Please select chapter images"
+        });
+    }
+
+    const pages = req.files.map((file, index) => ({
+        class_level,
+        subject,
+        chapter: chapter.trim(),
+        page_number: index + 1,
+        image_path: "/uploads/" + file.filename,
+        is_active: true
+    }));
+
+    NotePackage.createSamplePages(pages, (err, result) => {
+
+        if (err) {
+            console.error("Upload sample chapter error:", err);
+
+            return res.status(500).json({
+                success: false,
+                message: "Could not save sample chapter"
+            });
+        }
+
+        res.status(201).json({
+            success: true,
+            message: "Sample chapter uploaded successfully",
+            total_pages: result.rows.length,
+            pages: result.rows
+        });
+    });
+};
