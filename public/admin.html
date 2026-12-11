@@ -1899,100 +1899,96 @@ Loading tests...
 
     </div>
 
-    <!-- SAMPLE PAGE MODAL -->
 
-    <div id="samplePageModal"
-        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;padding:15px;overflow-y:auto;">
+<!-- SAMPLE PAGE MODAL -->
 
-        <div style="max-width:600px;margin:30px auto;background:white;border-radius:12px;padding:22px;">
+<div id="samplePageModal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;padding:15px;overflow-y:auto;">
 
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div style="max-width:600px;margin:30px auto;background:white;border-radius:12px;padding:22px;">
 
-                <h3 id="samplePageModalTitle">Add Sample Page</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 id="samplePageModalTitle">Add Sample Chapter</h3>
 
-                <button type="button"
-                    onclick="closeSamplePageModal()"
-                    style="border:none;background:none;font-size:25px;">
-                    ×
-                </button>
-
-            </div>
-
-            <form id="adminSamplePageForm"
-                onsubmit="saveAdminSamplePage(event)">
-
-                <input type="hidden" id="adminSamplePageId">
-
-                <label>Class</label>
-
-                <select id="adminSampleClass" required
-                    style="width:100%;padding:11px;margin:7px 0 15px;">
-
-                    <option value="11">11th Class</option>
-                    <option value="12">12th Class</option>
-
-                </select>
-
-                <label>Subject</label>
-
-                <select id="adminSampleSubject" required
-                    style="width:100%;padding:11px;margin:7px 0 15px;">
-
-                    <option value="Physics">Physics</option>
-                    <option value="Chemistry">Chemistry</option>
-                    <option value="Biology">Biology</option>
-
-                </select>
-
-                <label>Chapter Name</label>
-
-                <input type="text" id="adminSampleChapter"
-                    required maxlength="200"
-                    placeholder="Example: Physical Quantities"
-                    style="width:100%;padding:11px;margin:7px 0 15px;">
-
-                <label>Page Number</label>
-
-                <input type="number" id="adminSamplePageNumber"
-                    min="1" step="1" required
-                    style="width:100%;padding:11px;margin:7px 0 15px;">
-
-                <label>Sample Page Image</label>
-
-                <input type="file" id="adminSampleImage"
-                    accept="image/jpeg,image/png,image/webp"
-                    style="width:100%;padding:10px;margin:7px 0;">
-
-                <small id="adminSampleCurrentImage"
-                    style="display:block;margin-bottom:15px;color:#16834a;">
-                </small>
-
-                <label style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
-                    <input type="checkbox" id="adminSampleActive" checked>
-                    Show this page to students
-                </label>
-
-                <div style="display:flex;justify-content:flex-end;gap:10px;">
-
-                    <button type="button" class="btn"
-                        onclick="closeSamplePageModal()">
-                        Cancel
-                    </button>
-
-                    <button type="submit" class="btn"
-                        id="saveSamplePageButton">
-                        Save Sample Page
-                    </button>
-
-                </div>
-
-            </form>
-
+            <button type="button"
+                onclick="closeSamplePageModal()"
+                style="border:none;background:none;font-size:25px;">
+                ×
+            </button>
         </div>
 
-    </div>
+        <form id="adminSamplePageForm"
+            onsubmit="saveAdminSamplePage(event)">
 
-</section
+            <input type="hidden" id="adminSamplePageId">
+
+            <label>Class</label>
+            <select id="adminSampleClass" required
+                style="width:100%;padding:11px;margin:7px 0 15px;">
+                <option value="11">11th Class</option>
+                <option value="12">12th Class</option>
+            </select>
+
+            <label>Subject</label>
+            <select id="adminSampleSubject" required
+                style="width:100%;padding:11px;margin:7px 0 15px;">
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Biology">Biology</option>
+            </select>
+
+            <label>Chapter Name</label>
+            <input type="text" id="adminSampleChapter"
+                required maxlength="200"
+                placeholder="Example: Physical Quantities"
+                style="width:100%;padding:11px;margin:7px 0 15px;">
+
+            <div id="adminSamplePageNumberGroup">
+                <label>Page Number</label>
+                <input type="number" id="adminSamplePageNumber"
+                    min="1" step="1" value="1"
+                    style="width:100%;padding:11px;margin:7px 0 15px;">
+            </div>
+
+            <label id="adminSampleImagesLabel">Chapter Images</label>
+            <input type="file" id="adminSampleImages"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                style="width:100%;padding:10px;margin:7px 0;">
+
+            <small id="adminSampleUploadHelp"
+                style="display:block;margin-bottom:15px;color:#666;">
+                Select all chapter page images from your gallery. They will be uploaded in selected order and numbered automatically starting from page 1.
+            </small>
+
+            <small id="adminSampleCurrentImage"
+                style="display:block;margin-bottom:15px;color:#16834a;">
+            </small>
+
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
+                <input type="checkbox" id="adminSampleActive" checked>
+                Show these pages to students
+            </label>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button type="button" class="btn"
+                    onclick="closeSamplePageModal()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn"
+                    id="saveSamplePageButton">
+                    Upload Chapter
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+    
+</div>
+    
+</section>
 
 
 <!-- =========================
