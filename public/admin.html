@@ -8074,69 +8074,126 @@ function closeSamplePageModal() {
     document.getElementById("samplePageModal").style.display = "none";
 }
 
+
 /* =====================================
-   ADD / UPDATE SAMPLE PAGE
+   ADD / UPDATE SAMPLE CHAPTER PAGES
 ===================================== */
 
 async function saveAdminSamplePage(event) {
     event.preventDefault();
 
     const button = document.getElementById("saveSamplePageButton");
+    const id = document.getElementById("adminSamplePageId").value;
+    const files = document.getElementById("adminSampleImages").files;
+
     button.disabled = true;
-    button.textContent = "Saving...";
+    button.textContent = id ? "Saving..." : "Uploading...";
 
     try {
-        const id = document.getElementById("adminSamplePageId").value;
-        const imageFile = document.getElementById("adminSampleImage").files[0];
-
-        let imagePath = editingSampleImagePath;
-
-        if (imageFile) {
-            imagePath = await uploadNotesImage(imageFile);
-        }
-
-        if (!imagePath) {
-            throw new Error("Please select a sample page image.");
-        }
-
         const payload = {
             class_level: document.getElementById("adminSampleClass").value,
             subject: document.getElementById("adminSampleSubject").value,
             chapter: document.getElementById("adminSampleChapter").value.trim(),
-            page_number: Number(document.getElementById("adminSamplePageNumber").value),
-            image_path: imagePath,
             is_active: document.getElementById("adminSampleActive").checked
         };
 
-        if (!payload.chapter || !Number.isInteger(payload.page_number) || payload.page_number < 1) {
-            throw new Error("Please enter a chapter and a valid page number.");
+        if (!payload.chapter) {
+            throw new Error("Please enter a chapter name.");
         }
 
-        const url = id
-            ? `${NOTES_API}/sample-pages/${id}`
-            : `${NOTES_API}/sample-pages`;
+        // =================================
+        // UPDATE EXISTING SINGLE PAGE
+        // =================================
 
-        await notesApiRequest(url, {
-            method: id ? "PUT" : "POST",
-            headers: {
-                ...getNotesAdminHeaders(),
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        });
+        if (id) {
+            const pageNumber = Number(
+                document.getElementById("adminSamplePageNumber").value
+            );
 
-        alert(id ? "Sample page updated successfully." : "Sample page added successfully.");
+            if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+                throw new Error("Please enter a valid page number.");
+            }
+
+            let imagePath = editingSampleImagePath;
+
+            if (files.length > 0) {
+                imagePath = await uploadNotesImage(files[0]);
+            }
+
+            if (!imagePath) {
+                throw new Error("Please select a page image.");
+            }
+
+            await notesApiRequest(`${NOTES_API}/sample-pages/${id}`, {
+                method: "PUT",
+                headers: {
+                    ...getNotesAdminHeaders(),
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    ...payload,
+                    page_number: pageNumber,
+                    image_path: imagePath
+                })
+            });
+
+            alert("Sample page updated successfully.");
+        }
+
+        // =================================
+        // UPLOAD COMPLETE CHAPTER
+        // =================================
+
+        else {
+            if (!files || files.length === 0) {
+                throw new Error("Please select chapter images.");
+            }
+
+            if (files.length > 100) {
+                throw new Error("You can upload a maximum of 100 images at once.");
+            }
+
+            const formData = new FormData();
+
+            formData.append("class_level", payload.class_level);
+            formData.append("subject", payload.subject);
+            formData.append("chapter", payload.chapter);
+
+            for (let i = 0; i < files.length; i++) {
+                formData.append("images", files[i]);
+            }
+
+            const response = await fetch(
+                `${NOTES_API}/upload-sample-chapter`,
+                {
+                    method: "POST",
+                    headers: getNotesAdminHeaders(),
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Chapter upload failed.");
+            }
+
+            alert(
+                `Chapter uploaded successfully!\n${data.total_pages} pages added.`
+            );
+        }
 
         closeSamplePageModal();
         await loadAdminSamplePages();
 
     } catch (error) {
-        alert(error.message || "Could not save sample page.");
+        alert(error.message || "Could not save sample chapter.");
     } finally {
         button.disabled = false;
-        button.textContent = "Save Sample Page";
+        button.textContent = "Upload Chapter";
     }
 }
+
 
 /* =====================================
    EDIT SAMPLE PAGE
