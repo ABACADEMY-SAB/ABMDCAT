@@ -116,6 +116,43 @@ class NotePackage {
         );
     }
 
+        // =====================================
+    // BULK CREATE SAMPLE CHAPTER PAGES
+    // =====================================
+
+    static createSamplePages(pages, callback) {
+
+        const values = [];
+        const placeholders = [];
+
+        pages.forEach((page, index) => {
+
+            const offset = index * 6;
+
+            placeholders.push(
+                `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6})`
+            );
+
+            values.push(
+                page.class_level,
+                page.subject,
+                page.chapter,
+                page.page_number,
+                page.image_path,
+                page.is_active !== false
+            );
+        });
+
+        db.query(
+            `INSERT INTO note_sample_pages
+            (class_level, subject, chapter, page_number, image_path, is_active)
+            VALUES ${placeholders.join(", ")}
+            RETURNING *`,
+            values,
+            callback
+        );
+    }
+    
     static updateSamplePage(id, data, callback) {
         db.query(
             `UPDATE note_sample_pages
