@@ -8049,8 +8049,9 @@ async function loadAdminSamplePages() {
     }
 }
 
+
 /* =====================================
-   SAMPLE PAGE MODAL
+   SAMPLE PAGE MODAL - ADD CHAPTER
 ===================================== */
 
 function openSamplePageModal() {
@@ -8062,16 +8063,27 @@ function openSamplePageModal() {
     document.getElementById("adminSamplePageId").value = "";
     document.getElementById("adminSamplePageNumber").value = 1;
     document.getElementById("adminSampleActive").checked = true;
+    document.getElementById("adminSampleImages").value = "";
 
-    editingSampleImagePath = null;
+    document.getElementById("adminSamplePageNumberGroup").style.display = "none";
+
+    document.getElementById("samplePageModalTitle").textContent =
+        "Add Complete Sample Chapter";
+
+    document.getElementById("adminSampleImagesLabel").textContent =
+        "Select All Chapter Images";
+
+    document.getElementById("adminSampleUploadHelp").textContent =
+        "Select multiple images from your gallery. They will be uploaded in selected order and numbered automatically starting from page 1.";
+
+    document.getElementById("saveSamplePageButton").textContent =
+        "Upload Chapter";
 
     document.getElementById("adminSampleCurrentImage").innerHTML = "";
 
-    document.getElementById("samplePageModal").style.display = "flex";
-}
+    editingSampleImagePath = null;
 
-function closeSamplePageModal() {
-    document.getElementById("samplePageModal").style.display = "none";
+    document.getElementById("samplePageModal").style.display = "flex";
 }
 
 
@@ -8196,24 +8208,44 @@ async function saveAdminSamplePage(event) {
 
 
 /* =====================================
-   EDIT SAMPLE PAGE
+   EDIT INDIVIDUAL SAMPLE PAGE
 ===================================== */
 
 function editAdminSamplePage(id) {
-    const page = adminSamplePagesCache.find(item => Number(item.id) === Number(id));
+    const page = adminSamplePagesCache.find(
+        item => Number(item.id) === Number(id)
+    );
 
     if (!page) {
         alert("Sample page not found. Please refresh the list.");
         return;
     }
 
+    document.getElementById("adminSamplePageForm").reset();
+
     document.getElementById("adminSamplePageId").value = page.id;
     document.getElementById("adminSampleClass").value = page.class_level;
     document.getElementById("adminSampleSubject").value = page.subject;
     document.getElementById("adminSampleChapter").value = page.chapter;
     document.getElementById("adminSamplePageNumber").value = page.page_number;
-    document.getElementById("adminSampleActive").checked = page.is_active !== false;
-    document.getElementById("adminSampleImage").value = "";
+    document.getElementById("adminSampleActive").checked =
+        page.is_active !== false;
+
+    document.getElementById("adminSampleImages").value = "";
+
+    document.getElementById("adminSamplePageNumberGroup").style.display = "block";
+
+    document.getElementById("samplePageModalTitle").textContent =
+        "Edit Sample Page";
+
+    document.getElementById("adminSampleImagesLabel").textContent =
+        "Replace Page Image (Optional)";
+
+    document.getElementById("adminSampleUploadHelp").textContent =
+        "Select one image only if you want to replace the existing page image.";
+
+    document.getElementById("saveSamplePageButton").textContent =
+        "Save Changes";
 
     editingSampleImagePath = page.image_path;
 
@@ -8224,6 +8256,7 @@ function editAdminSamplePage(id) {
 
     document.getElementById("samplePageModal").style.display = "flex";
 }
+
 
 /* =====================================
    DELETE SAMPLE PAGE
