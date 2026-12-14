@@ -138,19 +138,41 @@ class Student {
 
 
     // =====================================
+    // Update Student Name
+    // =====================================
+
+    static updateFullname(id, fullname, callback) {
+
+        db.query(
+            `UPDATE students
+             SET fullname = $1
+             WHERE id = $2
+             RETURNING
+                id,
+                username,
+                fullname,
+                email,
+                phone,
+                status`,
+            [fullname, id],
+            callback
+        );
+
+    }
+
+
+    // =====================================
     // Change Password
     // =====================================
 
-    static changePassword(id, password, callback) {
+    static changePassword(id, currentPassword, newPassword, callback) {
 
         db.query(
             `UPDATE students
              SET password = $1
-             WHERE id = $2`,
-            [
-                password,
-                id
-            ],
+             WHERE id = $2 AND password = $3
+             RETURNING id`,
+            [newPassword, id, currentPassword],
             callback
         );
 
