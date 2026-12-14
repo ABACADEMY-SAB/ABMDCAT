@@ -2056,41 +2056,88 @@
 
 </section>
 
+    
 
+<!-- =========================
+     NOTES
+========================= -->
 
-    <!-- =========================
-         NOTES
-    ========================= -->
+<section id="notes" class="section">
 
-    <section
-      id="notes"
-      class="section"
-    >
+    <h2 class="page-title">Notes</h2>
 
-      <h2 class="page-title">
-        Notes
-      </h2>
+    <p class="page-description">
+        Browse free sample chapters and explore our printed study notes.
+    </p>
 
+    <!-- FREE SAMPLE NOTES -->
 
-      <p class="page-description">
-        Study notes and learning materials.
-      </p>
+    <div class="module">
 
-
-      <div class="module">
-
-        <h3>
-          Study Notes
+        <h3 style="color:#168BCB;">
+            Free Sample Notes
         </h3>
 
-        <p>
-          Available notes and purchased notes
-          will appear here.
+        <p style="color:#64748B;">
+            Preview sample chapters uploaded by ABMDCAT.
         </p>
 
-      </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin:15px 0;">
 
-    </section>
+            <select
+                id="sampleNotesClass"
+                onchange="loadStudentSampleNotes()"
+                style="flex:1; min-width:130px; padding:12px; border:1px solid #BAE6FD; border-radius:9px;"
+            >
+                <option value="">All Classes</option>
+                <option value="11">Class 11</option>
+                <option value="12">Class 12</option>
+            </select>
+
+            <select
+                id="sampleNotesSubject"
+                onchange="loadStudentSampleNotes()"
+                style="flex:1; min-width:130px; padding:12px; border:1px solid #BAE6FD; border-radius:9px;"
+            >
+                <option value="">All Subjects</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Biology">Biology</option>
+            </select>
+
+        </div>
+
+        <div id="studentSampleNotesContainer">
+            <p style="color:#64748B;">
+                Sample chapters will appear here.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- PAID PHYSICAL NOTES -->
+
+    <div class="module" style="margin-top:20px;">
+
+        <h3 style="color:#168BCB;">
+            Printed Notes
+        </h3>
+
+        <p style="color:#64748B;">
+            Browse our paid printed notes and order physical copies.
+            These notes are delivered as physical study materials,
+            not downloaded as PDFs.
+        </p>
+
+        <div id="studentPaidNotesContainer">
+            <p style="color:#64748B;">
+                Printed notes catalogue will be connected next.
+            </p>
+        </div>
+
+    </div>
+
+</section>
 
 
 
@@ -2282,6 +2329,175 @@ function showSection(sectionId, button, skipLoad = false) {
 
     if (actualSectionId === "ranking") {
         loadRankingTests();
+    }
+
+    if (actualSectionId === "notes") {
+        loadStudentSampleNotes();
+    }
+}
+
+
+// ==========================================
+// STUDENT FREE SAMPLE NOTES
+// ==========================================
+
+async function loadStudentSampleNotes() {
+
+    const container = document.getElementById(
+        "studentSampleNotesContainer"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading sample chapters...</p>";
+
+    const classLevel = document.getElementById(
+        "sampleNotesClass"
+    ).value;
+
+    const subject = document.getElementById(
+        "sampleNotesSubject"
+    ).value;
+
+    try {
+
+        const params = new URLSearchParams();
+
+        if (classLevel) {
+            params.append("class_level", classLevel);
+        }
+
+        if (subject) {
+            params.append("subject", subject);
+        }
+
+        const response = await fetch(
+            `/api/notes/sample-pages?${params.toString()}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load sample chapters."
+            );
+        }
+
+        const pages = data.pages || [];
+
+        if (pages.length === 0) {
+            container.innerHTML =
+                "<p>No sample chapters available yet.</p>";
+            return;
+        }
+
+        // Group all pages belonging to the same chapter
+        const chapters = new Map();
+
+        pages.forEach(page => {
+
+            const key = [
+                page.class_level,
+                page.subject,
+                page.chapter
+            ].join("|");
+
+            if (!chapters.has(key)) {
+                chapters.set(key, []);
+            }
+
+            chapters.get(key).push(page);
+
+        });
+
+        container.innerHTML = "";
+
+        chapters.forEach(chapterPages => {
+
+            chapterPages.sort(
+                (a, b) =>
+                    Number(a.page_number) -
+                    Number(b.page_number)
+            );
+
+            const firstPage = chapterPages[0];
+
+            const card = document.createElement("div");
+
+            card.style.cssText = `
+                display:flex;
+                gap:14px;
+                align-items:center;
+                padding:14px;
+                margin-top:12px;
+                border:1px solid #D8EDF9;
+                border-radius:12px;
+                background:#FFFFFF;
+            `;
+
+            const cover = document.createElement("img");
+
+            cover.src = firstPage.image_path;
+            cover.alt = "Chapter cover";
+
+            cover.style.cssText = `
+                width:85px;
+                height:110px;
+                object-fit:cover;
+                border-radius:7px;
+                border:1px solid #E2E8F0;
+            `;
+
+            const details = document.createElement("div");
+
+            const title = document.createElement("h4");
+
+            title.textContent = firstPage.chapter;
+            title.style.cssText = `
+                color:#168BCB;
+                margin:0 0 8px;
+                font-size:16px;
+            `;
+
+            const info = document.createElement("p");
+
+            info.textContent =
+                `Class ${firstPage.class_level} • ${firstPage.subject}`;
+
+            info.style.cssText = `
+                color:#64748B;
+                margin:0 0 6px;
+                font-size:13px;
+            `;
+
+            const count = document.createElement("p");
+
+            count.textContent =
+                `${chapterPages.length} sample pages`;
+
+            count.style.cssText = `
+                color:#64748B;
+                margin:0;
+                font-size:13px;
+            `;
+
+            details.appendChild(title);
+            details.appendChild(info);
+            details.appendChild(count);
+
+            card.appendChild(cover);
+            card.appendChild(details);
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Sample notes error:", error);
+
+        container.textContent = error.message;
+
     }
 }
 
