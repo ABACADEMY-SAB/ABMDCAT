@@ -2176,49 +2176,146 @@
 
 
 
-    <!-- =========================
-         SETTINGS
-    ========================= -->
 
-    <section
-      id="settings"
-      class="section"
-    >
+<!-- =========================
+     SETTINGS
+========================= -->
 
-      <h2 class="page-title">
+<section
+    id="settings"
+    class="section"
+>
+
+    <h2 class="page-title">
         Settings
-      </h2>
+    </h2>
 
-       <div class="section-tabs">
-    <button class="section-tab-button"
-        onclick="showSection('profile', null)">
-        Profile
-    </button>
+    <div class="section-tabs">
 
-    <button class="section-tab-button active"
-        onclick="showSection('settings', null)">
-        Settings
-    </button>
-       </div>
-      
-      <p class="page-description">
-        Manage your account settings.
-      </p>
+        <button
+            class="section-tab-button"
+            onclick="showSection('profile', null)">
+            Profile
+        </button>
 
+        <button
+            class="section-tab-button active"
+            onclick="showSection('settings', null)">
+            Settings
+        </button>
 
-      <div class="panel">
+    </div>
 
-        <h3>
-          Account
-        </h3>
+    <p class="page-description">
+        Manage your account and practice preferences.
+    </p>
+
+    <!-- ACCOUNT SETTINGS -->
+
+    <div class="panel">
+
+        <h3>Account Settings</h3>
+
+        <label>Change Full Name</label>
+
+        <input
+            type="text"
+            id="settingsFullname"
+            placeholder="Enter your full name"
+        >
+
+        <button
+            type="button"
+            class="button primary"
+            onclick="updateStudentName()">
+            Save Name
+        </button>
+
+        <hr>
+
+        <h3>Change Password</h3>
+
+        <input
+            type="password"
+            id="currentStudentPassword"
+            placeholder="Current Password"
+        >
+
+        <input
+            type="password"
+            id="newStudentPassword"
+            placeholder="New Password"
+        >
+
+        <input
+            type="password"
+            id="confirmStudentPassword"
+            placeholder="Confirm New Password"
+        >
+
+        <button
+            type="button"
+            class="button primary"
+            onclick="changeStudentPassword()">
+            Update Password
+        </button>
+
+    </div>
+
+    <!-- MCQ PRACTICE PREFERENCES -->
+
+    <div class="panel">
+
+        <h3>MCQ Practice Preferences</h3>
 
         <p>
-          Account settings will be connected here.
+            Choose how you want to receive feedback
+            during practice.
         </p>
 
-      </div>
+        <label>
+            <input
+                type="radio"
+                name="practiceMode"
+                value="final-review"
+                checked
+            >
+            Final Review Mode
+        </label>
 
-    </section>
+        <p>
+            See your result, correct answers and
+            explanations after submitting the practice.
+        </p>
+
+        <label>
+            <input
+                type="radio"
+                name="practiceMode"
+                value="instant"
+            >
+            Instant Feedback Mode
+        </label>
+
+        <p>
+            See whether your answer is correct or
+            incorrect, along with its explanation,
+            immediately after selecting an option.
+        </p>
+
+        <button
+            type="button"
+            class="button primary"
+            onclick="savePracticePreference()">
+            Save Practice Preference
+        </button>
+
+        <p id="practicePreferenceMessage"></p>
+
+    </div>
+
+</section>
+
 
 
   </main>
@@ -2339,6 +2436,11 @@ function showSection(sectionId, button, skipLoad = false) {
     if (actualSectionId === "profile") {
         loadStudentProfile();
     } 
+
+    if (actualSectionId === "settings") {
+        loadStudentSettings();
+    }
+  
 }
   
 
@@ -5255,6 +5357,77 @@ async function startPractice() {
 }
 
 
+function getPracticePreferenceKey() {
+    const student = JSON.parse(
+        localStorage.getItem("student") || "{}"
+    );
+
+    return `abmdcatPracticeMode_${student.id || student.username || "default"}`;
+}
+
+
+// LOAD SETTINGS
+function loadStudentSettings() {
+
+    const student = JSON.parse(
+        localStorage.getItem("student") || "{}"
+    );
+
+    const nameInput = document.getElementById("settingsFullname");
+
+    if (nameInput) {
+        nameInput.value = student.fullname || "";
+    }
+
+    const savedMode =
+        localStorage.getItem(getPracticePreferenceKey()) || "final-review";
+
+    const selectedRadio = document.querySelector(
+        `input[name="practiceMode"][value="${savedMode}"]`
+    );
+
+    if (selectedRadio) {
+        selectedRadio.checked = true;
+    }
+
+    const message = document.getElementById(
+        "practicePreferenceMessage"
+    );
+
+    if (message) {
+        message.textContent = "";
+    }
+}
+
+
+// SAVE PRACTICE PREFERENCE
+function savePracticePreference() {
+
+    const selected = document.querySelector(
+        'input[name="practiceMode"]:checked'
+    );
+
+    if (!selected) {
+        alert("Please select a practice mode.");
+        return;
+    }
+
+    localStorage.setItem(
+        getPracticePreferenceKey(),
+        selected.value
+    );
+
+    const message = document.getElementById(
+        "practicePreferenceMessage"
+    );
+
+    if (message) {
+        message.textContent = "Practice preference saved successfully.";
+        message.style.color = "green";
+    }
+}
+
+  
 // ==========================================
 // DISPLAY QUESTION
 // ==========================================
