@@ -1610,6 +1610,11 @@
 
   </div>
 
+  <div
+    id="instantFeedback"
+    style="display:none; margin-top:15px; padding:15px; border-radius:10px;"
+>
+  </div>
 
   <!-- =========================
        BOOKMARK BUTTON
@@ -5366,6 +5371,84 @@ function getPracticePreferenceKey() {
 }
 
 
+async function loadStudentSettings() {
+
+    const nameInput = document.getElementById("settingsFullname");
+
+    const token = localStorage.getItem("studentToken");
+
+    // Load the latest student name
+    if (token && nameInput) {
+
+        try {
+
+            const response = await fetch("/api/student/profile", {
+                method: "GET",
+                headers: {
+                    "Authorization": token
+                }
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+
+                nameInput.value = data.student.fullname || "";
+
+                const student = JSON.parse(
+                    localStorage.getItem("student") || "{}"
+                );
+
+                student.fullname = data.student.fullname;
+
+                localStorage.setItem(
+                    "student",
+                    JSON.stringify(student)
+                );
+
+            }
+
+        } catch (error) {
+            console.error("Settings profile loading error:", error);
+        }
+
+    }
+
+    // Restore saved MCQ practice preference
+    const savedMode = getPracticeMode();
+
+    const selectedRadio = document.querySelector(
+        `input[name="practiceMode"][value="${savedMode}"]`
+    );
+
+    if (selectedRadio) {
+        selectedRadio.checked = true;
+    }
+
+    const message = document.getElementById(
+        "practicePreferenceMessage"
+    );
+
+    if (message) {
+        message.textContent = "";
+    }
+
+}
+
+  
+function getPracticeMode() {
+
+    const savedMode = localStorage.getItem(
+        getPracticePreferenceKey()
+    );
+
+    return savedMode === "instant"
+        ? "instant"
+        : "final-review";
+
+}
+
+
 // LOAD SETTINGS
 function loadStudentSettings() {
 
@@ -5427,6 +5510,126 @@ function savePracticePreference() {
     }
 }
 
+
+// =====================================
+// UPDATE STUDENT NAME
+// =====================================
+
+async function updateStudentName() {
+
+    const fullname = document.getElementById("settingsFullname").value.trim();
+
+    if (!fullname) {
+        alert("Please enter your full name.");
+        return;
+    }
+
+    const token = localStorage.getItem("studentToken");
+
+    try {
+
+        const response = await fetch("/api/student/name", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": token
+            },
+            body: JSON.stringify({ fullname })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Could not update name.");
+            return;
+        }
+
+        const student = JSON.parse(
+            localStorage.getItem("student") || "{}"
+        );
+
+        student.fullname = data.student.fullname;
+
+        localStorage.setItem("student", JSON.stringify(student));
+
+        alert("Name updated successfully.");
+
+        if (typeof loadStudentProfile === "function") {
+            loadStudentProfile();
+        }
+
+    } catch (error) {
+        console.error("Name update error:", error);
+        alert("Server connection error.");
+    }
+}
+
+
+// =====================================
+// CHANGE STUDENT PASSWORD
+// =====================================
+
+async function changeStudentPassword() {
+
+    const currentPassword =
+        document.getElementById("currentStudentPassword").value;
+
+    const newPassword =
+        document.getElementById("newStudentPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmStudentPassword").value;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        alert("Please fill in all password fields.");
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        alert("New password must be at least 8 characters.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        alert("New passwords do not match.");
+        return;
+    }
+
+    const token = localStorage.getItem("studentToken");
+
+    try {
+
+        const response = await fetch("/api/student/change-password", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": token
+            },
+            body: JSON.stringify({
+                currentPassword,
+                newPassword
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Could not change password.");
+            return;
+        }
+
+        document.getElementById("currentStudentPassword").value = "";
+        document.getElementById("newStudentPassword").value = "";
+        document.getElementById("confirmStudentPassword").value = "";
+
+        alert("Password changed successfully.");
+
+    } catch (error) {
+        console.error("Password change error:", error);
+        alert("Server connection error.");
+    }
+}
+
   
 // ==========================================
 // DISPLAY QUESTION
@@ -5434,111 +5637,64 @@ function savePracticePreference() {
 
 function displayPracticeQuestion() {
 
-    const question =
-        practiceQuestions[
-            currentPracticeIndex
-        ];
-
+    const question = practiceQuestions[currentPracticeIndex];
 
     if (!question) return;
 
-
-    const progress =
-        document.getElementById(
-            "mcqProgress"
-        );
-
-
-    const questionBox =
-        document.getElementById(
-            "mcqQuestion"
-        );
-
-
-    const optionsBox =
-        document.getElementById(
-            "mcqOptions"
-        );
-
+    const progress = document.getElementById("mcqProgress");
+    const questionBox = document.getElementById("mcqQuestion");
+    const optionsBox = document.getElementById("mcqOptions");
+    const feedbackBox = document.getElementById("instantFeedback");
 
     progress.textContent =
-        `Question ${
-            currentPracticeIndex + 1
-        } of ${
-            practiceQuestions.length
-        }`;
+        `Question ${currentPracticeIndex + 1} of ${practiceQuestions.length}`;
 
-
-    questionBox.textContent =
-        question.question;
-
+    questionBox.textContent = question.question;
 
     optionsBox.innerHTML = "";
 
+    feedbackBox.innerHTML = "";
+    feedbackBox.style.display = "none";
 
     const options = [
-        {
-            key: "A",
-            text: question.optiona
-        },
-        {
-            key: "B",
-            text: question.optionb
-        },
-        {
-            key: "C",
-            text: question.optionc
-        },
-        {
-            key: "D",
-            text: question.optiond
-        }
+        {key: "A", text: question.optiona},
+        {key: "B", text: question.optionb},
+        {key: "C", text: question.optionc},
+        {key: "D", text: question.optiond}
     ];
 
+    const instantMode = getPracticeMode() === "instant";
 
     options.forEach(option => {
 
-        const button =
-            document.createElement("button");
-
+        const button = document.createElement("button");
 
         button.type = "button";
+        button.className = "mcq-option";
+        button.textContent = `${option.key}. ${option.text}`;
 
-        button.className =
-            "mcq-option";
-
-
-        button.textContent =
-            `${option.key}. ${option.text}`;
-
-
-        button.onclick = function () {
-
-            selectMcqOption(
-                option.key
-            );
-
+        button.onclick = function() {
+            selectMcqOption(option.key);
         };
 
-
-        if (
-            practiceAnswers[
-                currentPracticeIndex
-            ] === option.key
-        ) {
-
-            button.classList.add(
-                "selected"
-            );
-
+        if (practiceAnswers[currentPracticeIndex] === option.key) {
+            button.classList.add("selected");
         }
 
+        if (instantMode && practiceAnswers[currentPracticeIndex]) {
+            button.disabled = true;
+        }
 
-                optionsBox.appendChild(
-            button
-        );
+        optionsBox.appendChild(button);
 
     });
+
+    if (instantMode && practiceAnswers[currentPracticeIndex]) {
+        showInstantFeedback(
+            question,
+            practiceAnswers[currentPracticeIndex]
+        );
+    }
 
     updatePracticeBookmarkButton();
 
@@ -5860,44 +6016,95 @@ async function togglePracticeBookmark() {
 // SELECT MCQ OPTION
 // ==========================================
 
+
 function selectMcqOption(answer) {
 
-    practiceAnswers[
-        currentPracticeIndex
-    ] = answer;
+    const instantMode = getPracticeMode() === "instant";
 
+    // Prevent changing an answer after instant feedback
+    if (
+        instantMode &&
+        practiceAnswers[currentPracticeIndex]
+    ) {
+        return;
+    }
 
-    document
-        .querySelectorAll(
-            ".mcq-option"
-        )
-        .forEach(button => {
+    practiceAnswers[currentPracticeIndex] = answer;
 
-            button.classList.remove(
-                "selected"
-            );
+    document.querySelectorAll(".mcq-option").forEach(button => {
+        button.classList.remove("selected");
+    });
 
-        });
+    const buttons = document.querySelectorAll(".mcq-option");
 
-
-    const buttons =
-        document.querySelectorAll(
-            ".mcq-option"
-        );
-
-
-    const index =
-        ["A", "B", "C", "D"]
-            .indexOf(answer);
-
+    const index = ["A", "B", "C", "D"].indexOf(answer);
 
     if (buttons[index]) {
+        buttons[index].classList.add("selected");
+    }
 
-        buttons[index].classList.add(
-            "selected"
-        );
+    if (instantMode) {
+
+        document.querySelectorAll(".mcq-option").forEach(button => {
+            button.disabled = true;
+        });
+
+        const question = practiceQuestions[currentPracticeIndex];
+
+        showInstantFeedback(question, answer);
 
     }
+
+}
+
+
+function showInstantFeedback(question, selectedAnswer) {
+
+    const feedbackBox = document.getElementById("instantFeedback");
+
+    if (!feedbackBox) return;
+
+    feedbackBox.innerHTML = "";
+
+    const correctAnswer = String(
+        question.answer || ""
+    ).trim().toUpperCase();
+
+    const isCorrect =
+        selectedAnswer.toUpperCase() === correctAnswer;
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = isCorrect
+        ? "Correct!"
+        : "Incorrect";
+
+    heading.style.color = isCorrect ? "#15803D" : "#DC2626";
+
+    const answerText = document.createElement("p");
+
+    answerText.textContent =
+        `Correct Answer: ${correctAnswer}`;
+
+    const explanationTitle = document.createElement("strong");
+
+    explanationTitle.textContent = "Explanation";
+
+    const explanation = document.createElement("p");
+
+    explanation.textContent =
+        question.explanation || "No explanation available.";
+
+    feedbackBox.appendChild(heading);
+    feedbackBox.appendChild(answerText);
+    feedbackBox.appendChild(explanationTitle);
+    feedbackBox.appendChild(explanation);
+
+    feedbackBox.style.display = "block";
+
+    feedbackBox.style.background = isCorrect
+        ? "#DCFCE7"
+        : "#FEE2E2";
 
 }
 
