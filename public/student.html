@@ -2490,6 +2490,12 @@ async function loadStudentSampleNotes() {
 
             container.appendChild(card);
 
+          card.style.cursor = "pointer";
+
+card.onclick = function() {
+    openStudentSampleChapter(chapterPages);
+};
+
         });
 
     } catch (error) {
@@ -2501,6 +2507,199 @@ async function loadStudentSampleNotes() {
     }
 }
 
+  
+  // ==========================================
+// STUDENT SAMPLE CHAPTER IMAGE VIEWER
+// ==========================================
+
+let studentSampleCurrentPages = [];
+let studentSampleCurrentIndex = 0;
+
+function openStudentSampleChapter(pages) {
+
+    studentSampleCurrentPages = pages;
+    studentSampleCurrentIndex = 0;
+
+    let viewer = document.getElementById(
+        "studentSampleChapterViewer"
+    );
+
+    if (!viewer) {
+
+        viewer = document.createElement("div");
+
+        viewer.id = "studentSampleChapterViewer";
+
+        viewer.style.cssText = `
+            position:fixed;
+            inset:0;
+            z-index:99999;
+            background:rgba(15,23,42,0.96);
+            display:flex;
+            flex-direction:column;
+            padding:15px;
+            box-sizing:border-box;
+        `;
+
+        viewer.innerHTML = `
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                color:white;
+                margin-bottom:15px;
+            ">
+                <span id="sampleViewerTitle"></span>
+
+                <button
+                    onclick="closeStudentSampleChapter()"
+                    style="
+                        background:#EF4444;
+                        color:white;
+                        border:none;
+                        padding:9px 15px;
+                        border-radius:8px;
+                    "
+                >
+                    Close ✕
+                </button>
+            </div>
+
+            <div style="
+                flex:1;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                min-height:0;
+            ">
+                <img
+                    id="studentSampleViewerImage"
+                    style="
+                        max-width:100%;
+                        max-height:100%;
+                        object-fit:contain;
+                        border-radius:6px;
+                    "
+                >
+            </div>
+
+            <div style="
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                gap:10px;
+                margin-top:15px;
+            ">
+                <button
+                    onclick="changeStudentSamplePage(-1)"
+                    style="
+                        padding:12px 18px;
+                        background:#168BCB;
+                        color:white;
+                        border:none;
+                        border-radius:8px;
+                    "
+                >
+                    Previous
+                </button>
+
+                <span
+                    id="studentSamplePageCount"
+                    style="color:white;"
+                ></span>
+
+                <button
+                    onclick="changeStudentSamplePage(1)"
+                    style="
+                        padding:12px 18px;
+                        background:#168BCB;
+                        color:white;
+                        border:none;
+                        border-radius:8px;
+                    "
+                >
+                    Next
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(viewer);
+
+        let touchStartX = 0;
+
+        viewer.addEventListener("touchstart", function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        viewer.addEventListener("touchend", function(e) {
+
+            const touchEndX = e.changedTouches[0].screenX;
+            const difference = touchEndX - touchStartX;
+
+            if (Math.abs(difference) > 60) {
+
+                if (difference < 0) {
+                    changeStudentSamplePage(1);
+                } else {
+                    changeStudentSamplePage(-1);
+                }
+
+            }
+
+        }, { passive: true });
+    }
+
+    viewer.style.display = "flex";
+
+    document.getElementById("sampleViewerTitle").textContent =
+        pages[0].chapter;
+
+    showStudentSamplePage();
+}
+
+function showStudentSamplePage() {
+
+    const page = studentSampleCurrentPages[
+        studentSampleCurrentIndex
+    ];
+
+    document.getElementById(
+        "studentSampleViewerImage"
+    ).src = page.image_path;
+
+    document.getElementById(
+        "studentSamplePageCount"
+    ).textContent =
+        `Page ${studentSampleCurrentIndex + 1} of ${studentSampleCurrentPages.length}`;
+}
+
+function changeStudentSamplePage(direction) {
+
+    const nextIndex = studentSampleCurrentIndex + direction;
+
+    if (
+        nextIndex < 0 ||
+        nextIndex >= studentSampleCurrentPages.length
+    ) {
+        return;
+    }
+
+    studentSampleCurrentIndex = nextIndex;
+
+    showStudentSamplePage();
+}
+
+function closeStudentSampleChapter() {
+
+    const viewer = document.getElementById(
+        "studentSampleChapterViewer"
+    );
+
+    if (viewer) {
+        viewer.style.display = "none";
+    }
+}
+  
 
 async function loadAvailableTests() {
     const container = document.querySelector("#tests .module");
