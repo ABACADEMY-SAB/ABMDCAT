@@ -1010,11 +1010,12 @@
 
   <div style="display:flex; align-items:center; gap:12px;">
 
-    <button
-      type="button"
-      onclick="showSection('notifications', null)"
-      title="Notifications"
-      style="
+
+<button
+    type="button"
+    onclick="showSection('notifications', null)"
+    title="Notifications"
+    style="
         position:relative;
         border:none;
         background:white;
@@ -1024,10 +1025,27 @@
         border-radius:8px;
         font-size:21px;
         cursor:pointer;
-      "
-    >
-      🔔
-    </button>
+    "
+>
+    🔔
+
+    <span
+        id="notificationDot"
+        style="
+            display:none;
+            position:absolute;
+            top:5px;
+            right:5px;
+            width:10px;
+            height:10px;
+            background:#ef4444;
+            border:2px solid white;
+            border-radius:50%;
+        "
+    ></span>
+
+</button>
+
 
     <button
       class="logout"
@@ -2145,41 +2163,34 @@
 </section>
 
 
+<!-- =========================
+     NOTIFICATIONS
+========================= -->
 
-    <!-- =========================
-         NOTIFICATIONS
-    ========================= -->
+<section
+    id="notifications"
+    class="section"
+>
 
-    <section
-      id="notifications"
-      class="section"
-    >
-
-      <h2 class="page-title">
+    <h2 class="page-title">
         Notifications
-      </h2>
+    </h2>
 
-
-      <p class="page-description">
+    <p class="page-description">
         Important ABMDCAT announcements and notifications.
-      </p>
+    </p>
 
+    <div class="module">
 
-      <div class="module">
+        <h3>Notifications</h3>
 
-        <h3>
-          Notifications
-        </h3>
+        <div id="studentNotificationsContainer">
+            <p>Loading notifications...</p>
+        </div>
 
-        <p>
-          Your notifications will appear here.
-        </p>
+    </div>
 
-      </div>
-
-    </section>
-
-
+</section>
 
 
 <!-- =========================
