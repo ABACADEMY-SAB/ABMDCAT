@@ -2507,7 +2507,14 @@ card.onclick = function() {
 
     }
 }
+  
 
+// ==========================================
+// ABMDCAT WHATSAPP ORDER SETTINGS
+// ==========================================
+
+const NOTES_WHATSAPP_NUMBER = "923318796208";
+  
 
 // ==========================================
 // STUDENT PAID PHYSICAL NOTES
@@ -2629,7 +2636,40 @@ async function loadStudentPaidNotes() {
             details.appendChild(info);
             details.appendChild(description);
             details.appendChild(price);
+          
+const orderButton = document.createElement("button");
 
+orderButton.textContent = "Order on WhatsApp";
+
+orderButton.style.cssText = `
+    margin-top:12px;
+    padding:10px 15px;
+    background:#25D366;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+`;
+
+orderButton.onclick = function() {
+
+    const message =
+        `Assalam-o-Alaikum! I want to order these ABMDCAT printed notes.\n\n` +
+        `Package: ${pkg.title}\n` +
+        `Class: ${pkg.class_level}\n` +
+        `Subject: ${pkg.subject || "Not specified"}\n` +
+        `Price: Rs. ${pkg.price}\n\n` +
+        `Please guide me about ordering and delivery.`;
+
+    const whatsappURL =
+        `https://wa.me/${NOTES_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappURL, "_blank");
+};
+
+details.appendChild(orderButton);
+          
             card.appendChild(details);
 
             container.appendChild(card);
