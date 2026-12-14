@@ -2130,9 +2130,9 @@
         </p>
 
         <div id="studentPaidNotesContainer">
-            <p style="color:#64748B;">
-                Printed notes catalogue will be connected next.
-            </p>
+    <p style="color:#64748B;">
+        Loading printed notes...
+    </p>
         </div>
 
     </div>
@@ -2333,6 +2333,7 @@ function showSection(sectionId, button, skipLoad = false) {
 
     if (actualSectionId === "notes") {
         loadStudentSampleNotes();
+        loadStudentPaidNotes();
     }
 }
 
@@ -2504,6 +2505,148 @@ card.onclick = function() {
 
         container.textContent = error.message;
 
+    }
+}
+
+
+// ==========================================
+// STUDENT PAID PHYSICAL NOTES
+// ==========================================
+
+async function loadStudentPaidNotes() {
+
+    const container = document.getElementById(
+        "studentPaidNotesContainer"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading printed notes...</p>";
+
+    try {
+
+        const response = await fetch("/api/notes/packages");
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load printed notes."
+            );
+        }
+
+        const packages = data.packages || [];
+
+        if (packages.length === 0) {
+            container.innerHTML =
+                "<p style='color:#64748B;'>No printed notes available yet.</p>";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        packages.forEach(pkg => {
+
+            const card = document.createElement("div");
+
+            card.style.cssText = `
+                display:flex;
+                gap:14px;
+                align-items:center;
+                padding:14px;
+                margin-top:12px;
+                border:1px solid #D8EDF9;
+                border-radius:12px;
+                background:#FFFFFF;
+            `;
+
+            // Package cover
+            if (pkg.cover_image) {
+
+                const cover = document.createElement("img");
+
+                cover.src = pkg.cover_image;
+                cover.alt = pkg.title;
+
+                cover.style.cssText = `
+                    width:85px;
+                    height:110px;
+                    object-fit:cover;
+                    border-radius:7px;
+                    border:1px solid #E2E8F0;
+                `;
+
+                card.appendChild(cover);
+            }
+
+            const details = document.createElement("div");
+            details.style.cssText = "flex:1;";
+
+            const title = document.createElement("h4");
+
+            title.textContent = pkg.title;
+            title.style.cssText = `
+                color:#168BCB;
+                margin:0 0 8px;
+                font-size:16px;
+            `;
+
+            const info = document.createElement("p");
+
+            info.textContent =
+                `Class ${pkg.class_level}` +
+                (pkg.subject ? ` • ${pkg.subject}` : "");
+
+            info.style.cssText = `
+                color:#64748B;
+                margin:0 0 6px;
+                font-size:13px;
+            `;
+
+            const description = document.createElement("p");
+
+            description.textContent =
+                pkg.description || "Printed study notes.";
+
+            description.style.cssText = `
+                color:#64748B;
+                margin:0 0 8px;
+                font-size:13px;
+            `;
+
+            const price = document.createElement("h4");
+
+            price.textContent =
+                `Price: Rs. ${Number(pkg.price).toLocaleString("en-PK")}`;
+
+            price.style.cssText = `
+                color:#168BCB;
+                margin:0;
+                font-size:15px;
+            `;
+
+            details.appendChild(title);
+            details.appendChild(info);
+            details.appendChild(description);
+            details.appendChild(price);
+
+            card.appendChild(details);
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Paid notes error:", error);
+
+        container.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.style.color = "#DC2626";
+        message.textContent = error.message;
+
+        container.appendChild(message);
     }
 }
 
