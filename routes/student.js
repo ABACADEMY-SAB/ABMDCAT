@@ -9,6 +9,8 @@ const router = express.Router();
 const studentController =
     require("../controllers/studentController");
 
+const auth = require("../middleware/auth");
+
 
 // =====================================
 // Student Registration
@@ -36,6 +38,7 @@ router.post(
 
 router.get(
     "/dashboard",
+    auth,
     studentController.dashboard
 );
 
@@ -46,6 +49,7 @@ router.get(
 
 router.get(
     "/profile",
+    auth,
     studentController.profile
 );
 
@@ -56,6 +60,7 @@ router.get(
 
 router.put(
     "/profile",
+    auth,
     studentController.updateProfile
 );
 
@@ -66,6 +71,7 @@ router.put(
 
 router.put(
     "/change-password",
+    auth,
     studentController.changePassword
 );
 
