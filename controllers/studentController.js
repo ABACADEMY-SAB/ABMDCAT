@@ -334,66 +334,107 @@ exports.updateProfile = (req, res) => {
 
 
 // =====================================
+// Update Student Name
+// =====================================
+
+exports.updateName = (req, res) => {
+
+    const id = req.student.id;
+    const fullname = (req.body.fullname || "").trim();
+
+    if (!fullname) {
+        return res.status(400).json({
+            success: false,
+            message: "Full name is required"
+        });
+    }
+
+    Student.updateFullname(id, fullname, (err, result) => {
+
+        if (err) {
+            console.error("Student name update error:", err);
+
+            return res.status(500).json({
+                success: false,
+                message: "Database error"
+            });
+        }
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Student not found"
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Name Updated Successfully",
+            student: result.rows[0]
+        });
+
+    });
+
+};
+
+
+// =====================================
 // Change Password
 // =====================================
 
 exports.changePassword = (req, res) => {
 
-    const {
-        id,
-        password
-    } = req.body;
+    const id = req.student.id;
 
+    const currentPassword = req.body.currentPassword;
+    const newPassword = req.body.newPassword;
 
-    if (!id || !password) {
-
+    if (!currentPassword || !newPassword) {
         return res.status(400).json({
             success: false,
-            message:
-                "Student ID and password are required"
+            message: "Current password and new password are required"
         });
-
     }
 
+    if (newPassword.length < 8) {
+        return res.status(400).json({
+            success: false,
+            message: "New password must be at least 8 characters"
+        });
+    }
+
+    if (currentPassword === newPassword) {
+        return res.status(400).json({
+            success: false,
+            message: "New password must be different from current password"
+        });
+    }
 
     Student.changePassword(
         id,
-        password,
+        currentPassword,
+        newPassword,
         (err, result) => {
 
             if (err) {
-
-                console.error(
-                    "Student password change error:",
-                    err
-                );
+                console.error("Student password change error:", err);
 
                 return res.status(500).json({
                     success: false,
                     message: "Database error"
                 });
-
             }
-
 
             if (result.rowCount === 0) {
-
-                return res.status(404).json({
+                return res.status(400).json({
                     success: false,
-                    message:
-                        "Student not found"
+                    message: "Current password is incorrect"
                 });
-
             }
 
-
             return res.json({
-
                 success: true,
-
-                message:
-                    "Password Changed Successfully"
-
+                message: "Password Changed Successfully"
             });
 
         }
