@@ -2335,9 +2335,72 @@ function showSection(sectionId, button, skipLoad = false) {
         loadStudentSampleNotes();
         loadStudentPaidNotes();
     }
+
+    if (actualSectionId === "profile") {
+        loadStudentProfile();
+    } 
 }
+  
 
+// ==========================================
+// LOAD STUDENT PROFILE
+// ==========================================
 
+async function loadStudentProfile() {
+
+    const token = localStorage.getItem("studentToken");
+
+    if (!token) {
+        alert("Student login token not found. Please log in again.");
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/api/student/profile", {
+            method: "GET",
+            headers: {
+                "Authorization": token
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load profile");
+        }
+
+        const student = data.student;
+
+        document.getElementById("profileUsername").textContent =
+            student.username || "Not provided";
+
+        document.getElementById("profileFullname").textContent =
+            student.fullname || "Not provided";
+
+        document.getElementById("profileEmail").textContent =
+            student.email || "Not provided";
+
+        document.getElementById("profilePhone").textContent =
+            student.phone || "Not provided";
+
+        document.getElementById("profileStatus").textContent =
+            student.status || "Not available";
+
+    } catch (error) {
+
+        console.error("Profile loading error:", error);
+
+        document.getElementById("profileUsername").textContent = "Unable to load";
+        document.getElementById("profileFullname").textContent = "Unable to load";
+        document.getElementById("profileEmail").textContent = "Unable to load";
+        document.getElementById("profilePhone").textContent = "Unable to load";
+        document.getElementById("profileStatus").textContent = "Unable to load";
+
+    }
+  }
+
+  
 // ==========================================
 // STUDENT FREE SAMPLE NOTES
 // ==========================================
