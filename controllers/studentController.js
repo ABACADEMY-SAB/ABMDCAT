@@ -210,69 +210,37 @@ exports.dashboard = (req, res) => {
 
 
 // =====================================
-// Student Profile
+// GET STUDENT PROFILE
 // =====================================
 
 exports.profile = (req, res) => {
 
-    const id =
-        req.query.id ||
-        req.body.id;
+    const id = req.student.id;
 
+    Student.getById(id, (err, result) => {
 
-    if (!id) {
+        if (err) {
+            console.error("Student profile error:", err);
 
-        return res.status(400).json({
-            success: false,
-            message:
-                "Student ID is required"
+            return res.status(500).json({
+                success: false,
+                message: "Database error"
+            });
+        }
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Student not found"
+            });
+        }
+
+        return res.json({
+            success: true,
+            student: result.rows[0]
         });
 
-    }
-
-
-    Student.getById(
-        id,
-        (err, result) => {
-
-            if (err) {
-
-                console.error(
-                    "Student profile error:",
-                    err
-                );
-
-                return res.status(500).json({
-                    success: false,
-                    message: "Database error"
-                });
-
-            }
-
-
-            if (result.rows.length === 0) {
-
-                return res.status(404).json({
-                    success: false,
-                    message:
-                        "Student not found"
-                });
-
-            }
-
-
-            return res.json({
-
-                success: true,
-
-                student:
-                    result.rows[0]
-
-            });
-
-        }
-    );
-
+    });
 };
 
 
