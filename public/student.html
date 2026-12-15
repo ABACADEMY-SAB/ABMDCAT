@@ -2449,6 +2449,10 @@ function showSection(sectionId, button, skipLoad = false) {
         loadStudentPaidNotes();
     }
 
+    if (actualSectionId === "notifications") { 
+        loadStudentNotifications();
+    }
+  
     if (actualSectionId === "profile") {
         loadStudentProfile();
     } 
