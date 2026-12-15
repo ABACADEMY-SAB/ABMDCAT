@@ -233,7 +233,7 @@ exports.unreadCount = (req, res) => {
 
         return res.json({
             success: true,
-            count: Number(result.rows[0].count)
+            count: Number(result.rows[0].total)
         });
     });
 };
