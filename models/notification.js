@@ -1,3 +1,4 @@
+
 // =====================================
 // NOTIFICATION MODEL - PostgreSQL
 // =====================================
@@ -7,7 +8,7 @@ const db = require("../config/database");
 class Notification {
 
     // =====================================
-    // Get All Notifications
+    // GET ALL NOTIFICATIONS (ADMIN)
     // =====================================
 
     static getAll(callback) {
@@ -23,7 +24,7 @@ class Notification {
 
 
     // =====================================
-    // Get Notification By ID
+    // GET NOTIFICATION BY ID
     // =====================================
 
     static getById(id, callback) {
@@ -40,17 +41,32 @@ class Notification {
 
 
     // =====================================
-    // Get Student Notifications
+    // GET STUDENT NOTIFICATIONS
+    // INDIVIDUAL READ STATUS
     // =====================================
 
     static getByStudentId(studentId, callback) {
 
         db.query(
-            `SELECT *
-             FROM notifications
-             WHERE student_id = $1
-                OR student_id IS NULL
-             ORDER BY id DESC`,
+            `SELECT
+                n.id,
+                n.title,
+                n.message,
+                n.notification_type,
+                n.student_id,
+                CASE
+                    WHEN nr.student_id IS NOT NULL THEN true
+                    WHEN n.student_id = $1 AND n.is_read = true THEN true
+                    ELSE false
+                END AS is_read,
+                n.created_at
+             FROM notifications n
+             LEFT JOIN notification_reads nr
+                ON nr.notification_id = n.id
+                AND nr.student_id = $1
+             WHERE n.student_id = $1
+                OR n.student_id IS NULL
+             ORDER BY n.id DESC`,
             [studentId],
             callback
         );
@@ -59,7 +75,7 @@ class Notification {
 
 
     // =====================================
-    // Create Notification
+    // CREATE NOTIFICATION
     // =====================================
 
     static create(data, callback) {
@@ -73,14 +89,13 @@ class Notification {
                 student_id,
                 is_read
             )
-            VALUES ($1,$2,$3,$4,$5)
+            VALUES ($1, $2, $3, $4, false)
             RETURNING *`,
             [
                 data.title,
                 data.message,
                 data.notification_type,
-                data.student_id,
-                data.is_read
+                data.student_id
             ],
             callback
         );
@@ -89,17 +104,56 @@ class Notification {
 
 
     // =====================================
-    // Mark As Read
+    // MARK ONE NOTIFICATION AS READ
     // =====================================
 
-    static markAsRead(id, callback) {
+    static markAsRead(studentId, id, callback) {
 
         db.query(
-            `UPDATE notifications
-             SET is_read = true
-             WHERE id = $1
-             RETURNING *`,
-            [id],
+            `WITH eligible AS (
+
+                SELECT id
+                FROM notifications
+                WHERE id = $2
+                AND (
+                    student_id = $1
+                    OR student_id IS NULL
+                )
+
+            ),
+
+            marked AS (
+
+                INSERT INTO notification_reads
+                (
+                    notification_id,
+                    student_id
+                )
+                SELECT id, $1
+                FROM eligible
+
+                ON CONFLICT
+                (notification_id, student_id)
+                DO NOTHING
+
+                RETURNING notification_id
+
+            )
+
+            SELECT
+                n.id,
+                n.title,
+                n.message,
+                n.notification_type,
+                n.student_id,
+                true AS is_read,
+                n.created_at
+
+            FROM notifications n
+
+            INNER JOIN eligible e
+                ON e.id = n.id`,
+            [studentId, id],
             callback
         );
 
@@ -107,26 +161,48 @@ class Notification {
 
 
     // =====================================
-    // Mark All Student Notifications Read
+    // MARK ALL STUDENT NOTIFICATIONS READ
     // =====================================
 
     static markAllAsRead(studentId, callback) {
 
-    db.query(
-        `UPDATE notifications
-         SET is_read = true
-         WHERE (student_id = $1 OR student_id IS NULL)
-         AND is_read = false
-         RETURNING *`,
-        [studentId],
-        callback
-    );
+        db.query(
+            `INSERT INTO notification_reads
+            (
+                notification_id,
+                student_id
+            )
+
+            SELECT
+                n.id,
+                $1
+
+            FROM notifications n
+
+            WHERE (
+                n.student_id = $1
+                OR n.student_id IS NULL
+            )
+
+            AND NOT (
+                n.student_id = $1
+                AND n.is_read = true
+            )
+
+            ON CONFLICT
+            (notification_id, student_id)
+            DO NOTHING
+
+            RETURNING notification_id`,
+            [studentId],
+            callback
+        );
 
     }
 
 
     // =====================================
-    // Delete Notification
+    // DELETE NOTIFICATION
     // =====================================
 
     static delete(id, callback) {
@@ -142,19 +218,39 @@ class Notification {
 
 
     // =====================================
-    // Unread Count
+    // UNREAD COUNT
     // =====================================
 
     static unreadCount(studentId, callback) {
 
-    db.query(
-        `SELECT COUNT(*) AS total
-         FROM notifications
-         WHERE (student_id = $1 OR student_id IS NULL)
-         AND is_read = false`,
-        [studentId],
-        callback
-    );
+        db.query(
+            `SELECT COUNT(*) AS total
+
+             FROM notifications n
+
+             WHERE (
+                n.student_id = $1
+                OR n.student_id IS NULL
+             )
+
+             AND NOT (
+                n.student_id = $1
+                AND n.is_read = true
+             )
+
+             AND NOT EXISTS (
+
+                SELECT 1
+
+                FROM notification_reads nr
+
+                WHERE nr.notification_id = n.id
+                AND nr.student_id = $1
+
+             )`,
+            [studentId],
+            callback
+        );
 
     }
 
