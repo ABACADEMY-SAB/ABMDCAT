@@ -1135,127 +1135,152 @@
      DASHBOARD
 ========================= -->
 
-<section
-  id="dashboard"
-  class="section active"
->
+<section id="dashboard" class="section active">
 
-  <h2 class="page-title">
-    Student Dashboard
-  </h2>
+  <!-- WELCOME BANNER -->
+  <div class="dashboard-welcome">
+    <div class="welcome-content">
+      <span class="welcome-label">ABMDCAT STUDENT PORTAL</span>
+      <h2>Welcome back, <span id="studentName">Student</span>!</h2>
+      <p>Your MDCAT preparation at a glance.</p>
 
-  <p class="page-description">
-    Welcome to your ABMDCAT preparation dashboard.
-  </p>
+      <button class="welcome-action"
+        onclick="showSection('practice', null)">
+        Start Practice <span>→</span>
+      </button>
+    </div>
 
-  <div class="panel">
+    <div class="welcome-decoration">📚</div>
+  </div>
 
-    <h2>
-      Welcome,
-      <span id="studentName">
-        Student
-      </span>
-    </h2>
 
-    <p>
-      Keep practicing and improve your MDCAT preparation.
-    </p>
+  <!-- PERFORMANCE STATISTICS -->
+  <div class="dashboard-stats">
+
+    <div class="dashboard-stat">
+      <div class="stat-icon blue">✓</div>
+      <div>
+        <p>Tests Attempted</p>
+        <strong id="testsAttempted">0</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-stat">
+      <div class="stat-icon cyan">?</div>
+      <div>
+        <p>MCQs Practiced</p>
+        <strong id="mcqsPracticed">0</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-stat">
+      <div class="stat-icon red">×</div>
+      <div>
+        <p>Wrong Questions</p>
+        <strong id="wrongCount">0</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-stat">
+      <div class="stat-icon yellow">★</div>
+      <div>
+        <p>Average Score</p>
+        <strong id="averageScore">0%</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-stat">
+      <div class="stat-icon blue">▮</div>
+      <div>
+        <p>Bookmarks</p>
+        <strong id="bookmarkCount">0</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-stat">
+      <div class="stat-icon cyan">◎</div>
+      <div>
+        <p>Accuracy</p>
+        <strong id="dashboardAccuracy">0%</strong>
+      </div>
+    </div>
 
   </div>
 
 
-  <div class="cards">
+  <!-- PREPARATION OVERVIEW -->
+  <div class="dashboard-card">
 
-
-    <!-- Tests Attempted -->
-    <div class="card">
-
-      <div class="card-title">
-        Tests Attempted
-      </div>
-
-      <div
-        class="number"
-        id="testsAttempted"
-      >
-        0
-      </div>
-
+    <div class="dashboard-card-heading">
+      <h3>📊 Preparation Overview</h3>
+      <span>Recent Performance</span>
     </div>
 
-
-    <!-- MCQs Practiced -->
-    <div class="card">
-
-      <div class="card-title">
-        MCQs Practiced
-      </div>
-
-      <div
-        class="number"
-        id="mcqsPracticed"
-      >
-        0
-      </div>
-
+    <div id="dashboardTrendChart" class="dashboard-chart">
+      <p>Your performance trend will appear here.</p>
     </div>
 
+  </div>
 
-    <!-- Wrong Questions -->
-    <div class="card">
 
-      <div class="card-title">
-        Wrong Questions
-      </div>
+  <!-- UPCOMING TESTS -->
+  <div class="dashboard-card">
 
-      <div
-        class="number"
-        id="wrongCount"
-      >
-        0
-      </div>
+    <div class="dashboard-card-heading">
+      <h3>📅 Upcoming Tests</h3>
 
+      <button class="dashboard-view-all"
+        onclick="showSection('tests', null)">
+        View All →
+      </button>
     </div>
 
-
-    <!-- Average Score -->
-    <div class="card">
-
-      <div class="card-title">
-        Average Score
-      </div>
-
-      <div
-        class="number"
-        id="averageScore"
-      >
-        0%
-      </div>
-
+    <div id="dashboardUpcomingTests">
+      <p class="dashboard-empty">Loading upcoming tests...</p>
     </div>
 
+  </div>
 
-    <!-- Bookmarks -->
-    <div class="card">
 
-      <div class="card-title">
-        Bookmarks
-      </div>
+  <!-- RECENT RESULTS -->
+  <div class="dashboard-card">
 
-      <div
-        class="number"
-        id="bookmarkCount"
-      >
-        0
-      </div>
+    <div class="dashboard-card-heading">
+      <h3>🏆 Recent Results</h3>
 
+      <button class="dashboard-view-all"
+        onclick="showSection('performance', null)">
+        View All →
+      </button>
     </div>
 
+    <div id="dashboardRecentResults">
+      <p class="dashboard-empty">Your recent results will appear here.</p>
+    </div>
+
+  </div>
+
+
+  <!-- LATEST SAMPLE NOTES -->
+  <div class="dashboard-card">
+
+    <div class="dashboard-card-heading">
+      <h3>📖 Latest Sample Notes</h3>
+
+      <button class="dashboard-view-all"
+        onclick="showSection('notes', null)">
+        View All →
+      </button>
+    </div>
+
+    <div id="dashboardLatestNotes" class="dashboard-notes-grid">
+      <p class="dashboard-empty">Loading sample chapters...</p>
+    </div>
 
   </div>
 
 </section>
-    
+
 
     <!-- =========================
          PROFILE
