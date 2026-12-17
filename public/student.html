@@ -1365,6 +1365,48 @@
 }
 
     
+.trend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 12px 4px;
+}
+
+.trend-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.trend-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.trend-info strong {
+    color: #0284c7;
+}
+
+.trend-track {
+    width: 100%;
+    height: 9px;
+    background: #e0f2fe;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.trend-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #0284c7);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+    
   </style>
 
 </head>
@@ -7781,9 +7823,113 @@ if (wrongElement) {
 
 }
 
+  
+// =====================================
+// DASHBOARD PREPARATION OVERVIEW
+// =====================================
+
+async function loadDashboardTrend() {
+
+    const chart = document.getElementById("dashboardTrendChart");
+
+    if (!chart) return;
+
+    chart.innerHTML = "<p>Loading performance trend...</p>";
+
+    try {
+
+        const student = JSON.parse(
+            localStorage.getItem("student")
+        );
+
+        if (!student || !student.id) {
+            chart.innerHTML = "<p>Student information unavailable.</p>";
+            return;
+        }
+
+        const response = await fetch(
+            `/api/result/student/${student.id}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !Array.isArray(data.results)) {
+            throw new Error("Could not load student results.");
+        }
+
+        const results = data.results
+            .filter(item => Number.isFinite(Number(item.percentage)))
+            .slice(0, 7)
+            .reverse();
+
+        if (results.length === 0) {
+            chart.innerHTML = `
+                <p>No performance data yet.</p>
+                <p>Complete a practice session or online test to see your progress.</p>
+            `;
+            return;
+        }
+
+        const escapeHTML = value =>
+            String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+
+        chart.innerHTML = `
+            <div class="trend-list">
+                ${results.map((item, index) => {
+
+                    const score = Math.max(
+                        0,
+                        Math.min(100, Number(item.percentage))
+                    );
+
+                    const type = item.result_type === "test"
+                        ? "Online Test"
+                        : "Practice";
+
+                    const label = item.subject ||
+                        item.topic ||
+                        type;
+
+                    return `
+                        <div class="trend-item">
+                            <div class="trend-info">
+                                <span>${escapeHTML(label)} · ${type}</span>
+                                <strong>${score.toFixed(1)}%</strong>
+                            </div>
+
+                            <div class="trend-track">
+                                <div class="trend-fill"
+                                     style="width:${score}%">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                }).join("")}
+            </div>
+        `;
+
+    } catch (error) {
+
+        console.error("Preparation overview error:", error);
+
+        chart.innerHTML =
+            "<p>Unable to load performance overview.</p>";
+
+    }
+}
+
+  
   // Load dashboard when page opens
 loadDashboard();
-
+loadDashboardTrend();
+  
 
 // ==========================================
 // STUDENT NOTIFICATIONS
