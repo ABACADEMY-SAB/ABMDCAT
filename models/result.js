@@ -46,9 +46,10 @@ static create(data, callback) {
             correct_answers,
             wrong_answers,
             percentage,
-            result_type
+            result_type,
+            subject_breakdown
         )
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
         RETURNING *`,
         [
             data.student_id,
@@ -60,12 +61,13 @@ static create(data, callback) {
             data.correct_answers,
             data.wrong_answers,
             data.percentage,
-            data.result_type
+            data.result_type,
+            data.subject_breakdown || null
         ],
         callback
     );
 }
-
+    
     static initializeSubjectBreakdownColumn() {
     return new Promise((resolve, reject) => {
         db.query(
