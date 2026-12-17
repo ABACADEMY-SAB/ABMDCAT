@@ -1407,6 +1407,273 @@
 }
 
     
+/* =====================================
+   ABMDCAT PREPARATION OVERVIEW
+===================================== */
+
+.dashboard-preparation {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.dashboard-preparation .dashboard-card-heading {
+    margin-bottom: 0;
+}
+
+.preparation-panel {
+    background: #ffffff;
+    border: 1px solid #e4eef7;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(20, 100, 160, 0.05);
+}
+
+.preparation-panel h4 {
+    color: #174b70;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 16px;
+}
+
+/* READINESS SCORE */
+
+.readiness-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.readiness-circle {
+    width: 112px;
+    height: 112px;
+    min-width: 112px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #ffffff 61%, transparent 63%),
+        conic-gradient(
+            #168BCB var(--readiness, 0%),
+            #e7f2fa 0
+        );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.readiness-circle strong {
+    color: #168BCB;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.readiness-circle span {
+    color: #71869a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.readiness-details {
+    flex: 1;
+}
+
+.readiness-details strong {
+    color: #174b70;
+    font-size: 15px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.readiness-details p {
+    color: #71869a;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* SUBJECT PERFORMANCE */
+
+.subject-performance-item {
+    margin-bottom: 17px;
+}
+
+.subject-performance-item:last-child {
+    margin-bottom: 0;
+}
+
+.subject-performance-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.subject-performance-info span {
+    color: #36566f;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.subject-performance-info strong {
+    color: #168BCB;
+    font-size: 13px;
+}
+
+.subject-performance-track {
+    height: 9px;
+    width: 100%;
+    background: #edf4f9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.subject-performance-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #168BCB, #55b9e8);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* STRENGTHS AND IMPROVEMENT */
+
+#preparationInsights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.preparation-insight {
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.strength-insight {
+    background: #edf9f3;
+    border: 1px solid #d5f0e0;
+}
+
+.improvement-insight {
+    background: #fff7e9;
+    border: 1px solid #f5e5c6;
+}
+
+.preparation-insight span {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.strength-insight span,
+.strength-insight strong {
+    color: #238456;
+}
+
+.improvement-insight span,
+.improvement-insight strong {
+    color: #b87920;
+}
+
+.preparation-insight strong {
+    font-size: 15px;
+}
+
+.preparation-insight small {
+    color: #71869a;
+    font-size: 11px;
+}
+
+/* WEEKLY LEARNING ACTIVITY */
+
+.preparation-subtitle {
+    color: #8295a5;
+    font-size: 12px;
+    margin: -8px 0 18px;
+}
+
+.weekly-activity-chart {
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 8px;
+    padding-top: 10px;
+}
+
+.weekly-activity-day {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+.weekly-activity-day strong {
+    color: #42647d;
+    font-size: 11px;
+}
+
+.weekly-activity-track {
+    width: 100%;
+    max-width: 28px;
+    height: 100px;
+    background: #f0f6fa;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.weekly-activity-bar {
+    width: 100%;
+    min-height: 0;
+    background: linear-gradient(180deg, #55b9e8, #168BCB);
+    border-radius: 8px;
+}
+
+.weekly-activity-day span {
+    color: #8295a5;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+
+    .preparation-panel {
+        padding: 15px;
+    }
+
+    .readiness-content {
+        gap: 14px;
+    }
+
+    .readiness-circle {
+        width: 96px;
+        height: 96px;
+        min-width: 96px;
+    }
+
+    .readiness-circle strong {
+        font-size: 23px;
+    }
+
+    #preparationInsights {
+        grid-template-columns: 1fr;
+    }
+
+    .weekly-activity-chart {
+        gap: 5px;
+    }
+
+}
+
+    
   </style>
 
 </head>
@@ -1672,19 +1939,68 @@
   </div>
 
 
-  <!-- PREPARATION OVERVIEW -->
-  <div class="dashboard-card">
+<!-- PREPARATION OVERVIEW -->
+<div class="dashboard-preparation">
 
+    <!-- HEADER -->
     <div class="dashboard-card-heading">
-      <h3>📊 Preparation Overview</h3>
-      <span>Recent Performance</span>
+        <h3>📊 Your MDCAT Preparation</h3>
+        <span>Preparation Overview</span>
     </div>
 
-    <div id="dashboardTrendChart" class="dashboard-chart">
-      <p>Your performance trend will appear here.</p>
+    <!-- READINESS SCORE -->
+    <div class="preparation-panel readiness-panel">
+        <h4>Your MDCAT Readiness Score</h4>
+
+        <div class="readiness-content">
+            <div class="readiness-circle">
+                <strong id="readinessScore">--</strong>
+                <span>Readiness</span>
+            </div>
+
+            <div class="readiness-details">
+                <strong id="readinessMessage">
+                    Analyzing your preparation...
+                </strong>
+                <p id="readinessDescription">
+                    Your preparation insights will appear here.
+                </p>
+            </div>
+        </div>
     </div>
 
-  </div>
+    <!-- SUBJECT PERFORMANCE -->
+    <div class="preparation-panel">
+        <h4>Subject-wise Performance</h4>
+
+        <div id="subjectPerformance">
+            <p>Loading subject performance...</p>
+        </div>
+    </div>
+
+    <!-- STRENGTHS AND IMPROVEMENT -->
+    <div class="preparation-panel">
+        <h4>Strengths & Improvement Areas</h4>
+
+        <div id="preparationInsights">
+            <p>Analyzing your strengths...</p>
+        </div>
+    </div>
+
+    <!-- WEEKLY ACTIVITY -->
+    <div class="preparation-panel">
+        <h4>Weekly Learning Activity</h4>
+
+        <p class="preparation-subtitle">
+            Questions completed during the last 7 days
+        </p>
+
+        <div id="weeklyLearningActivity">
+            <p>Loading weekly activity...</p>
+        </div>
+    </div>
+
+</div>
 
 
   <!-- UPCOMING TESTS -->
@@ -7824,17 +8140,37 @@ if (wrongElement) {
 }
 
   
+
 // =====================================
-// DASHBOARD PREPARATION OVERVIEW
+// ABMDCAT PREPARATION OVERVIEW
 // =====================================
 
-async function loadDashboardTrend() {
+async function loadDashboardPreparationOverview() {
 
-    const chart = document.getElementById("dashboardTrendChart");
+    const subjectContainer =
+        document.getElementById("subjectPerformance");
 
-    if (!chart) return;
+    const insightsContainer =
+        document.getElementById("preparationInsights");
 
-    chart.innerHTML = "<p>Loading performance trend...</p>";
+    const weeklyContainer =
+        document.getElementById("weeklyLearningActivity");
+
+    const readinessScore =
+        document.getElementById("readinessScore");
+
+    const readinessMessage =
+        document.getElementById("readinessMessage");
+
+    const readinessDescription =
+        document.getElementById("readinessDescription");
+
+    if (
+        !subjectContainer ||
+        !insightsContainer ||
+        !weeklyContainer ||
+        !readinessScore
+    ) return;
 
     try {
 
@@ -7843,8 +8179,7 @@ async function loadDashboardTrend() {
         );
 
         if (!student || !student.id) {
-            chart.innerHTML = "<p>Student information unavailable.</p>";
-            return;
+            throw new Error("Student information unavailable.");
         }
 
         const response = await fetch(
@@ -7853,82 +8188,356 @@ async function loadDashboardTrend() {
 
         const data = await response.json();
 
-        if (!response.ok || !data.success || !Array.isArray(data.results)) {
-            throw new Error("Could not load student results.");
+        if (
+            !response.ok ||
+            !data.success ||
+            !Array.isArray(data.results)
+        ) {
+            throw new Error("Unable to load preparation data.");
         }
 
-        const results = data.results
-            .filter(item => Number.isFinite(Number(item.percentage)))
-            .slice(0, 7)
-            .reverse();
+        const results = data.results;
 
-        if (results.length === 0) {
-            chart.innerHTML = `
-                <p>No performance data yet.</p>
-                <p>Complete a practice session or online test to see your progress.</p>
-            `;
-            return;
+        const validResults = results.filter(item =>
+            Number(item.total_questions) > 0 &&
+            Number.isFinite(Number(item.correct_answers))
+        );
+
+        // ---------------------------------
+        // 1. MDCAT READINESS SCORE
+        // ---------------------------------
+
+        const totalQuestions = validResults.reduce(
+            (sum, item) => sum + Number(item.total_questions),
+            0
+        );
+
+        const totalCorrect = validResults.reduce(
+            (sum, item) => sum + Number(item.correct_answers),
+            0
+        );
+
+        if (totalQuestions > 0) {
+
+            const readiness = Math.round(
+                (totalCorrect / totalQuestions) * 100
+            );
+
+            readinessScore.textContent = readiness + "%";
+
+            if (readiness >= 75) {
+                readinessMessage.textContent =
+                    "Excellent progress!";
+                readinessDescription.textContent =
+                    "Your recorded answers show strong accuracy. Keep practising consistently.";
+            } else if (readiness >= 50) {
+                readinessMessage.textContent =
+                    "Good progress!";
+                readinessDescription.textContent =
+                    "Keep strengthening your concepts and reviewing incorrect questions.";
+            } else {
+                readinessMessage.textContent =
+                    "Keep building your preparation";
+                readinessDescription.textContent =
+                    "Regular practice and revision can help improve your recorded accuracy.";
+            }
+
+            const circle =
+                document.querySelector(".readiness-circle");
+
+            if (circle) {
+                circle.style.setProperty(
+                    "--readiness",
+                    readiness + "%"
+                );
+            }
+
+        } else {
+
+            readinessScore.textContent = "--";
+
+            readinessMessage.textContent =
+                "Start your preparation";
+
+            readinessDescription.textContent =
+                "Complete practice questions or an online test to calculate your readiness score.";
         }
 
-        const escapeHTML = value =>
-            String(value).replace(/[&<>"']/g, char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            })[char]);
 
-        chart.innerHTML = `
-            <div class="trend-list">
-                ${results.map((item, index) => {
+        // ---------------------------------
+        // 2. SUBJECT-WISE PERFORMANCE
+        // ---------------------------------
 
-                    const score = Math.max(
-                        0,
-                        Math.min(100, Number(item.percentage))
+        const subjects = [
+            "Biology",
+            "Chemistry",
+            "Physics"
+        ];
+
+        const subjectStats = {};
+
+        subjects.forEach(subject => {
+            subjectStats[subject] = {
+                correct: 0,
+                total: 0
+            };
+        });
+
+        validResults.forEach(item => {
+
+            if (item.result_type !== "practice") return;
+
+            const subject = String(item.subject || "")
+                .trim()
+                .toLowerCase();
+
+            const matchedSubject = subjects.find(
+                name => name.toLowerCase() === subject
+            );
+
+            if (!matchedSubject) return;
+
+            subjectStats[matchedSubject].correct +=
+                Number(item.correct_answers);
+
+            subjectStats[matchedSubject].total +=
+                Number(item.total_questions);
+
+        });
+
+        const availableSubjects = subjects
+            .filter(subject => subjectStats[subject].total > 0)
+            .map(subject => ({
+                name: subject,
+                percentage: (
+                    subjectStats[subject].correct /
+                    subjectStats[subject].total
+                ) * 100
+            }));
+
+        if (availableSubjects.length === 0) {
+
+            subjectContainer.innerHTML =
+                "<p>No subject-wise practice results yet. Start practising Biology, Chemistry or Physics.</p>";
+
+        } else {
+
+            subjectContainer.innerHTML =
+                availableSubjects.map(subject => {
+
+                    const score = Math.round(
+                        subject.percentage
                     );
 
-                    const type = item.result_type === "test"
-                        ? "Online Test"
-                        : "Practice";
-
-                    const label = item.subject ||
-                        item.topic ||
-                        type;
-
                     return `
-                        <div class="trend-item">
-                            <div class="trend-info">
-                                <span>${escapeHTML(label)} · ${type}</span>
-                                <strong>${score.toFixed(1)}%</strong>
+                        <div class="subject-performance-item">
+
+                            <div class="subject-performance-info">
+                                <span>${subject.name}</span>
+                                <strong>${score}%</strong>
                             </div>
 
-                            <div class="trend-track">
-                                <div class="trend-fill"
+                            <div class="subject-performance-track">
+                                <div class="subject-performance-fill"
                                      style="width:${score}%">
                                 </div>
                             </div>
+
                         </div>
                     `;
 
+                }).join("");
+
+        }
+
+
+        // ---------------------------------
+        // 3. STRENGTHS & IMPROVEMENT AREAS
+        // ---------------------------------
+
+        if (availableSubjects.length >= 2) {
+
+            const sortedSubjects = [
+                ...availableSubjects
+            ].sort(
+                (a, b) => b.percentage - a.percentage
+            );
+
+            const strongest = sortedSubjects[0];
+
+            const weakest =
+                sortedSubjects[sortedSubjects.length - 1];
+
+            if (
+                strongest.name === weakest.name
+            ) {
+
+                insightsContainer.innerHTML = `
+                    <p>Your recorded subject performances are currently equal.</p>
+                `;
+
+            } else {
+
+                insightsContainer.innerHTML = `
+
+                    <div class="preparation-insight strength-insight">
+                        <span>★ Strongest Subject</span>
+                        <strong>${strongest.name}</strong>
+                        <small>${strongest.percentage.toFixed(1)}% accuracy</small>
+                    </div>
+
+                    <div class="preparation-insight improvement-insight">
+                        <span>↗ Improvement Area</span>
+                        <strong>${weakest.name}</strong>
+                        <small>${weakest.percentage.toFixed(1)}% accuracy</small>
+                    </div>
+
+                `;
+
+            }
+
+        } else {
+
+            insightsContainer.innerHTML =
+                "<p>Complete practice in at least two subjects to identify your strongest subject and improvement area.</p>";
+
+        }
+
+
+        // ---------------------------------
+        // 4. WEEKLY LEARNING ACTIVITY
+        // ---------------------------------
+
+        const today = new Date();
+
+        const weeklyData = [];
+
+        for (let i = 6; i >= 0; i--) {
+
+            const date = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate() - i
+            );
+
+            const dateKey = [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, "0"),
+                String(date.getDate()).padStart(2, "0")
+            ].join("-");
+
+            weeklyData.push({
+                dateKey,
+                label: date.toLocaleDateString(
+                    "en",
+                    { weekday: "short" }
+                ),
+                questions: 0
+            });
+
+        }
+
+        results.forEach(item => {
+
+            if (!item.created_at) return;
+
+            const date = new Date(item.created_at);
+
+            if (isNaN(date.getTime())) return;
+
+            const dateKey = [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, "0"),
+                String(date.getDate()).padStart(2, "0")
+            ].join("-");
+
+            const day = weeklyData.find(
+                entry => entry.dateKey === dateKey
+            );
+
+            if (day) {
+                day.questions += Math.max(
+                    0,
+                    Number(item.total_questions) || 0
+                );
+            }
+
+        });
+
+        const maxQuestions = Math.max(
+            ...weeklyData.map(day => day.questions),
+            1
+        );
+
+        weeklyContainer.innerHTML = `
+
+            <div class="weekly-activity-chart">
+
+                ${weeklyData.map(day => {
+
+                    const height =
+                        day.questions > 0
+                        ? Math.max(
+                            5,
+                            (day.questions / maxQuestions) * 100
+                          )
+                        : 0;
+
+                    return `
+
+                        <div class="weekly-activity-day">
+
+                            <strong>${day.questions}</strong>
+
+                            <div class="weekly-activity-track">
+                                <div class="weekly-activity-bar"
+                                     style="height:${height}%">
+                                </div>
+                            </div>
+
+                            <span>${day.label}</span>
+
+                        </div>
+
+                    `;
+
                 }).join("")}
+
             </div>
+
         `;
 
     } catch (error) {
 
-        console.error("Preparation overview error:", error);
+        console.error(
+            "Preparation overview error:",
+            error
+        );
 
-        chart.innerHTML =
-            "<p>Unable to load performance overview.</p>";
+        subjectContainer.innerHTML =
+            "<p>Unable to load subject performance.</p>";
+
+        insightsContainer.innerHTML =
+            "<p>Preparation insights unavailable.</p>";
+
+        weeklyContainer.innerHTML =
+            "<p>Weekly activity unavailable.</p>";
+
+        readinessScore.textContent = "--";
+
+        if (readinessMessage) {
+            readinessMessage.textContent =
+                "Preparation data unavailable";
+        }
 
     }
-}
 
+}
   
+
   // Load dashboard when page opens
 loadDashboard();
-loadDashboardTrend();
+loadDashboardPreparationOverview();
   
 
 // ==========================================
