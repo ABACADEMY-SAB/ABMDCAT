@@ -66,6 +66,22 @@ static create(data, callback) {
     );
 }
 
+    static initializeSubjectBreakdownColumn() {
+    return new Promise((resolve, reject) => {
+        db.query(
+            `ALTER TABLE results
+             ADD COLUMN IF NOT EXISTS subject_breakdown JSONB`,
+            (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            }
+        );
+    });
+    }
+    
     // Delete Result
     static delete(id, callback) {
         db.query(
