@@ -8291,9 +8291,18 @@ async function loadDashboardPreparationOverview() {
                 .trim()
                 .toLowerCase();
 
-            const matchedSubject = subjects.find(
-                name => name.toLowerCase() === subject
-            );
+            
+const subjectAliases = {
+    biology: "Biology",
+    bio: "Biology",
+    chemistry: "Chemistry",
+    chem: "Chemistry",
+    physics: "Physics",
+    phy: "Physics"
+};
+
+const matchedSubject = subjectAliases[subject];
+
 
             if (!matchedSubject) return;
 
