@@ -9,32 +9,33 @@ require("./config/database");
 
 const Test = require("./models/test");
 
+const Result = require("./models/result");
+
 const testController = require("./controllers/testController");
 
 // Create the manual questions table automatically
 Test.initializeManualQuestionsTable()
     .then(() => {
         console.log("Manual test questions table is ready.");
-
         return Test.initializeTestAttemptAnswersTable();
     })
-             .then(() => {
+    .then(() => {
         console.log("Test attempt answers table is ready.");
-
         return Test.initializeUnattemptedAnswersColumn();
     })
     .then(() => {
         console.log("Unattempted answers column is ready.");
-
         return Test.initializeTestAttemptsTable();
     })
-        .then(() => {
+    .then(() => {
         console.log("Official and practice test attempts table is ready.");
+        return Result.initializeSubjectBreakdownColumn();
+    })
+    .then(() => {
+        console.log("Practice subject breakdown column is ready.");
 
-        // Process expired attempts immediately
         testController.processExpiredAttempts();
 
-        // Check for expired attempts every 30 seconds
         setInterval(() => {
             testController.processExpiredAttempts();
         }, 30000);
