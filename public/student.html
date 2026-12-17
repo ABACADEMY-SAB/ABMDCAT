@@ -3161,9 +3161,14 @@
 // GLOBAL VARIABLES
 // ==========================================
 
+
 let practiceQuestions = [];
 let currentPracticeIndex = 0;
 let practiceAnswers = [];
+
+let practiceSelectedSubject = "";
+let practiceSelectedChapter = "";
+let practiceSelectedTopic = "";
 
 
 // ==========================================
@@ -6126,6 +6131,16 @@ async function startPractice() {
         practiceQuestions =
             data.questions || [];
 
+        
+        practiceSelectedSubject =
+            selectedSubjects.join(", ");
+
+        practiceSelectedChapter =
+            selectedChapters.join(", ");
+
+        practiceSelectedTopic =
+            selectedTopics.join(", ");
+
 
         if (practiceQuestions.length === 0) {
 
@@ -7077,9 +7092,9 @@ async function finishPractice() {
             },
             body: JSON.stringify({
                 student_id: student.id,
-                subject: null,
-                chapter: null,
-                topic: null,
+                subject: practiceSelectedSubject,
+                chapter: practiceSelectedChapter,
+                topic: practiceSelectedTopic,
                 total_questions: total,
                 correct_answers: correct,
                 wrong_answers: wrong,
