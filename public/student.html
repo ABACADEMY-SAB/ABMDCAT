@@ -6987,28 +6987,63 @@ function previousMcq() {
 }
 
 
- // ==========================================
- // FINISH PRACTICE
- // ==========================================
+// ==========================================
+// FINISH PRACTICE
+// ==========================================
 
 async function finishPractice() {
 
     let correct = 0;
 
+    // Subject-wise breakdown
+    const subjectBreakdown = {
+        Biology: { total: 0, correct: 0 },
+        Chemistry: { total: 0, correct: 0 },
+        Physics: { total: 0, correct: 0 }
+    };
+
     practiceQuestions.forEach((question, index) => {
 
-        if (
-            practiceAnswers[index] &&
-            practiceAnswers[index].toUpperCase() ===
-            question.answer.toString().toUpperCase()
-        ) {
+        const selectedAnswer = practiceAnswers[index];
+
+        const isCorrect =
+            selectedAnswer &&
+            String(selectedAnswer).trim().toUpperCase() ===
+            String(question.answer).trim().toUpperCase();
+
+        if (isCorrect) {
             correct++;
+        }
+
+        // Identify the actual subject of this question
+        const questionSubject = String(question.subject || "")
+            .trim()
+            .toLowerCase();
+
+        let subjectName = "";
+
+        if (questionSubject === "biology") {
+            subjectName = "Biology";
+        } else if (questionSubject === "chemistry") {
+            subjectName = "Chemistry";
+        } else if (questionSubject === "physics") {
+            subjectName = "Physics";
+        }
+
+        if (subjectName) {
+
+            subjectBreakdown[subjectName].total++;
+
+            if (isCorrect) {
+                subjectBreakdown[subjectName].correct++;
+            }
         }
 
     });
 
     const total = practiceQuestions.length;
     const wrong = total - correct;
+
     const percentage = total > 0
         ? Number(((correct / total) * 100).toFixed(2))
         : 0;
@@ -7039,7 +7074,6 @@ async function finishPractice() {
             const question = practiceQuestions[index];
             const selectedAnswer = practiceAnswers[index];
 
-            // Ignore unanswered questions
             if (!selectedAnswer) continue;
 
             const correctAnswer = String(question.answer)
@@ -7084,7 +7118,7 @@ async function finishPractice() {
             }
         }
 
-
+        // Save overall and subject-wise results
         const response = await fetch("/api/result/practice", {
             method: "POST",
             headers: {
@@ -7098,7 +7132,8 @@ async function finishPractice() {
                 total_questions: total,
                 correct_answers: correct,
                 wrong_answers: wrong,
-                percentage: percentage
+                percentage: percentage,
+                subject_breakdown: subjectBreakdown
             })
         });
 
@@ -7109,16 +7144,21 @@ async function finishPractice() {
             return;
         }
 
-        // Refresh dashboard statistics if the function exists
+        // Refresh dashboard statistics
         if (typeof loadDashboard === "function") {
             loadDashboard();
+        }
+
+        // Refresh Preparation Overview
+        if (typeof loadDashboardPreparationOverview === "function") {
+            loadDashboardPreparationOverview();
         }
 
     } catch (error) {
         console.error("Error saving practice result:", error);
     }
-}
-
+    }
+  
   
 // ==========================================
 // STUDENT RESULTS
