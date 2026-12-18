@@ -201,9 +201,9 @@ exports.savePracticeResult = (req, res) => {
         total_questions,
         correct_answers,
         wrong_answers,
-        percentage
+        percentage,
+        subject_breakdown
     } = req.body;
-
 
     if (
         !student_id ||
@@ -212,73 +212,86 @@ exports.savePracticeResult = (req, res) => {
         wrong_answers === undefined ||
         percentage === undefined
     ) {
-
         return res.status(400).json({
-
             success: false,
-
-            message:
-                "Required result fields are missing"
-
+            message: "Required result fields are missing"
         });
-
     }
 
+    // Validate subject breakdown
+    const allowedSubjects = [
+        "Biology",
+        "Chemistry",
+        "Physics"
+    ];
+
+    if (
+        !subject_breakdown ||
+        typeof subject_breakdown !== "object" ||
+        Array.isArray(subject_breakdown)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Subject breakdown is missing or invalid"
+        });
+    }
+
+    for (const subjectName of Object.keys(subject_breakdown)) {
+
+        const item = subject_breakdown[subjectName];
+
+        if (
+            !allowedSubjects.includes(subjectName) ||
+            !item ||
+            !Number.isInteger(item.total) ||
+            !Number.isInteger(item.correct) ||
+            item.total < 0 ||
+            item.correct < 0 ||
+            item.correct > item.total
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid subject breakdown data"
+            });
+        }
+    }
 
     Result.create(
-        
-{
-    student_id,
-    test_id: null,
-    subject,
-    chapter,
-    topic,
-    total_questions,
-    correct_answers,
-    wrong_answers,
-    percentage,
-    result_type: "practice"
-},
-
+        {
+            student_id,
+            test_id: null,
+            subject,
+            chapter,
+            topic,
+            total_questions,
+            correct_answers,
+            wrong_answers,
+            percentage,
+            result_type: "practice",
+            subject_breakdown
+        },
         (err, result) => {
 
             if (err) {
-
                 console.error(
                     "Save practice result error:",
                     err
                 );
 
                 return res.status(500).json({
-
                     success: false,
-
-                    message:
-                        "Database error",
-
-                    error:
-                        err.message
-
+                    message: "Database error",
+                    error: err.message
                 });
-
             }
 
-
             return res.status(201).json({
-
                 success: true,
-
-                message:
-                    "Practice Result Saved Successfully",
-
-                result:
-                    result.rows[0]
-
+                message: "Practice Result Saved Successfully",
+                result: result.rows[0]
             });
-
         }
     );
-
 };
 
 
