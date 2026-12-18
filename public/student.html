@@ -8319,7 +8319,7 @@ async function loadDashboardPreparationOverview() {
         }
 
 
-        // ---------------------------------
+         // ---------------------------------
         // 2. SUBJECT-WISE PERFORMANCE
         // ---------------------------------
 
@@ -8340,37 +8340,88 @@ async function loadDashboardPreparationOverview() {
 
         validResults.forEach(item => {
 
-            if (item.result_type !== "practice") return;
+            if (
+                String(item.result_type || "").toLowerCase() !==
+                "practice"
+            ) return;
 
-            const subject = String(item.subject || "")
-                .trim()
-                .toLowerCase();
+            let breakdown = item.subject_breakdown;
 
-            
-const subjectAliases = {
-    biology: "Biology",
-    bio: "Biology",
-    chemistry: "Chemistry",
-    chem: "Chemistry",
-    physics: "Physics",
-    phy: "Physics"
-};
+            // Handle JSONB returned as an object or JSON string
+            if (typeof breakdown === "string") {
+                try {
+                    breakdown = JSON.parse(breakdown);
+                } catch (error) {
+                    breakdown = null;
+                }
+            }
 
-const matchedSubject = subjectAliases[subject];
+            if (
+                breakdown &&
+                typeof breakdown === "object" &&
+                !Array.isArray(breakdown)
+            ) {
 
+                subjects.forEach(subject => {
 
-            if (!matchedSubject) return;
+                    const stats = breakdown[subject];
 
-            subjectStats[matchedSubject].correct +=
-                Number(item.correct_answers);
+                    if (
+                        stats &&
+                        Number.isFinite(Number(stats.total)) &&
+                        Number.isFinite(Number(stats.correct)) &&
+                        Number(stats.total) >= 0 &&
+                        Number(stats.correct) >= 0 &&
+                        Number(stats.correct) <= Number(stats.total)
+                    ) {
 
-            subjectStats[matchedSubject].total +=
-                Number(item.total_questions);
+                        subjectStats[subject].total +=
+                            Number(stats.total);
+
+                        subjectStats[subject].correct +=
+                            Number(stats.correct);
+
+                    }
+
+                });
+
+            } else {
+
+                // Fallback for older practice results
+                const oldSubject = String(item.subject || "")
+                    .trim()
+                    .toLowerCase();
+
+                const subjectAliases = {
+                    biology: "Biology",
+                    bio: "Biology",
+                    chemistry: "Chemistry",
+                    chem: "Chemistry",
+                    physics: "Physics",
+                    phy: "Physics"
+                };
+
+                const matchedSubject =
+                    subjectAliases[oldSubject];
+
+                if (matchedSubject) {
+
+                    subjectStats[matchedSubject].total +=
+                        Number(item.total_questions);
+
+                    subjectStats[matchedSubject].correct +=
+                        Number(item.correct_answers);
+
+                }
+
+            }
 
         });
 
         const availableSubjects = subjects
-            .filter(subject => subjectStats[subject].total > 0)
+            .filter(subject =>
+                subjectStats[subject].total > 0
+            )
             .map(subject => ({
                 name: subject,
                 percentage: (
@@ -8432,9 +8483,7 @@ const matchedSubject = subjectAliases[subject];
             const weakest =
                 sortedSubjects[sortedSubjects.length - 1];
 
-            if (
-                strongest.name === weakest.name
-            ) {
+            if (strongest.name === weakest.name) {
 
                 insightsContainer.innerHTML = `
                     <p>Your recorded subject performances are currently equal.</p>
@@ -8466,7 +8515,7 @@ const matchedSubject = subjectAliases[subject];
                 "<p>Complete practice in at least two subjects to identify your strongest subject and improvement area.</p>";
 
         }
-
+            
 
         // ---------------------------------
         // 4. WEEKLY LEARNING ACTIVITY
