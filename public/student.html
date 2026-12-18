@@ -1674,6 +1674,407 @@
 }
 
     
+/* =====================================
+   ABMDCAT PREMIUM PRACTICE SETUP
+===================================== */
+
+#practiceSetup {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 24px;
+    background: linear-gradient(180deg, #ffffff, #f5fbff);
+    border: 1px solid #d8edff;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(14, 139, 203, 0.09);
+}
+
+#practiceSetup h3 {
+    color: #083b78;
+    font-size: 19px;
+    margin: 24px 0 9px;
+}
+
+#practiceSetup .page-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 17px;
+}
+
+/* SUBJECT GRID */
+
+#practiceSetup .subject-selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0 26px;
+}
+
+#practiceSetup .subject-option {
+    min-height: 145px;
+    padding: 17px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 17px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.05);
+}
+
+#practiceSetup .subject-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+#practiceSetup .subject-option span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    color: #082f6b;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+#practiceSetup .subject-option span::before {
+    font-size: 36px;
+    line-height: 1.2;
+}
+
+#practiceSetup .subject-option:has(input[value="Biology"]) span::before {
+    content: "🧬";
+}
+
+#practiceSetup .subject-option:has(input[value="Chemistry"]) span::before {
+    content: "⚗️";
+}
+
+#practiceSetup .subject-option:has(input[value="Physics"]) span::before {
+    content: "⚛️";
+}
+
+#practiceSetup .subject-option:has(input[value="English"]) span::before {
+    content: "📖";
+}
+
+#practiceSetup .subject-option span::after {
+    content: "Tap to select";
+    padding: 6px 15px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#practiceSetup .subject-option:has(input:checked) {
+    background: linear-gradient(145deg, #e0f2fe, #d7efff);
+    border: 2px solid #168bcb;
+    box-shadow: 0 5px 15px rgba(22, 139, 203, 0.13);
+}
+
+#practiceSetup .subject-option:has(input:checked) span::after {
+    content: "✓ Selected";
+    background: #0788df;
+    color: #ffffff;
+}
+
+/* CHAPTER AND TOPIC GRIDS */
+
+#practiceChapters,
+#practiceTopics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin: 16px 0 25px;
+}
+
+#practiceSetup .practice-choice {
+    position: relative;
+    min-height: 76px;
+    padding: 15px 38px 15px 43px;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 14px;
+    color: #164477;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: 0.2s ease;
+    box-shadow: 0 3px 9px rgba(2, 132, 199, 0.04);
+}
+
+#practiceSetup .practice-choice input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+#practiceSetup .practice-choice::before {
+    content: "▤";
+    position: absolute;
+    left: 13px;
+    color: #168bcb;
+    font-size: 20px;
+}
+
+#practiceSetup .practice-choice::after {
+    content: "";
+    position: absolute;
+    right: 13px;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+#practiceSetup .practice-choice:has(input:checked) {
+    background: #e5f4ff;
+    border: 2px solid #168bcb;
+    color: #07549a;
+}
+
+#practiceSetup .practice-choice:has(input:checked)::after {
+    content: "✓";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0788df;
+    border-color: #0788df;
+    color: #ffffff;
+    font-size: 12px;
+}
+
+/* QUESTION QUANTITY */
+
+#practiceCountArea {
+    padding: 19px;
+    margin-top: 22px;
+    background: #f0f8ff;
+    border: 1px solid #cce7ff;
+    border-radius: 16px;
+}
+
+#practiceCount {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 15px;
+    border: 1.5px solid #a8d9ff;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #07549a;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* START PRACTICE */
+
+#practiceStartArea {
+    margin-top: 22px;
+}
+
+#practiceStartArea .button {
+    width: 100%;
+    min-height: 54px;
+    margin: 0;
+    border-radius: 30px;
+    background: linear-gradient(100deg, #0788df, #0871ce);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 750;
+    box-shadow: 0 5px 14px rgba(2, 132, 199, 0.2);
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    #practiceSetup {
+        padding: 17px;
+        border-radius: 16px;
+    }
+
+    #practiceSetup .subject-selection,
+    #practiceChapters,
+    #practiceTopics {
+        gap: 9px;
+    }
+
+    #practiceSetup .subject-option {
+        min-height: 132px;
+    }
+
+    #practiceSetup .practice-choice {
+        min-height: 70px;
+        padding-left: 35px;
+        padding-right: 29px;
+        font-size: 13px;
+    }
+
+    #practiceSetup .practice-choice::before {
+        left: 10px;
+        font-size: 17px;
+    }
+
+    #practiceSetup .practice-choice::after {
+        right: 8px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+    
+/* PRACTICE WELCOME HEADER */
+
+.practice-welcome {
+    text-align: center;
+    padding: 10px 5px 20px;
+}
+
+.practice-welcome-icon {
+    font-size: 43px;
+    margin-bottom: 5px;
+}
+
+.practice-welcome h2 {
+    color: #082f6b;
+    font-size: 25px;
+    margin: 5px 0 8px;
+}
+
+.practice-welcome p {
+    color: #475569;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* FOUR STEP PROGRESS */
+
+.practice-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin: 15px 0 30px;
+}
+
+.practice-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 48px;
+    color: #64748b;
+    text-align: center;
+}
+
+.practice-step span {
+    width: 37px;
+    height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8eef5;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.practice-step strong {
+    font-size: 11px;
+}
+
+.practice-step.active span,
+.practice-step.completed span {
+    background: #0788df;
+    color: white;
+}
+
+.practice-step.active,
+.practice-step.completed {
+    color: #07549a;
+}
+
+.practice-step-line {
+    height: 3px;
+    flex: 1;
+    background: #cbddec;
+    border-radius: 5px;
+    margin-top: -20px;
+}
+
+@media (max-width: 380px) {
+    .practice-step strong {
+        font-size: 10px;
+    }
+
+    .practice-step span {
+        width: 33px;
+        height: 33px;
+    }
+}
+
+    
+/* PREMIUM MCQ QUANTITY SELECTOR */
+
+.practice-quantity-display {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.practice-quantity-display strong {
+    color: #0788df;
+    font-size: 30px;
+}
+
+.practice-quantity-display span {
+    color: #475569;
+    font-size: 13px;
+}
+
+#practiceCount[type="range"] {
+    width: 100%;
+    accent-color: #0788df;
+    cursor: pointer;
+    margin: 12px 0 20px;
+}
+
+.practice-quantity-presets {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+}
+
+.practice-quantity-presets button {
+    padding: 10px 3px;
+    border: 1px solid #dbeafe;
+    border-radius: 25px;
+    background: white;
+    color: #164477;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.practice-quantity-presets button:active {
+    background: #0788df;
+    color: white;
+}
+
+    
   </style>
 
 </head>
@@ -2283,6 +2684,41 @@
     </div>
 
 
+<div class="practice-welcome">
+    <div class="practice-welcome-icon">🎯</div>
+    <h2>Practice MCQs</h2>
+    <p>Sharpen your concepts with practice questions</p>
+</div>
+
+<div class="practice-stepper">
+    <div class="practice-step active" id="practiceStep1">
+        <span>1</span>
+        <strong>Subjects</strong>
+    </div>
+
+    <div class="practice-step-line"></div>
+
+    <div class="practice-step" id="practiceStep2">
+        <span>2</span>
+        <strong>Chapters</strong>
+    </div>
+
+    <div class="practice-step-line"></div>
+
+    <div class="practice-step" id="practiceStep3">
+        <span>3</span>
+        <strong>Topics</strong>
+    </div>
+
+    <div class="practice-step-line"></div>
+
+    <div class="practice-step" id="practiceStep4">
+        <span>4</span>
+        <strong>Start</strong>
+    </div>
+</div>
+
+    
 
     <!-- =========================
          STEP 2 — CHAPTERS
@@ -2366,15 +2802,29 @@
       </p>
 
 
-      <input
-        type="number"
-        id="practiceCount"
-        class="practice-count"
-        min="1"
-        max="180"
-        value="10"
-        placeholder="Enter number of MCQs"
-      >
+
+<div class="practice-quantity-display">
+    <strong id="practiceCountDisplay">10</strong>
+    <span>MCQs selected</span>
+</div>
+
+<input
+    type="range"
+    id="practiceCount"
+    min="1"
+    max="180"
+    value="10"
+    oninput="updatePracticeCountDisplay()"
+>
+
+<div class="practice-quantity-presets">
+    <button type="button" onclick="setPracticeCount(10)">10</button>
+    <button type="button" onclick="setPracticeCount(20)">20</button>
+    <button type="button" onclick="setPracticeCount(30)">30</button>
+    <button type="button" onclick="setPracticeCount(50)">50</button>
+    <button type="button" onclick="setPracticeCount(100)">100</button>
+</div>
+
 
 
       <p class="page-description">
@@ -5551,6 +6001,51 @@ let selectedSubjects = [];
 let selectedChapters = [];
 let selectedTopics = [];
 
+function updatePracticeCountDisplay() {
+    const input = document.getElementById("practiceCount");
+    const display = document.getElementById("practiceCountDisplay");
+
+    if (input && display) {
+        display.textContent = input.value;
+    }
+}
+
+function setPracticeCount(value) {
+    const input = document.getElementById("practiceCount");
+
+    if (!input) return;
+
+    input.value = value;
+    updatePracticeCountDisplay();
+}
+
+function updatePracticeStepper() {
+    const steps = [
+        document.getElementById("practiceStep1"),
+        document.getElementById("practiceStep2"),
+        document.getElementById("practiceStep3"),
+        document.getElementById("practiceStep4")
+    ];
+
+    let currentStep = 1;
+
+    if (selectedSubjects.length > 0) currentStep = 2;
+    if (selectedChapters.length > 0) currentStep = 3;
+    if (selectedTopics.length > 0) currentStep = 4;
+
+    steps.forEach((step, index) => {
+        if (!step) return;
+
+        step.classList.remove("active", "completed");
+
+        if (index + 1 < currentStep) {
+            step.classList.add("completed");
+        } else if (index + 1 === currentStep) {
+            step.classList.add("active");
+        }
+    });
+}
+  
 
 // ==========================================
 // LOAD PRACTICE SUBJECTS
@@ -5640,7 +6135,9 @@ function handleSubjectChange() {
     if (selectedSubjects.length > 0) {
         loadPracticeChapters();
     }
-
+  
+updatePracticeStepper();
+  
 }
 
 
@@ -5828,7 +6325,9 @@ function handleChapterChange() {
             "none";
 
     }
-
+  
+updatePracticeStepper();
+  
 }
 
 
@@ -6015,7 +6514,9 @@ function handleTopicChange() {
             "none";
 
     }
-
+  
+updatePracticeStepper();
+  
 }
 
 
