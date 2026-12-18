@@ -8194,7 +8194,534 @@ if (wrongElement) {
 
 }
 
-  
+
+// =====================================
+// DASHBOARD — UPCOMING TESTS
+// =====================================
+
+async function loadDashboardUpcomingTests() {
+
+    const container = document.getElementById(
+        "dashboardUpcomingTests"
+    );
+
+    if (!container) return;
+
+    container.textContent = "Loading upcoming tests...";
+
+    try {
+
+        const response = await fetch("/api/test");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load tests."
+            );
+        }
+
+        const now = new Date();
+
+        const tests = (data.tests || [])
+            .filter(test => {
+
+                if (
+                    String(test.status || "").toLowerCase() !==
+                    "published"
+                ) {
+                    return false;
+                }
+
+                if (!test.start_time) return false;
+
+                const startDate = new Date(test.start_time);
+
+                if (isNaN(startDate.getTime())) return false;
+
+                if (test.end_time) {
+
+                    const endDate = new Date(test.end_time);
+
+                    if (
+                        !isNaN(endDate.getTime()) &&
+                        now > endDate
+                    ) {
+                        return false;
+                    }
+
+                }
+
+                return true;
+
+            })
+            .sort((a, b) =>
+                new Date(a.start_time) -
+                new Date(b.start_time)
+            )
+            .slice(0, 3);
+
+        container.innerHTML = "";
+
+        if (tests.length === 0) {
+
+            container.textContent =
+                "No upcoming or currently available tests.";
+
+            return;
+        }
+
+        tests.forEach(test => {
+
+            const startDate = new Date(test.start_time);
+
+            const isAvailable = startDate <= now;
+
+            const card = document.createElement("div");
+
+            card.style.cssText = `
+                background:#ffffff;
+                border:1px solid #d8edf9;
+                border-left:4px solid #168BCB;
+                border-radius:12px;
+                padding:15px;
+                margin-top:12px;
+            `;
+
+            const title = document.createElement("h4");
+
+            title.textContent =
+                test.title || "Online Test";
+
+            title.style.cssText = `
+                color:#0369a1;
+                margin:0 0 9px;
+                font-size:16px;
+            `;
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                `${Number(test.total_questions) || 0} Questions • ` +
+                `${Number(test.duration_minutes) || 0} Minutes`;
+
+            details.style.cssText = `
+                color:#64748b;
+                font-size:13px;
+                margin:0 0 8px;
+            `;
+
+            const date = document.createElement("p");
+
+            date.textContent =
+                startDate.toLocaleString("en-PK", {
+                    dateStyle:"medium",
+                    timeStyle:"short",
+                    timeZone:"Asia/Karachi"
+                });
+
+            date.style.cssText = `
+                color:#64748b;
+                font-size:13px;
+                margin:0 0 10px;
+            `;
+
+            const status = document.createElement("strong");
+
+            status.textContent = isAvailable
+                ? "TEST AVAILABLE"
+                : "UPCOMING";
+
+            status.style.cssText = `
+                display:block;
+                color:${isAvailable ? "#15803d" : "#0284c7"};
+                font-size:12px;
+                margin-bottom:10px;
+            `;
+
+            card.appendChild(title);
+            card.appendChild(details);
+            card.appendChild(date);
+            card.appendChild(status);
+
+            if (isAvailable) {
+
+                const button = document.createElement("button");
+
+                button.textContent = "Start Test";
+
+                button.style.cssText = `
+                    background:#168BCB;
+                    color:white;
+                    border:none;
+                    border-radius:8px;
+                    padding:10px 16px;
+                    font-weight:600;
+                    cursor:pointer;
+                `;
+
+                button.onclick = function() {
+                    startOnlineTest(test.id);
+                };
+
+                card.appendChild(button);
+
+            } else {
+
+                const message = document.createElement("p");
+
+                message.textContent =
+                    "Available at the scheduled time.";
+
+                message.style.cssText = `
+                    color:#64748b;
+                    font-size:12px;
+                    margin:0;
+                `;
+
+                card.appendChild(message);
+
+            }
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard upcoming tests error:",
+            error
+        );
+
+        container.textContent =
+            "Unable to load upcoming tests.";
+
+    }
+
+}
+
+
+// =====================================
+// DASHBOARD — RECENT RESULTS
+// =====================================
+
+async function loadDashboardRecentResults() {
+
+    const container = document.getElementById(
+        "dashboardRecentResults"
+    );
+
+    if (!container) return;
+
+    container.textContent = "Loading recent results...";
+
+    try {
+
+        const student = JSON.parse(
+            localStorage.getItem("student") || "null"
+        );
+
+        if (!student || !student.id) {
+            throw new Error("Student information not found.");
+        }
+
+        const response = await fetch(
+            `/api/result/student/${student.id}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load results."
+            );
+        }
+
+        const results = (data.results || [])
+            .sort((a, b) => {
+
+                const dateA = new Date(
+                    a.created_at || a.attempted_at || 0
+                );
+
+                const dateB = new Date(
+                    b.created_at || b.attempted_at || 0
+                );
+
+                return dateB - dateA;
+
+            })
+            .slice(0, 3);
+
+        container.innerHTML = "";
+
+        if (results.length === 0) {
+
+            container.textContent =
+                "No results yet. Complete a practice session or online test to see your results here.";
+
+            return;
+        }
+
+        results.forEach(result => {
+
+            const isPractice =
+                String(result.result_type || "").toLowerCase() ===
+                "practice";
+
+            const title = isPractice
+                ? "Practice MCQs"
+                : `Online Test${result.test_id ? " #" + result.test_id : ""}`;
+
+            const total =
+                Number(result.total_questions) || 0;
+
+            const correct =
+                Number(result.correct_answers) || 0;
+
+            const wrong =
+                Number(result.wrong_answers) || 0;
+
+            const unattempted =
+                result.unattempted_answers !== undefined
+                    ? Number(result.unattempted_answers) || 0
+                    : Math.max(0, total - correct - wrong);
+
+            const percentage =
+                Number(result.percentage) || 0;
+
+            const dateValue =
+                result.created_at || result.attempted_at;
+
+            const date = dateValue
+                ? new Date(dateValue).toLocaleString("en-PK", {
+                    dateStyle:"medium",
+                    timeStyle:"short",
+                    timeZone:"Asia/Karachi"
+                })
+                : "Not available";
+
+            const card = document.createElement("div");
+
+            card.style.cssText = `
+                background:#ffffff;
+                border:1px solid #bae6fd;
+                border-left:5px solid #0ea5e9;
+                border-radius:12px;
+                padding:15px;
+                margin-top:12px;
+            `;
+
+            const heading = document.createElement("h4");
+
+            heading.textContent = title;
+
+            heading.style.cssText = `
+                color:#0369a1;
+                margin:0 0 8px;
+                font-size:16px;
+            `;
+
+            const dateText = document.createElement("p");
+
+            dateText.textContent = date;
+
+            dateText.style.cssText = `
+                color:#64748b;
+                font-size:12px;
+                margin:0 0 10px;
+            `;
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                `Total: ${total} • Correct: ${correct} • ` +
+                `Wrong: ${wrong} • Unattempted: ${unattempted}`;
+
+            details.style.cssText = `
+                color:#475569;
+                font-size:12px;
+                line-height:1.7;
+                margin:0 0 10px;
+            `;
+
+            const score = document.createElement("strong");
+
+            score.textContent =
+                `Score: ${percentage}%`;
+
+            score.style.cssText = `
+                color:#0284c7;
+                font-size:17px;
+            `;
+
+            card.appendChild(heading);
+            card.appendChild(dateText);
+            card.appendChild(details);
+            card.appendChild(score);
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard recent results error:",
+            error
+        );
+
+        container.textContent =
+            "Unable to load recent results.";
+
+    }
+
+}
+
+
+// =====================================
+// DASHBOARD — LATEST SAMPLE NOTES
+// =====================================
+
+async function loadDashboardLatestNotes() {
+
+    const container = document.getElementById(
+        "dashboardLatestNotes"
+    );
+
+    if (!container) return;
+
+    container.textContent = "Loading sample chapters...";
+
+    try {
+
+        const response = await fetch(
+            "/api/notes/sample-pages"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load sample chapters."
+            );
+        }
+
+        const pages = data.pages || [];
+
+        if (pages.length === 0) {
+
+            container.textContent =
+                "No sample chapters available yet.";
+
+            return;
+        }
+
+        const chapters = new Map();
+
+        pages.forEach(page => {
+
+            const key = [
+                page.class_level,
+                page.subject,
+                page.chapter
+            ].join("|");
+
+            if (!chapters.has(key)) {
+                chapters.set(key, []);
+            }
+
+            chapters.get(key).push(page);
+
+        });
+
+        const chapterList = [];
+
+        chapters.forEach(chapterPages => {
+
+            chapterPages.sort((a, b) =>
+                Number(a.page_number) -
+                Number(b.page_number)
+            );
+
+            const newestId = Math.max(
+                ...chapterPages.map(page =>
+                    Number(page.id) || 0
+                )
+            );
+
+            chapterList.push({
+                pages: chapterPages,
+                newestId
+            });
+
+        });
+
+        chapterList.sort((a, b) =>
+            b.newestId - a.newestId
+        );
+
+        container.innerHTML = "";
+
+        chapterList.slice(0, 3).forEach(item => {
+
+            const chapterPages = item.pages;
+            const firstPage = chapterPages[0];
+
+            const card = document.createElement("div");
+
+            card.className = "dashboard-note-card";
+
+            card.style.cursor = "pointer";
+
+            const cover = document.createElement("img");
+
+            cover.src = firstPage.image_path;
+            cover.alt = firstPage.chapter || "Sample chapter cover";
+            cover.loading = "lazy";
+
+            const title = document.createElement("h4");
+
+            title.textContent =
+                firstPage.chapter || "Sample Chapter";
+
+            const info = document.createElement("p");
+
+            info.textContent =
+                `Class ${firstPage.class_level} • ${firstPage.subject}`;
+
+            const count = document.createElement("p");
+
+            count.textContent =
+                `${chapterPages.length} sample pages`;
+
+            card.appendChild(cover);
+            card.appendChild(title);
+            card.appendChild(info);
+            card.appendChild(count);
+
+            card.onclick = function() {
+                openStudentSampleChapter(chapterPages);
+            };
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard latest notes error:",
+            error
+        );
+
+        container.textContent =
+            "Unable to load sample chapters.";
+
+    }
+
+}
+
 
 // =====================================
 // ABMDCAT PREPARATION OVERVIEW
@@ -8648,9 +9175,13 @@ async function loadDashboardPreparationOverview() {
 }
   
 
-  // Load dashboard when page opens
+// Load dashboard when page opens
 loadDashboard();
 loadDashboardPreparationOverview();
+
+loadDashboardUpcomingTests();
+loadDashboardRecentResults();
+loadDashboardLatestNotes();
   
 
 // ==========================================
