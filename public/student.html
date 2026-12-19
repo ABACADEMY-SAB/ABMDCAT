@@ -1785,75 +1785,73 @@
     color: #ffffff;
 }
 
-/* CHAPTER AND TOPIC GRIDS */
+/* PREMIUM CHAPTER AND TOPIC CARDS */
 
 #practiceChapters,
 #practiceTopics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
-    margin: 16px 0 25px;
+    gap: 12px;
+    margin: 18px 0 26px;
 }
 
 .practice-choice {
-    position: relative;
-    min-height: 76px;
-    padding: 15px 38px 15px 43px;
+    min-height: 125px;
+    padding: 17px 10px;
     display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    text-align: center;
     background: #ffffff;
     border: 1.5px solid #dbeafe;
-    border-radius: 14px;
-    color: #164477;
+    border-radius: 17px;
+    color: #082f6b;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 750;
     line-height: 1.4;
     cursor: pointer;
     transition: 0.2s ease;
-    box-shadow: 0 3px 9px rgba(2, 132, 199, 0.04);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.05);
 }
 
-#practiceSetup .practice-choice input {
+.practice-choice input {
     position: absolute;
     opacity: 0;
     width: 1px;
     height: 1px;
 }
 
-#practiceSetup .practice-choice::before {
+.practice-choice::before {
     content: "📚";
-    position: absolute;
-    left: 13px;
-    color: #168bcb;
-    font-size: 20px;
+    display: block;
+    font-size: 34px;
+    line-height: 1.2;
+    margin-bottom: 9px;
 }
 
-#practiceSetup .practice-choice::after {
-    content: "";
-    position: absolute;
-    right: 13px;
-    width: 19px;
-    height: 19px;
-    border: 1.5px solid #bfdbfe;
-    border-radius: 50%;
-    background: #ffffff;
+.practice-choice::after {
+    content: "Tap to select";
+    display: block;
+    margin-top: 9px;
+    padding: 6px 15px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
 }
 
-#practiceSetup .practice-choice:has(input:checked) {
-    background: #e5f4ff;
+.practice-choice:has(input:checked) {
+    background: linear-gradient(145deg, #e0f2fe, #d7efff);
     border: 2px solid #168bcb;
-    color: #07549a;
+    box-shadow: 0 5px 15px rgba(22, 139, 203, 0.13);
 }
 
-#practiceSetup .practice-choice:has(input:checked)::after {
-    content: "✓";
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.practice-choice:has(input:checked)::after {
+    content: "✓ Selected";
     background: #0788df;
-    border-color: #0788df;
     color: #ffffff;
-    font-size: 12px;
 }
 
 /* QUESTION QUANTITY */
