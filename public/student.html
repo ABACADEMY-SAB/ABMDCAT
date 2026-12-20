@@ -1854,6 +1854,22 @@
     color: #ffffff;
 }
 
+/* FIX CHAPTER AND TOPIC CARD TEXT OVERFLOW */
+
+#practiceChapters .practice-choice,
+#practiceTopics .practice-choice {
+    width: 100%;
+    min-width: 0;
+    min-height: 105px;
+    height: auto;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    padding: 14px 10px;
+    line-height: 1.5;
+}
+    
 /* QUESTION QUANTITY */
 
 #practiceCountArea {
