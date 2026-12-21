@@ -2371,6 +2371,94 @@
         font-size: 21px;
     }
 }
+    
+
+    /* ==========================================
+   PREMIUM ANSWER REVIEW SCREEN
+========================================== */
+
+#mcqReview {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 22px;
+    background: linear-gradient(180deg, #ffffff, #f5fbff);
+    border: 1px solid #d8edff;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(2, 132, 199, 0.08);
+}
+
+#reviewProgress {
+    display: inline-block;
+    padding: 8px 14px;
+    margin-bottom: 18px;
+    border-radius: 20px;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#reviewQuestion {
+    margin: 8px 0 22px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    color: #082f6b;
+    font-size: 18px;
+    line-height: 1.65;
+    font-weight: 750;
+}
+
+#reviewOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#reviewOptions > * {
+    border-radius: 13px;
+}
+
+#reviewExplanation {
+    margin: 18px 0;
+    padding: 17px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    color: #1e3a5f;
+    line-height: 1.7;
+}
+
+.review-navigation {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.review-navigation button {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    font-weight: 750;
+}
+
+@media (max-width: 600px) {
+    #mcqReview {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    #reviewQuestion {
+        padding: 16px;
+        font-size: 16px;
+    }
+
+    .review-navigation {
+        gap: 8px;
+    }
+}
 
     
   </style>
