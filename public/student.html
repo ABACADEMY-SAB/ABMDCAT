@@ -2209,7 +2209,169 @@
     border: 2px solid #ef4444 !important;
     color: #991b1b !important;
 }
+
     
+    /* ==========================================
+   PREMIUM MCQ QUESTION SCREEN
+========================================== */
+
+#mcqTest {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 22px;
+    background: linear-gradient(180deg, #ffffff, #f5fbff);
+    border: 1px solid #d8edff;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(2, 132, 199, 0.08);
+}
+
+#mcqProgress {
+    display: inline-block;
+    padding: 8px 14px;
+    margin-bottom: 18px;
+    border-radius: 20px;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#mcqQuestion {
+    margin: 8px 0 22px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    color: #082f6b;
+    font-size: 18px;
+    line-height: 1.65;
+    font-weight: 750;
+}
+
+#mcqOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#mcqOptions .mcq-option {
+    width: 100%;
+    min-height: 58px;
+    padding: 14px 16px;
+    border: 1.5px solid #dbeafe;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #16416b;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#mcqOptions .mcq-option.selected {
+    background: #e0f2fe;
+    border: 2px solid #0284c7;
+    color: #075985;
+}
+
+#mcqOptions .mcq-option:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+#instantFeedback {
+    border-radius: 14px;
+    line-height: 1.6;
+}
+
+#mcqTest > button {
+    margin: 5px 4px 5px 0;
+}
+
+@media (max-width: 600px) {
+    #mcqTest {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    #mcqQuestion {
+        padding: 16px;
+        font-size: 16px;
+    }
+
+    #mcqOptions .mcq-option {
+        min-height: 54px;
+        padding: 13px;
+        font-size: 14px;
+    }
+}
+
+    
+    /* ==========================================
+   PREMIUM PRACTICE RESULT SCREEN
+========================================== */
+
+#mcqResult {
+    max-width: 700px;
+    margin: 24px auto;
+    padding: 26px 22px;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff, #f3faff);
+    border: 1px solid #d8edff;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(2, 132, 199, 0.09);
+}
+
+#mcqResult h3 {
+    margin: 0 0 24px;
+    color: #082f6b;
+    font-size: 24px;
+    font-weight: 850;
+}
+
+#mcqResult p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+    padding: 15px 16px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 13px;
+    color: #475569;
+    font-size: 15px;
+    text-align: left;
+}
+
+#mcqResult p strong {
+    color: #0369a1;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+#mcqResult button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+@media (max-width: 600px) {
+    #mcqResult {
+        padding: 20px 15px;
+    }
+
+    #mcqResult h3 {
+        font-size: 21px;
+    }
+}
+
     
   </style>
 
