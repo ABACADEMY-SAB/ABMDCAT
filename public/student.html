@@ -2198,6 +2198,19 @@
 }
 
     
+    .mcq-option.mcq-correct {
+    background: #dcfce7 !important;
+    border: 2px solid #22c55e !important;
+    color: #166534 !important;
+}
+
+.mcq-option.mcq-incorrect {
+    background: #fee2e2 !important;
+    border: 2px solid #ef4444 !important;
+    color: #991b1b !important;
+}
+    
+    
   </style>
 
 </head>
@@ -7626,8 +7639,46 @@ function showInstantFeedback(question, selectedAnswer) {
         question.answer || ""
     ).trim().toUpperCase();
 
-    const isCorrect =
-        selectedAnswer.toUpperCase() === correctAnswer;
+    const selected = String(selectedAnswer || "")
+        .trim()
+        .toUpperCase();
+
+    const isCorrect = selected === correctAnswer;
+
+    // ==========================================
+    // COLOUR THE MCQ OPTIONS
+    // ==========================================
+
+    const optionButtons = document.querySelectorAll(
+        "#mcqOptions .mcq-option"
+    );
+
+    const optionKeys = ["A", "B", "C", "D"];
+
+    optionButtons.forEach((button, index) => {
+
+        button.classList.remove(
+            "selected",
+            "mcq-correct",
+            "mcq-incorrect"
+        );
+
+        if (optionKeys[index] === correctAnswer) {
+            button.classList.add("mcq-correct");
+        }
+
+        if (
+            optionKeys[index] === selected &&
+            !isCorrect
+        ) {
+            button.classList.add("mcq-incorrect");
+        }
+
+    });
+
+    // ==========================================
+    // FEEDBACK MESSAGE
+    // ==========================================
 
     const heading = document.createElement("h3");
 
@@ -7661,7 +7712,6 @@ function showInstantFeedback(question, selectedAnswer) {
     feedbackBox.style.background = isCorrect
         ? "#DCFCE7"
         : "#FEE2E2";
-
 }
 
 
