@@ -1833,6 +1833,8 @@
 .practice-choice::after {
     content: "Tap to select";
     display: block;
+    width: fit-content;
+    max-width: 100%;
     margin-top: 6px;
     padding: 5px 12px;
     border-radius: 20px;
@@ -1840,6 +1842,8 @@
     color: #475569;
     font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .practice-choice:has(input:checked) {
@@ -1913,6 +1917,7 @@
 /* MOBILE */
 
 @media (max-width: 480px) {
+
     #practiceSetup {
         padding: 17px;
         border-radius: 16px;
@@ -1928,23 +1933,16 @@
         min-height: 132px;
     }
 
-    #practiceSetup .practice-choice {
-        min-height: 70px;
-        padding-left: 35px;
-        padding-right: 29px;
+    #practiceChapters .practice-choice,
+    #practiceTopics .practice-choice {
+        min-height: 105px;
+        height: auto;
+        padding: 12px 8px;
         font-size: 13px;
+        white-space: normal;
+        overflow-wrap: break-word;
     }
 
-    #practiceSetup .practice-choice::before {
-        left: 10px;
-        font-size: 17px;
-    }
-
-    #practiceSetup .practice-choice::after {
-        right: 8px;
-        width: 16px;
-        height: 16px;
-    }
 }
 
     
