@@ -2461,6 +2461,70 @@
 }
 
     
+   /* ==========================================
+   PREMIUM REVIEW ANSWER OPTIONS
+========================================== */
+
+#reviewOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#reviewOptions .review-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 15px;
+    border: 1.5px solid #dbeafe;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #16416b;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+#reviewOptions .review-option.correct {
+    background: #dcfce7;
+    border: 2px solid #22c55e;
+    color: #166534;
+}
+
+#reviewOptions .review-option.wrong {
+    background: #fee2e2;
+    border: 2px solid #ef4444;
+    color: #991b1b;
+}
+
+#reviewOptions .review-option.neutral {
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    color: #16416b;
+}
+
+#reviewOptions .review-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 30px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.75);
+    font-weight: 850;
+}
+
+@media (max-width: 600px) {
+    #reviewOptions .review-option {
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+
+    
   </style>
 
 </head>
