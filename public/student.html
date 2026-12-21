@@ -1674,55 +1674,179 @@
 }
 
     
-/* =====================================
-   ABMDCAT PREMIUM PRACTICE SETUP
-===================================== */
+
+/* ==========================================
+   ABMDCAT — PREMIUM PRACTICE SETUP
+   PDF-INSPIRED DESIGN
+========================================== */
 
 #practiceSetup {
-    max-width: 900px;
-    margin: 20px auto;
-    padding: 24px;
-    background: linear-gradient(180deg, #ffffff, #f5fbff);
-    border: 1px solid #d8edff;
+    width: 100%;
+    max-width: 760px;
+    box-sizing: border-box;
+    margin: 18px auto;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e1edf7;
     border-radius: 20px;
-    box-shadow: 0 8px 28px rgba(14, 139, 203, 0.09);
+    box-shadow: 0 5px 22px rgba(15, 65, 105, 0.06);
 }
 
 #practiceSetup h3 {
-    color: #083b78;
-    font-size: 19px;
-    margin: 24px 0 9px;
+    margin: 8px 0 18px;
+    color: #123b65;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+#practiceSetup h4 {
+    margin: 24px 0 12px;
+    color: #16416b;
+    font-size: 16px;
+    font-weight: 800;
 }
 
 #practiceSetup .page-description {
-    color: #64748b;
-    font-size: 14px;
+    color: #718096;
+    font-size: 13px;
     line-height: 1.5;
-    margin-bottom: 17px;
 }
 
-/* SUBJECT GRID */
+/* WELCOME HEADER */
+
+.practice-welcome {
+    text-align: center;
+    padding: 5px 5px 19px;
+}
+
+.practice-welcome-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    border-radius: 18px;
+    background: #eaf6ff;
+    font-size: 30px;
+}
+
+.practice-welcome h2 {
+    margin: 0 0 6px;
+    color: #123b65;
+    font-size: 24px;
+    font-weight: 850;
+}
+
+.practice-welcome p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+/* FOUR-STEP PROGRESS */
+
+.practice-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 8px 0 28px;
+    padding: 15px 8px;
+    background: #f6faff;
+    border: 1px solid #e5f0fa;
+    border-radius: 15px;
+}
+
+.practice-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 47px;
+    color: #91a2b5;
+    text-align: center;
+}
+
+.practice-step span {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e5edf5;
+    color: #60758b;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.practice-step strong {
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.practice-step.active span,
+.practice-step.completed span {
+    background: #0788df;
+    color: #ffffff;
+    box-shadow: 0 3px 9px rgba(7, 136, 223, .2);
+}
+
+.practice-step.active,
+.practice-step.completed {
+    color: #0878bd;
+}
+
+.practice-step-line {
+    height: 2px;
+    flex: 1;
+    margin-top: -19px;
+    background: #d7e6f2;
+    border-radius: 5px;
+}
+
+/* SCREEN LAYOUT */
+
+.practice-screen {
+    width: 100%;
+    animation: practiceScreenIn .2s ease;
+}
+
+@keyframes practiceScreenIn {
+    from {
+        opacity: .65;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* SUBJECT SELECTION */
 
 #practiceSetup .subject-selection {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin: 18px 0 26px;
+    margin: 18px 0 25px;
 }
 
 #practiceSetup .subject-option {
-    min-height: 145px;
-    padding: 17px 10px;
+    position: relative;
+    min-height: 125px;
+    box-sizing: border-box;
+    padding: 16px 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
     background: #ffffff;
-    border: 1.5px solid #dbeafe;
-    border-radius: 17px;
+    border: 1.5px solid #dceaf6;
+    border-radius: 15px;
+    text-align: center;
     cursor: pointer;
-    transition: 0.2s ease;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.05);
+    transition: .2s ease;
 }
 
 #practiceSetup .subject-option input {
@@ -1737,14 +1861,13 @@
     flex-direction: column;
     align-items: center;
     gap: 9px;
-    color: #082f6b;
-    font-size: 16px;
-    font-weight: 750;
+    color: #16416b;
+    font-size: 15px;
+    font-weight: 800;
 }
 
 #practiceSetup .subject-option span::before {
-    font-size: 36px;
-    line-height: 1.2;
+    font-size: 32px;
 }
 
 #practiceSetup .subject-option:has(input[value="Biology"]) span::before {
@@ -1759,24 +1882,20 @@
     content: "⚛️";
 }
 
-#practiceSetup .subject-option:has(input[value="English"]) span::before {
-    content: "📖";
-}
-
 #practiceSetup .subject-option span::after {
     content: "Tap to select";
-    padding: 6px 15px;
+    padding: 5px 12px;
     border-radius: 20px;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 12px;
-    font-weight: 700;
+    background: #f1f6fb;
+    color: #718096;
+    font-size: 10px;
+    font-weight: 750;
 }
 
 #practiceSetup .subject-option:has(input:checked) {
-    background: linear-gradient(145deg, #e0f2fe, #d7efff);
+    background: #eff8ff;
     border: 2px solid #168bcb;
-    box-shadow: 0 5px 15px rgba(22, 139, 203, 0.13);
+    box-shadow: 0 3px 12px rgba(22, 139, 203, .10);
 }
 
 #practiceSetup .subject-option:has(input:checked) span::after {
@@ -1785,165 +1904,484 @@
     color: #ffffff;
 }
 
-/* PREMIUM CHAPTER AND TOPIC CARDS */
+/* TOTAL CHAPTERS / TOPICS COUNT BAR */
+
+.practice-selection-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+    padding: 15px 17px;
+    background: #edf7ff;
+    border: 1px solid #d5eafa;
+    border-radius: 13px;
+}
+
+.practice-selection-summary strong {
+    min-width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #0788df;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 850;
+}
+
+.practice-selection-summary span {
+    color: #16416b;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+/* SELECT ALL */
+
+.practice-select-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 13px 0;
+    padding: 13px 14px;
+    background: #f6faff;
+    border: 1px solid #e0edf7;
+    border-radius: 11px;
+    color: #16416b;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.practice-select-all input {
+    width: 18px;
+    height: 18px;
+    accent-color: #0788df;
+}
+
+/* SEARCH BOX */
+
+#practiceChapterSearch,
+#practiceTopicSearch {
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    margin: 9px 0 14px;
+    padding: 11px 15px;
+    border: 1px solid #d9e7f3;
+    border-radius: 11px;
+    outline: none;
+    background: #ffffff;
+    color: #16416b;
+    font-size: 14px;
+}
+
+#practiceChapterSearch:focus,
+#practiceTopicSearch:focus {
+    border-color: #168bcb;
+    box-shadow: 0 0 0 3px rgba(22, 139, 203, .09);
+}
+
+/* CHAPTER AND TOPIC HORIZONTAL ROWS */
 
 #practiceChapters,
 #practiceTopics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 18px 0 26px;
-}
-
-.practice-choice {
-    min-height: 105px;
-    padding: 12px 8px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    background: #ffffff;
-    border: 1.5px solid #dbeafe;
-    border-radius: 17px;
-    color: #082f6b;
-    font-size: 13px;
-    font-weight: 750;
-    line-height: 1.4;
-    cursor: pointer;
-    transition: 0.2s ease;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.05);
+    gap: 9px;
+    width: 100%;
+    margin: 12px 0 22px;
 }
 
-.practice-choice input {
+#practiceChapters .practice-choice,
+#practiceTopics .practice-choice {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 76px;
+    height: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e0eaf3;
+    border-radius: 12px;
+    color: #16416b;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    box-shadow: none;
+    transition: .18s ease;
+}
+
+#practiceChapters .practice-choice input,
+#practiceTopics .practice-choice input {
     position: absolute;
     opacity: 0;
     width: 1px;
     height: 1px;
 }
 
-.practice-choice::before {
-    content: "📚";
-    display: block;
-    font-size: 27px;
-    line-height: 1.2;
-    margin-bottom: 9px;
+#practiceChapters .practice-choice::before,
+#practiceTopics .practice-choice::before {
+    content: "☑";
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1.5px solid #cbd9e6;
+    border-radius: 6px;
+    background: #ffffff;
+    color: transparent;
+    font-size: 14px;
+    line-height: 1;
 }
 
-.practice-choice::after {
-    content: "Tap to select";
-    display: block;
-    width: fit-content;
-    max-width: 100%;
-    margin-top: 6px;
-    padding: 5px 12px;
-    border-radius: 20px;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 11px;
-    font-weight: 700;
+#practiceChapters .practice-choice::after,
+#practiceTopics .practice-choice::after {
+    content: "MCQs";
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: #edf7ff;
+    color: #0878bd;
+    font-size: 10px;
+    font-weight: 800;
     white-space: nowrap;
-    flex-shrink: 0;
 }
 
-.practice-choice:has(input:checked) {
-    background: linear-gradient(145deg, #e0f2fe, #d7efff);
-    border: 2px solid #168bcb;
-    box-shadow: 0 5px 15px rgba(22, 139, 203, 0.13);
+/* Selected chapter/topic rows */
+
+#practiceChapters .practice-choice:has(input:checked),
+#practiceTopics .practice-choice:has(input:checked) {
+    background: #f0f8ff;
+    border: 1.5px solid #168bcb;
 }
 
-.practice-choice:has(input:checked)::after {
-    content: "✓ Selected";
+#practiceChapters .practice-choice:has(input:checked)::before,
+#practiceTopics .practice-choice:has(input:checked)::before {
+    border-color: #0788df;
     background: #0788df;
     color: #ffffff;
 }
 
-/* FIX CHAPTER AND TOPIC CARD TEXT OVERFLOW */
+/* FINAL SELECTION SUMMARY */
 
-#practiceChapters .practice-choice,
-#practiceTopics .practice-choice {
-    width: 100%;
-    min-width: 0;
-    min-height: 105px;
-    height: auto;
-    box-sizing: border-box;
-    white-space: normal;
+.practice-final-summary {
+    margin: 14px 0 22px;
+    padding: 16px;
+    background: #f2f8ff;
+    border: 1px solid #dcecf9;
+    border-radius: 14px;
+}
+
+.practice-final-summary h4 {
+    margin: 0 0 12px;
+    color: #0878bd;
+    font-size: 15px;
+}
+
+.practice-final-summary p {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 9px 0;
+    color: #718096;
+    font-size: 12px;
+}
+
+.practice-final-summary p strong {
+    color: #16416b;
+    font-size: 13px;
     overflow-wrap: anywhere;
-    word-break: normal;
-    padding: 14px 10px;
-    line-height: 1.5;
-}
-    
-/* QUESTION QUANTITY */
-
-#practiceCountArea {
-    padding: 19px;
-    margin-top: 22px;
-    background: #f0f8ff;
-    border: 1px solid #cce7ff;
-    border-radius: 16px;
 }
 
-#practiceCount {
+/* MCQ QUANTITY */
+
+.practice-quantity-display {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 13px 0;
+}
+
+.practice-quantity-display strong {
+    color: #0788df;
+    font-size: 32px;
+    font-weight: 850;
+}
+
+.practice-quantity-display span {
+    color: #718096;
+    font-size: 13px;
+}
+
+#practiceCount[type="range"] {
     width: 100%;
-    min-height: 49px;
-    padding: 12px 15px;
-    border: 1.5px solid #a8d9ff;
-    border-radius: 11px;
+    margin: 12px 0 19px;
+    accent-color: #0788df;
+    cursor: pointer;
+}
+
+.practice-quantity-presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.practice-quantity-presets button {
+    min-height: 39px;
+    padding: 7px 3px;
+    border: 1px solid #dceaf6;
+    border-radius: 9px;
     background: #ffffff;
-    color: #07549a;
-    font-size: 17px;
-    font-weight: 700;
+    color: #16416b;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
 }
 
-/* START PRACTICE */
-
-#practiceStartArea {
-    margin-top: 22px;
+.practice-quantity-presets button:active {
+    background: #0788df;
+    color: #ffffff;
 }
 
-#practiceStartArea .button {
+/* PRACTICE MODE AND TIMER OPTIONS */
+
+.practice-mode-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
     width: 100%;
-    min-height: 54px;
+    margin: 9px 0;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #e0eaf3;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.practice-mode-option input {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    accent-color: #0788df;
+}
+
+.practice-mode-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.practice-mode-option strong {
+    color: #16416b;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.practice-mode-option small {
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+#practiceCustomTimer {
+    margin: 12px 0;
+    padding: 14px;
+    background: #f2f8ff;
+    border: 1px solid #dcecf9;
+    border-radius: 12px;
+}
+
+#practiceCustomTimer label {
+    display: block;
+    margin-bottom: 8px;
+    color: #16416b;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+#practiceTimerMinutes {
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d6e6f3;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #16416b;
+    font-size: 15px;
+}
+
+/* SCREEN NAVIGATION */
+
+.practice-screen-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 15px;
+    border-top: 1px solid #edf2f7;
+}
+
+.practice-screen-actions .button {
+    min-height: 49px;
+    flex: 1;
     margin: 0;
-    border-radius: 30px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.practice-screen-actions .button.primary {
     background: linear-gradient(100deg, #0788df, #0871ce);
     color: #ffffff;
+    box-shadow: 0 4px 11px rgba(2, 132, 199, .14);
+}
+
+.practice-screen-actions .button.secondary {
+    background: #edf5fb;
+    border: 1px solid #dceaf6;
+    color: #16416b;
+}
+
+/* TIMER DISPLAY */
+
+.practice-timer-display {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+    padding: 13px 16px;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    background: #eff8ff;
+    color: #0369a1;
     font-size: 16px;
-    font-weight: 750;
-    box-shadow: 0 5px 14px rgba(2, 132, 199, 0.2);
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: .5px;
 }
 
 /* MOBILE */
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
 
     #practiceSetup {
-        padding: 17px;
+        margin: 12px auto;
+        padding: 15px;
         border-radius: 16px;
     }
 
-    #practiceSetup .subject-selection,
-    #practiceChapters,
-    #practiceTopics {
+    .practice-welcome {
+        padding-bottom: 15px;
+    }
+
+    .practice-welcome h2 {
+        font-size: 22px;
+    }
+
+    .practice-stepper {
+        gap: 2px;
+        padding: 12px 5px;
+        margin-bottom: 22px;
+    }
+
+    .practice-step {
+        min-width: 42px;
+        gap: 6px;
+    }
+
+    .practice-step span {
+        width: 31px;
+        height: 31px;
+        font-size: 13px;
+    }
+
+    .practice-step strong {
+        font-size: 9px;
+    }
+
+    .practice-step-line {
+        margin-top: -17px;
+    }
+
+    #practiceSetup .subject-selection {
         gap: 9px;
     }
 
     #practiceSetup .subject-option {
-        min-height: 132px;
+        min-height: 112px;
+        padding: 12px 6px;
     }
 
     #practiceChapters .practice-choice,
     #practiceTopics .practice-choice {
-        min-height: 105px;
-        height: auto;
-        padding: 12px 8px;
-        font-size: 13px;
-        white-space: normal;
-        overflow-wrap: break-word;
+        min-height: 70px;
+        padding: 11px 10px;
+        gap: 9px;
+        font-size: 12px;
     }
 
+    .practice-selection-summary {
+        padding: 12px;
+    }
+
+    .practice-screen-actions {
+        gap: 8px;
+    }
+
+    .practice-screen-actions .button {
+        min-height: 47px;
+        padding: 9px 7px;
+        font-size: 12px;
+    }
+
+    .practice-quantity-presets {
+        gap: 5px;
+    }
+
+    .practice-quantity-presets button {
+        font-size: 11px;
+    }
 }
+
+@media (max-width: 360px) {
+
+    #practiceSetup {
+        padding: 12px;
+    }
+
+    .practice-step strong {
+        font-size: 8px;
+    }
+
+    .practice-step span {
+        width: 28px;
+        height: 28px;
+    }
+
+    #practiceChapters .practice-choice,
+    #practiceTopics .practice-choice {
+        gap: 7px;
+        padding: 10px 8px;
+        font-size: 11px;
+    }
+}
+
 
     
 /* PRACTICE WELCOME HEADER */
