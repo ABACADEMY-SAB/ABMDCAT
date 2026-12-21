@@ -2137,7 +2137,13 @@
     background: #e2e8f0;
     color: #475569;
 }
-
+    
+    .navigator-attempted {
+    background: #bae6fd;
+    color: #075985;
+    border-color: #38bdf8;
+    }
+    
 .navigator-correct {
     background: #bbf7d0;
     color: #166534;
@@ -7201,6 +7207,15 @@ function displayPracticeQuestion() {
     updatePracticeReviewButton();
     updateQuestionNavigator();
 
+  const nextButton = document.getElementById("nextMcqButton");
+
+if (nextButton) {
+    nextButton.textContent =
+        currentPracticeIndex === practiceQuestions.length - 1
+            ? "Submit Practice"
+            : "Next";
+}
+  
 }
 
   
@@ -7715,7 +7730,7 @@ function toggleQuestionNavigator() {
 
 
 // ==========================================
-// BUILD QUESTION NAVIGATOR
+// QUESTION NAVIGATOR
 // ==========================================
 
 function updateQuestionNavigator() {
@@ -7724,9 +7739,15 @@ function updateQuestionNavigator() {
         "questionNavigatorGrid"
     );
 
+    const legend = document.querySelector(
+        ".navigator-legend"
+    );
+
     if (!grid) return;
 
     grid.innerHTML = "";
+
+    const instantMode = getPracticeMode() === "instant";
 
     practiceQuestions.forEach((question, index) => {
 
@@ -7738,18 +7759,26 @@ function updateQuestionNavigator() {
 
         const answer = practiceAnswers[index];
 
-        if (answer) {
+        if (!answer) {
+
+            button.classList.add("navigator-unattempted");
+
+        } else if (instantMode) {
+
             const correctAnswer = question.answer
-                ? question.answer.toString().toUpperCase()
+                ? question.answer.toString().trim().toUpperCase()
                 : "";
 
             button.classList.add(
-                answer.toUpperCase() === correctAnswer
+                answer.toString().trim().toUpperCase() === correctAnswer
                     ? "navigator-correct"
                     : "navigator-incorrect"
             );
+
         } else {
-            button.classList.add("navigator-unattempted");
+
+            button.classList.add("navigator-attempted");
+
         }
 
         if (practiceReviewFlags[index]) {
@@ -7768,8 +7797,16 @@ function updateQuestionNavigator() {
         grid.appendChild(button);
 
     });
-}
 
+    if (legend) {
+
+        legend.innerHTML = instantMode
+            ? '<span>🟢 Correct</span><span>🔴 Incorrect</span><span>🟠 Review</span><span>⚪ Unattempted</span><span>🔵 Current</span>'
+            : '<span>🔵 Attempted</span><span>🟠 Review</span><span>⚪ Unattempted</span><span>🔷 Current</span>';
+
+    }
+}
+  
   
 // ==========================================
 // FINISH PRACTICE
