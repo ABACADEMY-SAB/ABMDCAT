@@ -3115,255 +3115,233 @@
        STEP 1 — SUBJECTS
   ========================= -->
 
-  <div
-    class="panel"
-    id="practiceSetup"
-  >
+<div class="panel" id="practiceSetup">
 
-        <div class="practice-welcome">
+    <div class="practice-welcome">
         <div class="practice-welcome-icon">🎯</div>
         <h2>Practice MCQs</h2>
         <p>Sharpen your concepts with practice questions</p>
     </div>
 
+    <!-- FOUR-STEP PROGRESS -->
     <div class="practice-stepper">
         <div class="practice-step active" id="practiceStep1">
-            <span>1</span>
-            <strong>Subjects</strong>
+            <span>1</span><strong>Subjects</strong>
         </div>
-
         <div class="practice-step-line"></div>
-
         <div class="practice-step" id="practiceStep2">
-            <span>2</span>
-            <strong>Chapters</strong>
+            <span>2</span><strong>Chapters</strong>
         </div>
-
         <div class="practice-step-line"></div>
-
         <div class="practice-step" id="practiceStep3">
-            <span>3</span>
-            <strong>Topics</strong>
+            <span>3</span><strong>Topics</strong>
         </div>
-
         <div class="practice-step-line"></div>
-
         <div class="practice-step" id="practiceStep4">
-            <span>4</span>
-            <strong>Start</strong>
+            <span>4</span><strong>Setup</strong>
         </div>
     </div>
-    
-    <h3>
-      1. Select Subject(s)
-    </h3>
 
-    <p class="page-description">
-      Select one or more subjects.
-    </p>
+    <!-- SCREEN 1: SUBJECTS -->
+    <div id="practiceSubjectScreen" class="practice-screen">
 
+        <h3>Select Subject</h3>
+        <p class="page-description">Choose one or more subjects.</p>
 
-    <div class="subject-selection">
+        <div class="subject-selection">
 
+            <label class="subject-option">
+                <input type="checkbox" name="practiceSubject" value="Biology">
+                <span>Biology</span>
+            </label>
 
-      <label class="subject-option">
+            <label class="subject-option">
+                <input type="checkbox" name="practiceSubject" value="Chemistry">
+                <span>Chemistry</span>
+            </label>
 
-        <input
-          type="checkbox"
-          name="practiceSubject"
-          value="Biology"
-        >
+            <label class="subject-option">
+                <input type="checkbox" name="practiceSubject" value="Physics">
+                <span>Physics</span>
+            </label>
 
-        <span>
-          Biology
-        </span>
+        </div>
 
-      </label>
-
-
-      <label class="subject-option">
-
-        <input
-          type="checkbox"
-          name="practiceSubject"
-          value="Chemistry"
-        >
-
-        <span>
-          Chemistry
-        </span>
-
-      </label>
-
-
-      <label class="subject-option">
-
-        <input
-          type="checkbox"
-          name="practiceSubject"
-          value="Physics"
-        >
-
-        <span>
-          Physics
-        </span>
-
-      </label>
-
-
-      <label class="subject-option">
-
-        <input
-          type="checkbox"
-          name="practiceSubject"
-          value="English"
-        >
-
-        <span>
-          English
-        </span>
-
-      </label>
-
+        <button type="button" class="button primary"
+                onclick="goToPracticeChapters()">
+            Continue to Chapters →
+        </button>
 
     </div>
 
-    
+    <!-- SCREEN 2: CHAPTERS -->
+    <div id="practiceChapterScreen" class="practice-screen" style="display:none;">
 
-    <!-- =========================
-         STEP 2 — CHAPTERS
-    ========================= -->
+        <h3>Select Chapters</h3>
 
-    <div
-      id="practiceChapterArea"
-      style="display:none;"
-    >
+        <div class="practice-selection-summary">
+            <strong id="practiceChapterTotal">0</strong>
+            <span>Total Chapters</span>
+        </div>
 
-      <h3>
-        2. Select Chapter(s)
-      </h3>
+        <label class="practice-select-all">
+            <input type="checkbox" id="selectAllPracticeChapters"
+                   onchange="toggleAllPracticeChapters(this.checked)">
+            Select All Chapters
+        </label>
 
-      <p class="page-description">
-        Chapters will appear according to the
-        subject(s) you selected.
-      </p>
+        <input type="search" id="practiceChapterSearch"
+               placeholder="Search chapters..."
+               oninput="filterPracticeChoices('chapter')">
 
+        <div id="practiceChapters" class="selection-list">
+            Loading chapters...
+        </div>
 
-      <div
-        id="practiceChapters"
-        class="selection-list"
-      >
-
-        <!-- Chapters generated here -->
-
-      </div>
-
-    </div>
-
-
-
-    <!-- =========================
-         STEP 3 — TOPICS
-    ========================= -->
-
-    <div
-      id="practiceTopicArea"
-      style="display:none;"
-    >
-
-      <h3>
-        3. Select Topic(s)
-      </h3>
-
-      <p class="page-description">
-        Topics will appear according to the
-        selected chapter(s).
-      </p>
-
-
-      <div
-        id="practiceTopics"
-        class="selection-list"
-      >
-
-        <!-- Topics generated here -->
-
-      </div>
+        <div class="practice-screen-actions">
+            <button type="button" class="button secondary"
+                    onclick="showPracticeScreen('subject')">
+                ← Back
+            </button>
+            <button type="button" class="button primary"
+                    onclick="goToPracticeTopics()">
+                Continue to Topics →
+            </button>
+        </div>
 
     </div>
 
+    <!-- SCREEN 3: TOPICS -->
+    <div id="practiceTopicScreen" class="practice-screen" style="display:none;">
 
+        <h3>Select Topics</h3>
 
-    <!-- =========================
-         STEP 4 — NUMBER OF MCQs
-    ========================= -->
+        <div class="practice-selection-summary">
+            <strong id="practiceTopicTotal">0</strong>
+            <span>Total Topics</span>
+        </div>
 
-    <div
-      id="practiceCountArea"
-      style="display:none;"
-    >
+        <label class="practice-select-all">
+            <input type="checkbox" id="selectAllPracticeTopics"
+                   onchange="toggleAllPracticeTopics(this.checked)">
+            Select All Topics
+        </label>
 
-      <h3>
-        4. Number of MCQs
-      </h3>
+        <input type="search" id="practiceTopicSearch"
+               placeholder="Search topics..."
+               oninput="filterPracticeChoices('topic')">
 
-      <p class="page-description">
-        Enter the number of questions you want.
-      </p>
+        <div id="practiceTopics" class="selection-list">
+            Select chapters first.
+        </div>
 
+        <div class="practice-screen-actions">
+            <button type="button" class="button secondary"
+                    onclick="showPracticeScreen('chapter')">
+                ← Back
+            </button>
+            <button type="button" class="button primary"
+                    onclick="goToPracticeSetup()">
+                Continue to Setup →
+            </button>
+        </div>
 
+    </div>
 
-<div class="practice-quantity-display">
-    <strong id="practiceCountDisplay">10</strong>
-    <span>MCQs selected</span>
+    <!-- SCREEN 4: FINAL SETUP -->
+    <div id="practiceFinalScreen" class="practice-screen" style="display:none;">
+
+        <h3>Practice Setup</h3>
+
+        <div class="practice-final-summary">
+            <h4>Your Selection</h4>
+            <p>Subjects: <strong id="practiceSummarySubjects">-</strong></p>
+            <p>Chapters: <strong id="practiceSummaryChapters">-</strong></p>
+            <p>Topics: <strong id="practiceSummaryTopics">-</strong></p>
+        </div>
+
+        <h4>Number of MCQs</h4>
+
+        <div class="practice-quantity-display">
+            <strong id="practiceCountDisplay">10</strong>
+            <span>MCQs selected</span>
+        </div>
+
+        <input type="range" id="practiceCount"
+               min="1" max="180" value="10"
+               oninput="updatePracticeCountDisplay()">
+
+        <div class="practice-quantity-presets">
+            <button type="button" onclick="setPracticeCount(10)">10</button>
+            <button type="button" onclick="setPracticeCount(20)">20</button>
+            <button type="button" onclick="setPracticeCount(30)">30</button>
+            <button type="button" onclick="setPracticeCount(50)">50</button>
+            <button type="button" onclick="setPracticeCount(100)">100</button>
+        </div>
+
+        <h4>Practice Mode</h4>
+
+        <label class="practice-mode-option">
+            <input type="radio" name="sessionPracticeMode"
+                   value="instant" checked>
+            <span>
+                <strong>Instant Feedback</strong>
+                <small>See feedback immediately after each answer.</small>
+            </span>
+        </label>
+
+        <label class="practice-mode-option">
+            <input type="radio" name="sessionPracticeMode"
+                   value="final-review">
+            <span>
+                <strong>Final Review</strong>
+                <small>See answers and explanations after submitting.</small>
+            </span>
+        </label>
+
+        <h4>Practice Timer</h4>
+
+        <label class="practice-mode-option">
+            <input type="radio" name="practiceTimerMode"
+                   value="unlimited" checked
+                   onchange="updatePracticeTimerInput()">
+            <span>
+                <strong>Unlimited Time</strong>
+                <small>Practice without a countdown.</small>
+            </span>
+        </label>
+
+        <label class="practice-mode-option">
+            <input type="radio" name="practiceTimerMode"
+                   value="custom"
+                   onchange="updatePracticeTimerInput()">
+            <span>
+                <strong>Set Time Limit</strong>
+                <small>Choose how many minutes you want.</small>
+            </span>
+        </label>
+
+        <div id="practiceCustomTimer" style="display:none;">
+            <label for="practiceTimerMinutes">Time in minutes</label>
+            <input type="number" id="practiceTimerMinutes"
+                   min="1" max="300" value="60">
+        </div>
+
+        <div class="practice-screen-actions">
+            <button type="button" class="button secondary"
+                    onclick="showPracticeScreen('topic')">
+                ← Back
+            </button>
+
+            <button type="button" class="button primary"
+                    onclick="startPractice()">
+                Start Practice →
+            </button>
+        </div>
+
+    </div>
+
 </div>
-
-<input
-    type="range"
-    id="practiceCount"
-    min="1"
-    max="180"
-    value="10"
-    oninput="updatePracticeCountDisplay()"
->
-
-<div class="practice-quantity-presets">
-    <button type="button" onclick="setPracticeCount(10)">10</button>
-    <button type="button" onclick="setPracticeCount(20)">20</button>
-    <button type="button" onclick="setPracticeCount(30)">30</button>
-    <button type="button" onclick="setPracticeCount(50)">50</button>
-    <button type="button" onclick="setPracticeCount(100)">100</button>
-</div>
-
-
-
-      <p class="page-description">
-        Maximum 180 MCQs.
-      </p>
-
-    </div>
-
-
-
-    <!-- =========================
-         START BUTTON
-    ========================= -->
-
-    <div
-      id="practiceStartArea"
-      style="display:none;"
-    >
-
-      <button
-        class="button primary"
-        onclick="startPractice()"
-      >
-        Start Practice
-      </button>
-
-    </div>
-
-  </div>
 
 
 <!-- =========================
@@ -6575,6 +6553,10 @@ let selectedSubjects = [];
 let selectedChapters = [];
 let selectedTopics = [];
 let practiceReviewFlags = [];
+let activePracticeMode = null;
+let practiceTimerInterval = null;
+let practiceTimeRemaining = 0;
+let practiceIsFinishing = false;
   
 function updatePracticeCountDisplay() {
     const input = document.getElementById("practiceCount");
@@ -6646,453 +6628,554 @@ function loadPracticeSubjects() {
 
 
 // ==========================================
-// SUBJECT CHANGE
+// PRACTICE SETUP NAVIGATION
 // ==========================================
 
+let practiceMcqCatalog = null;
+
+
+// SHOW ONE SETUP SCREEN
+function showPracticeScreen(screen) {
+
+    const screens = {
+        subject: "practiceSubjectScreen",
+        chapter: "practiceChapterScreen",
+        topic: "practiceTopicScreen",
+        setup: "practiceFinalScreen"
+    };
+
+    Object.entries(screens).forEach(([key, id]) => {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.style.display =
+                key === screen ? "block" : "none";
+        }
+
+    });
+
+    const stepNumbers = {
+        subject: 1,
+        chapter: 2,
+        topic: 3,
+        setup: 4
+    };
+
+    const currentStep = stepNumbers[screen];
+
+    for (let i = 1; i <= 4; i++) {
+
+        const step = document.getElementById(
+            "practiceStep" + i
+        );
+
+        if (!step) continue;
+
+        step.classList.remove("active", "completed");
+
+        if (i < currentStep) {
+            step.classList.add("completed");
+        } else if (i === currentStep) {
+            step.classList.add("active");
+        }
+
+    }
+
+}
+
+
+// LOAD MCQ DATA ONCE
+async function getPracticeMcqCatalog() {
+
+    if (practiceMcqCatalog) {
+        return practiceMcqCatalog;
+    }
+
+    const response = await fetch("/api/mcq");
+    const data = await response.json();
+
+    if (!data.success) {
+        throw new Error("Unable to load MCQ data.");
+    }
+
+    practiceMcqCatalog = data.mcqs || [];
+
+    return practiceMcqCatalog;
+}
+
+
+// SUBJECT CHANGE
 function handleSubjectChange() {
 
-    selectedSubjects =
-        Array.from(
-            document.querySelectorAll(
-                'input[name="practiceSubject"]:checked'
-            )
-        ).map(box => box.value);
-
+    selectedSubjects = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceSubject"]:checked'
+        )
+    ).map(box => box.value);
 
     selectedChapters = [];
     selectedTopics = [];
 
+    const chapterContainer = document.getElementById(
+        "practiceChapters"
+    );
 
-    const chapterArea =
-        document.getElementById(
-            "practiceChapterArea"
-        );
+    const topicContainer = document.getElementById(
+        "practiceTopics"
+    );
 
-    const topicArea =
-        document.getElementById(
-            "practiceTopicArea"
-        );
-
-    const countArea =
-        document.getElementById(
-            "practiceCountArea"
-        );
-
-    const startArea =
-        document.getElementById(
-            "practiceStartArea"
-        );
-
-
-    if (chapterArea) {
-        chapterArea.style.display =
-            selectedSubjects.length
-                ? "block"
-                : "none";
+    if (chapterContainer) {
+        chapterContainer.innerHTML =
+            "Continue to load chapters.";
     }
 
-
-    if (topicArea) {
-        topicArea.style.display = "none";
+    if (topicContainer) {
+        topicContainer.innerHTML =
+            "Select chapters first.";
     }
 
-
-    if (countArea) {
-        countArea.style.display = "none";
-    }
-
-
-    if (startArea) {
-        startArea.style.display = "none";
-    }
-
-
-    if (selectedSubjects.length > 0) {
-        loadPracticeChapters();
-    }
-  
-updatePracticeStepper();
-  
 }
 
 
-// ==========================================
-// LOAD CHAPTERS FROM DATABASE
-// ==========================================
+// LOAD PRACTICE SUBJECT LISTENERS
+function loadPracticeSubjects() {
 
+    document.querySelectorAll(
+        'input[name="practiceSubject"]'
+    ).forEach(box => {
+
+        box.removeEventListener(
+            "change",
+            handleSubjectChange
+        );
+
+        box.addEventListener(
+            "change",
+            handleSubjectChange
+        );
+
+    });
+
+}
+
+
+// CONTINUE TO CHAPTERS
+async function goToPracticeChapters() {
+
+    selectedSubjects = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceSubject"]:checked'
+        )
+    ).map(box => box.value);
+
+    if (selectedSubjects.length === 0) {
+        alert("Please select at least one subject.");
+        return;
+    }
+
+    await loadPracticeChapters();
+
+    showPracticeScreen("chapter");
+
+}
+
+
+// LOAD CHAPTERS WITH MCQ COUNTS
 async function loadPracticeChapters() {
 
-    const container =
-        document.getElementById(
-            "practiceChapters"
-        );
+    const container = document.getElementById(
+        "practiceChapters"
+    );
 
     if (!container) return;
 
-
-    container.innerHTML =
-        "<p>Loading chapters...</p>";
-
+    container.innerHTML = "Loading chapters...";
 
     try {
 
-        const response =
-            await fetch(
-                "/api/mcq"
-            );
+        const mcqs = await getPracticeMcqCatalog();
 
+        const filtered = mcqs.filter(mcq =>
+            selectedSubjects.includes(mcq.subject) &&
+            mcq.chapter
+        );
 
-        const data =
-            await response.json();
+        const chapterCounts = {};
 
+        filtered.forEach(mcq => {
 
-        if (!data.success) {
+            const chapter = mcq.chapter;
 
-            container.innerHTML =
-                "<p>Unable to load chapters.</p>";
+            chapterCounts[chapter] =
+                (chapterCounts[chapter] || 0) + 1;
 
-            return;
+        });
 
-        }
+        const chapters = Object.keys(chapterCounts).sort();
 
-
-        const mcqs =
-            data.mcqs || [];
-
-
-        // Only selected subjects
-        const filtered =
-            mcqs.filter(mcq =>
-                selectedSubjects.includes(
-                    mcq.subject
-                )
-            );
-
-
-        // Get unique chapters
-        const chapters =
-            [
-                ...new Set(
-                    filtered
-                        .map(mcq => mcq.chapter)
-                        .filter(Boolean)
-                )
-            ]
-            .sort();
-
+        document.getElementById(
+            "practiceChapterTotal"
+        ).textContent = chapters.length;
 
         if (chapters.length === 0) {
-
-            container.innerHTML =
-                "<p>No chapters found.</p>";
-
+            container.innerHTML = "No chapters found.";
             return;
-
         }
-
 
         container.innerHTML = "";
 
-
         chapters.forEach(chapter => {
 
-            const label =
-                document.createElement("label");
+            const label = document.createElement("label");
+            label.className = "practice-choice";
 
-            label.className =
-                "practice-choice";
-
-
-            const checkbox =
-                document.createElement("input");
+            const checkbox = document.createElement("input");
 
             checkbox.type = "checkbox";
-
+            checkbox.name = "practiceChapter";
             checkbox.value = chapter;
-
-            checkbox.name =
-                "practiceChapter";
-
+            checkbox.checked =
+                selectedChapters.includes(chapter);
 
             checkbox.addEventListener(
                 "change",
                 handleChapterChange
             );
 
+            const name = document.createElement("span");
+            name.textContent = chapter;
+
+            const count = document.createElement("strong");
+            count.textContent =
+                chapterCounts[chapter] + " MCQs";
 
             label.appendChild(checkbox);
-
-            label.appendChild(
-                document.createTextNode(
-                    " " + chapter
-                )
-            );
-
+            label.appendChild(name);
+            label.appendChild(count);
 
             container.appendChild(label);
 
         });
 
+        updateSelectAllPracticeChapters();
+
     } catch (error) {
 
-        console.error(
-            "Chapter loading error:",
-            error
-        );
-
-        container.innerHTML =
-            "<p>Unable to load chapters.</p>";
+        console.error("Chapter loading error:", error);
+        container.innerHTML = "Unable to load chapters.";
 
     }
 
 }
 
 
-// ==========================================
 // CHAPTER CHANGE
-// ==========================================
-
 function handleChapterChange() {
 
-    selectedChapters =
-        Array.from(
-            document.querySelectorAll(
-                'input[name="practiceChapter"]:checked'
-            )
-        ).map(box => box.value);
-
+    selectedChapters = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceChapter"]:checked'
+        )
+    ).map(box => box.value);
 
     selectedTopics = [];
 
+    updateSelectAllPracticeChapters();
 
-    const topicArea =
-        document.getElementById(
-            "practiceTopicArea"
-        );
+    const topicContainer = document.getElementById(
+        "practiceTopics"
+    );
 
-    const countArea =
-        document.getElementById(
-            "practiceCountArea"
-        );
-
-    const startArea =
-        document.getElementById(
-            "practiceStartArea"
-        );
-
-
-    if (selectedChapters.length > 0) {
-
-        topicArea.style.display =
-            "block";
-
-        loadPracticeTopics();
-
-    } else {
-
-        topicArea.style.display =
-            "none";
-
-        countArea.style.display =
-            "none";
-
-        startArea.style.display =
-            "none";
-
+    if (topicContainer) {
+        topicContainer.innerHTML =
+            "Continue to load topics.";
     }
-  
-updatePracticeStepper();
-  
+
 }
 
 
-// ==========================================
-// LOAD TOPICS FROM DATABASE
-// ==========================================
+// SELECT ALL CHAPTERS
+function toggleAllPracticeChapters(checked) {
 
+    document.querySelectorAll(
+        'input[name="practiceChapter"]'
+    ).forEach(box => {
+        box.checked = checked;
+    });
+
+    handleChapterChange();
+
+}
+
+
+function updateSelectAllPracticeChapters() {
+
+    const boxes = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceChapter"]'
+        )
+    );
+
+    const selectAll = document.getElementById(
+        "selectAllPracticeChapters"
+    );
+
+    if (selectAll) {
+        selectAll.checked =
+            boxes.length > 0 &&
+            boxes.every(box => box.checked);
+    }
+
+}
+
+
+// CONTINUE TO TOPICS
+async function goToPracticeTopics() {
+
+    selectedChapters = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceChapter"]:checked'
+        )
+    ).map(box => box.value);
+
+    if (selectedChapters.length === 0) {
+        alert("Please select at least one chapter.");
+        return;
+    }
+
+    await loadPracticeTopics();
+
+    showPracticeScreen("topic");
+
+}
+
+
+// LOAD TOPICS WITH MCQ COUNTS
 async function loadPracticeTopics() {
 
-    const container =
-        document.getElementById(
-            "practiceTopics"
-        );
-
+    const container = document.getElementById(
+        "practiceTopics"
+    );
 
     if (!container) return;
 
-
-    container.innerHTML =
-        "<p>Loading topics...</p>";
-
+    container.innerHTML = "Loading topics...";
 
     try {
 
-        const response =
-            await fetch(
-                "/api/mcq"
-            );
+        const mcqs = await getPracticeMcqCatalog();
 
+        const filtered = mcqs.filter(mcq =>
+            selectedSubjects.includes(mcq.subject) &&
+            selectedChapters.includes(mcq.chapter) &&
+            mcq.topic
+        );
 
-        const data =
-            await response.json();
+        const topicCounts = {};
 
+        filtered.forEach(mcq => {
 
-        if (!data.success) {
+            const topic = mcq.topic;
 
-            container.innerHTML =
-                "<p>Unable to load topics.</p>";
+            topicCounts[topic] =
+                (topicCounts[topic] || 0) + 1;
 
-            return;
+        });
 
-        }
+        const topics = Object.keys(topicCounts).sort();
 
-
-        const mcqs =
-            data.mcqs || [];
-
-
-        // Selected subjects + chapters
-        const filtered =
-            mcqs.filter(mcq =>
-
-                selectedSubjects.includes(
-                    mcq.subject
-                )
-
-                &&
-
-                selectedChapters.includes(
-                    mcq.chapter
-                )
-
-            );
-
-
-        // Unique topics
-        const topics =
-            [
-                ...new Set(
-                    filtered
-                        .map(mcq => mcq.topic)
-                        .filter(Boolean)
-                )
-            ]
-            .sort();
-
+        document.getElementById(
+            "practiceTopicTotal"
+        ).textContent = topics.length;
 
         if (topics.length === 0) {
-
-            container.innerHTML =
-                "<p>No topics found.</p>";
-
+            container.innerHTML = "No topics found.";
             return;
-
         }
-
 
         container.innerHTML = "";
 
-
         topics.forEach(topic => {
 
-            const label =
-                document.createElement("label");
+            const label = document.createElement("label");
+            label.className = "practice-choice";
 
-            label.className =
-                "practice-choice";
-
-
-            const checkbox =
-                document.createElement("input");
+            const checkbox = document.createElement("input");
 
             checkbox.type = "checkbox";
-
+            checkbox.name = "practiceTopic";
             checkbox.value = topic;
-
-            checkbox.name =
-                "practiceTopic";
-
+            checkbox.checked =
+                selectedTopics.includes(topic);
 
             checkbox.addEventListener(
                 "change",
                 handleTopicChange
             );
 
+            const name = document.createElement("span");
+            name.textContent = topic;
+
+            const count = document.createElement("strong");
+            count.textContent =
+                topicCounts[topic] + " MCQs";
 
             label.appendChild(checkbox);
-
-            label.appendChild(
-                document.createTextNode(
-                    " " + topic
-                )
-            );
-
+            label.appendChild(name);
+            label.appendChild(count);
 
             container.appendChild(label);
 
         });
 
+        updateSelectAllPracticeTopics();
+
     } catch (error) {
 
-        console.error(
-            "Topic loading error:",
-            error
-        );
-
-        container.innerHTML =
-            "<p>Unable to load topics.</p>";
+        console.error("Topic loading error:", error);
+        container.innerHTML = "Unable to load topics.";
 
     }
 
 }
 
 
-// ==========================================
 // TOPIC CHANGE
-// ==========================================
-
 function handleTopicChange() {
 
-    selectedTopics =
-        Array.from(
-            document.querySelectorAll(
-                'input[name="practiceTopic"]:checked'
-            )
-        ).map(box => box.value);
+    selectedTopics = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceTopic"]:checked'
+        )
+    ).map(box => box.value);
 
+    updateSelectAllPracticeTopics();
 
-    const countArea =
-        document.getElementById(
-            "practiceCountArea"
-        );
-
-    const startArea =
-        document.getElementById(
-            "practiceStartArea"
-        );
-
-
-    if (selectedTopics.length > 0) {
-
-        countArea.style.display =
-            "block";
-
-        startArea.style.display =
-            "block";
-
-    } else {
-
-        countArea.style.display =
-            "none";
-
-        startArea.style.display =
-            "none";
-
-    }
-  
-updatePracticeStepper();
-  
 }
+
+
+// SELECT ALL TOPICS
+function toggleAllPracticeTopics(checked) {
+
+    document.querySelectorAll(
+        'input[name="practiceTopic"]'
+    ).forEach(box => {
+        box.checked = checked;
+    });
+
+    handleTopicChange();
+
+}
+
+
+function updateSelectAllPracticeTopics() {
+
+    const boxes = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceTopic"]'
+        )
+    );
+
+    const selectAll = document.getElementById(
+        "selectAllPracticeTopics"
+    );
+
+    if (selectAll) {
+        selectAll.checked =
+            boxes.length > 0 &&
+            boxes.every(box => box.checked);
+    }
+
+}
+
+
+// SEARCH CHAPTERS OR TOPICS
+function filterPracticeChoices(type) {
+
+    const inputId = type === "chapter"
+        ? "practiceChapterSearch"
+        : "practiceTopicSearch";
+
+    const containerId = type === "chapter"
+        ? "practiceChapters"
+        : "practiceTopics";
+
+    const search = document.getElementById(
+        inputId
+    ).value.toLowerCase().trim();
+
+    document.querySelectorAll(
+        "#" + containerId + " .practice-choice"
+    ).forEach(label => {
+
+        label.style.display =
+            label.textContent.toLowerCase().includes(search)
+                ? ""
+                : "none";
+
+    });
+
+}
+
+
+// CONTINUE TO FINAL SETUP
+function goToPracticeSetup() {
+
+    selectedTopics = Array.from(
+        document.querySelectorAll(
+            'input[name="practiceTopic"]:checked'
+        )
+    ).map(box => box.value);
+
+    if (selectedTopics.length === 0) {
+        alert("Please select at least one topic.");
+        return;
+    }
+
+    document.getElementById(
+        "practiceSummarySubjects"
+    ).textContent = selectedSubjects.join(", ");
+
+    document.getElementById(
+        "practiceSummaryChapters"
+    ).textContent = selectedChapters.join(", ");
+
+    document.getElementById(
+        "practiceSummaryTopics"
+    ).textContent = selectedTopics.join(", ");
+
+    updatePracticeCountDisplay();
+
+    showPracticeScreen("setup");
+
+}
+
+
+// UPDATE MCQ COUNT
+function updatePracticeCountDisplay() {
+
+    const input = document.getElementById("practiceCount");
+    const display = document.getElementById("practiceCountDisplay");
+
+    if (input && display) {
+        display.textContent = input.value;
+    }
+
+}
+
+
+function setPracticeCount(value) {
+
+    const input = document.getElementById("practiceCount");
+
+    if (!input) return;
+
+    input.value = value;
+
+    updatePracticeCountDisplay();
+
+              }
 
 
 // ==========================================
@@ -7102,179 +7185,132 @@ updatePracticeStepper();
 async function startPractice() {
 
     const countInput =
-        document.getElementById(
-            "practiceCount"
-        );
+        document.getElementById("practiceCount");
 
-
-    const count =
-        Number(countInput.value);
-
+    const count = Number(countInput.value);
 
     if (
-        selectedSubjects.length === 0
-        ||
-        selectedChapters.length === 0
-        ||
+        selectedSubjects.length === 0 ||
+        selectedChapters.length === 0 ||
         selectedTopics.length === 0
     ) {
-
-        alert(
-            "Please select subject, chapter and topic."
-        );
-
+        alert("Please select subject, chapter and topic.");
         return;
-
     }
 
-
-    if (count < 1 || count > 180) {
-
-        alert(
-            "MCQs must be between 1 and 180."
-        );
-
+    if (!Number.isInteger(count) || count < 1 || count > 180) {
+        alert("MCQs must be between 1 and 180.");
         return;
-
     }
 
+    const selectedMode =
+        document.querySelector(
+            'input[name="sessionPracticeMode"]:checked'
+        );
+
+    const selectedTimer =
+        document.querySelector(
+            'input[name="practiceTimerMode"]:checked'
+        );
+
+    const timerMinutes =
+        Number(
+            document.getElementById("practiceTimerMinutes").value
+        );
+
+    if (
+        selectedTimer &&
+        selectedTimer.value === "custom" &&
+        (
+            !Number.isInteger(timerMinutes) ||
+            timerMinutes < 1 ||
+            timerMinutes > 300
+        )
+    ) {
+        alert("Please enter a time between 1 and 300 minutes.");
+        return;
+    }
+
+    activePracticeMode =
+        selectedMode ? selectedMode.value : "instant";
+
+    practiceIsFinishing = false;
 
     try {
 
-        const params =
-            new URLSearchParams();
+        const params = new URLSearchParams();
 
+        selectedSubjects.forEach(subject => {
+            params.append("subjects", subject);
+        });
 
-        selectedSubjects.forEach(
-            subject => {
-                params.append(
-                    "subjects",
-                    subject
-                );
-            }
+        selectedChapters.forEach(chapter => {
+            params.append("chapters", chapter);
+        });
+
+        selectedTopics.forEach(topic => {
+            params.append("topics", topic);
+        });
+
+        params.append("limit", count);
+
+        const response = await fetch(
+            "/api/mcq/practice?" + params.toString()
         );
 
-
-        selectedChapters.forEach(
-            chapter => {
-                params.append(
-                    "chapters",
-                    chapter
-                );
-            }
-        );
-
-
-        selectedTopics.forEach(
-            topic => {
-                params.append(
-                    "topics",
-                    topic
-                );
-            }
-        );
-
-
-        params.append(
-            "limit",
-            count
-        );
-
-
-        const response =
-            await fetch(
-                "/api/mcq/practice?" +
-                params.toString()
-            );
-
-
-        const data =
-            await response.json();
-
+        const data = await response.json();
 
         if (!data.success) {
-
             alert(
-                data.message ||
-                "Unable to start practice."
+                data.message || "Unable to start practice."
             );
-
             return;
-
         }
 
-
-        practiceQuestions =
-            data.questions || [];
-
-        
-        practiceSelectedSubject =
-            selectedSubjects.join(", ");
-
-        practiceSelectedChapter =
-            selectedChapters.join(", ");
-
-        practiceSelectedTopic =
-            selectedTopics.join(", ");
-
+        practiceQuestions = data.questions || [];
 
         if (practiceQuestions.length === 0) {
-
-            alert(
-                "No MCQs found for the selected topics."
-            );
-
+            alert("No MCQs found for the selected topics.");
             return;
-
         }
 
+        practiceSelectedSubject = selectedSubjects.join(", ");
+        practiceSelectedChapter = selectedChapters.join(", ");
+        practiceSelectedTopic = selectedTopics.join(", ");
 
         currentPracticeIndex = 0;
 
         practiceAnswers =
-            new Array(
-                practiceQuestions.length
-            ).fill(null);
+            new Array(practiceQuestions.length).fill(null);
 
+        practiceReviewFlags =
+            new Array(practiceQuestions.length).fill(false);
 
-      practiceReviewFlags = new Array(practiceQuestions.length).fill(false);
+        document.getElementById("practiceSetup").style.display = "none";
+        document.getElementById("mcqResult").style.display = "none";
+        document.getElementById("mcqReview").style.display = "none";
+        document.getElementById("mcqTest").style.display = "block";
 
-      
-        document.getElementById(
-            "practiceSetup"
-        ).style.display = "none";
-
-      
-        document.getElementById(
-            "mcqTest"
-        ).style.display = "block";
-
-
-        document.getElementById(
-            "mcqResult"
-        ).style.display = "none";
-
-        
         loadPracticeBookmarks();
 
-      
         displayPracticeQuestion();
+
+        if (selectedTimer && selectedTimer.value === "custom") {
+            startPracticeTimer(timerMinutes);
+        } else {
+            stopPracticeTimer();
+        }
 
     } catch (error) {
 
-        console.error(
-            "Start practice error:",
-            error
-        );
+        console.error("Start practice error:", error);
 
-        alert(
-            "Something went wrong while starting practice."
-        );
+        alert("Something went wrong while starting practice.");
 
     }
 
 }
-
+  
 
 function getPracticePreferenceKey() {
     const student = JSON.parse(
@@ -7352,6 +7388,13 @@ async function loadStudentSettings() {
   
 function getPracticeMode() {
 
+    if (
+        activePracticeMode === "instant" ||
+        activePracticeMode === "final-review"
+    ) {
+        return activePracticeMode;
+    }
+
     const savedMode = localStorage.getItem(
         getPracticePreferenceKey()
     );
@@ -7359,10 +7402,118 @@ function getPracticeMode() {
     return savedMode === "instant"
         ? "instant"
         : "final-review";
+}
 
+  
+// ==========================================
+// PRACTICE TIMER
+// ==========================================
+
+function updatePracticeTimerInput() {
+
+    const selectedTimer = document.querySelector(
+        'input[name="practiceTimerMode"]:checked'
+    );
+
+    const customTimer = document.getElementById(
+        "practiceCustomTimer"
+    );
+
+    if (customTimer) {
+        customTimer.style.display =
+            selectedTimer && selectedTimer.value === "custom"
+                ? "block"
+                : "none";
+    }
 }
 
 
+function startPracticeTimer(minutes) {
+
+    stopPracticeTimer();
+
+    practiceTimeRemaining = minutes * 60;
+
+    const mcqTest = document.getElementById("mcqTest");
+    const progress = document.getElementById("mcqProgress");
+
+    let timerDisplay = document.getElementById(
+        "practiceTimerDisplay"
+    );
+
+    if (!timerDisplay) {
+
+        timerDisplay = document.createElement("div");
+
+        timerDisplay.id = "practiceTimerDisplay";
+        timerDisplay.className = "practice-timer-display";
+
+        mcqTest.insertBefore(timerDisplay, progress);
+    }
+
+    timerDisplay.style.display = "block";
+
+    function updateDisplay() {
+
+        const hours = Math.floor(
+            practiceTimeRemaining / 3600
+        );
+
+        const minutesLeft = Math.floor(
+            (practiceTimeRemaining % 3600) / 60
+        );
+
+        const seconds = practiceTimeRemaining % 60;
+
+        timerDisplay.textContent =
+            "Time Remaining: " +
+            (hours > 0
+                ? String(hours).padStart(2, "0") + ":"
+                : "") +
+            String(minutesLeft).padStart(2, "0") +
+            ":" +
+            String(seconds).padStart(2, "0");
+    }
+
+    updateDisplay();
+
+    practiceTimerInterval = setInterval(() => {
+
+        if (practiceTimeRemaining > 0) {
+            practiceTimeRemaining--;
+            updateDisplay();
+        }
+
+        if (practiceTimeRemaining <= 0) {
+
+            stopPracticeTimer();
+
+            alert("Your practice time is over. Your result will now be submitted.");
+
+            finishPractice();
+        }
+
+    }, 1000);
+}
+
+
+function stopPracticeTimer() {
+
+    if (practiceTimerInterval) {
+        clearInterval(practiceTimerInterval);
+        practiceTimerInterval = null;
+    }
+
+    const timerDisplay = document.getElementById(
+        "practiceTimerDisplay"
+    );
+
+    if (timerDisplay) {
+        timerDisplay.style.display = "none";
+    }
+}
+
+  
 // LOAD SETTINGS
 function loadStudentSettings() {
 
@@ -8258,6 +8409,12 @@ function updateQuestionNavigator() {
 
 async function finishPractice() {
 
+    if (practiceIsFinishing) return;
+
+    practiceIsFinishing = true;
+
+    stopPracticeTimer();
+
     let correct = 0;
     let wrong = 0;
     let unattempted = 0;
@@ -8979,67 +9136,52 @@ function previousReview() {
 
 function restartPractice() {
 
+    stopPracticeTimer();
+
+    practiceIsFinishing = false;
+    activePracticeMode = null;
+
     practiceQuestions = [];
-
     practiceAnswers = [];
-
     practiceReviewFlags = [];
-  
+
     currentPracticeIndex = 0;
 
     selectedSubjects = [];
-
     selectedChapters = [];
-
     selectedTopics = [];
 
-
-    document.getElementById(
-        "mcqResult"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "mcqTest"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "practiceSetup"
-    ).style.display = "block";
-
+    document.getElementById("mcqResult").style.display = "none";
+    document.getElementById("mcqTest").style.display = "none";
+    document.getElementById("mcqReview").style.display = "none";
+    document.getElementById("practiceSetup").style.display = "block";
 
     document.querySelectorAll(
         'input[name="practiceSubject"]'
     ).forEach(box => {
-
         box.checked = false;
-
     });
 
+    document.getElementById("practiceChapters").innerHTML =
+        "Select subjects first.";
 
-    document.getElementById(
-        "practiceChapterArea"
-    ).style.display = "none";
+    document.getElementById("practiceTopics").innerHTML =
+        "Select chapters first.";
 
+    document.getElementById("practiceChapterTotal").textContent = "0";
+    document.getElementById("practiceTopicTotal").textContent = "0";
 
-    document.getElementById(
-        "practiceTopicArea"
-    ).style.display = "none";
+    document.getElementById("selectAllPracticeChapters").checked = false;
+    document.getElementById("selectAllPracticeTopics").checked = false;
 
+    document.getElementById("practiceChapterSearch").value = "";
+    document.getElementById("practiceTopicSearch").value = "";
 
-    document.getElementById(
-        "practiceCountArea"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "practiceStartArea"
-    ).style.display = "none";
+    showPracticeScreen("subject");
 
 }
 
-
+  
   // ==========================================
 // LOAD BOOKMARKS SECTION
 // ==========================================
