@@ -2525,6 +2525,67 @@
 }
 
     
+/* ==========================================
+   VISUAL PRACTICE SCORE SUMMARY
+========================================== */
+
+.practice-score-summary {
+    margin: 10px 0 24px;
+    padding: 24px 18px;
+    background: linear-gradient(145deg, #e0f2fe, #f0f9ff);
+    border: 1px solid #bae6fd;
+    border-radius: 18px;
+    text-align: center;
+}
+
+.practice-score-value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.practice-score-value strong {
+    color: #0369a1;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.practice-score-value span {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.practice-score-track {
+    width: 100%;
+    height: 12px;
+    margin-top: 20px;
+    overflow: hidden;
+    background: #ffffff;
+    border-radius: 20px;
+}
+
+#practiceScoreBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8);
+    border-radius: 20px;
+    transition: width 0.7s ease;
+}
+
+@media (max-width: 600px) {
+    .practice-score-summary {
+        padding: 20px 14px;
+    }
+
+    .practice-score-value strong {
+        font-size: 36px;
+    }
+}
+    
+    
   </style>
 
 </head>
@@ -3413,13 +3474,25 @@
 </div>
 
 
-  <!-- =========================
+
+<!-- =========================
      RESULT
 ========================= -->
 
 <div class="panel" id="mcqResult" style="display:none;">
 
     <h3>Practice Result</h3>
+
+    <div class="practice-score-summary">
+        <div class="practice-score-value">
+            <strong id="practicePercentage">0%</strong>
+            <span>Your Score</span>
+        </div>
+
+        <div class="practice-score-track">
+            <div id="practiceScoreBar"></div>
+        </div>
+    </div>
 
     <p>
         Total Questions:
@@ -3431,10 +3504,16 @@
         <strong id="practiceCorrect">0</strong>
     </p>
 
-        <p>Wrong Answers: <strong id="practiceWrong">0</strong></p>
-  
-    <p>Unattempted: <strong id="practiceUnattempted">0</strong></p>
-  
+    <p>
+        Wrong Answers:
+        <strong id="practiceWrong">0</strong>
+    </p>
+
+    <p>
+        Unattempted:
+        <strong id="practiceUnattempted">0</strong>
+    </p>
+
     <button
         class="button primary"
         onclick="startReview()">
@@ -3448,6 +3527,7 @@
     </button>
 
 </div>
+
 
 
 <!-- =========================
@@ -8237,7 +8317,28 @@ async function finishPractice() {
     const percentage = total > 0
         ? Number(((correct / total) * 100).toFixed(2))
         : 0;
+  
+    // Update visual score summary
+const percentageDisplay =
+    document.getElementById("practicePercentage");
 
+const scoreBar =
+    document.getElementById("practiceScoreBar");
+
+const safePercentage = Math.max(
+    0,
+    Math.min(100, Number(percentage) || 0)
+);
+
+if (percentageDisplay) {
+    percentageDisplay.textContent =
+        safePercentage.toFixed(1) + "%";
+}
+
+if (scoreBar) {
+    scoreBar.style.width = safePercentage + "%";
+}
+  
     // Show result
     document.getElementById("mcqTest").style.display = "none";
     document.getElementById("mcqReview").style.display = "none";
