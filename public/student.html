@@ -2383,6 +2383,98 @@
 }
 
 
+
+/* =====================================
+   PDF-STYLE CHAPTER & TOPIC ROWS
+===================================== */
+
+#practiceChapters,
+#practiceTopics {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+#practiceChapters .practice-choice,
+#practiceTopics .practice-choice {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 62px;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    margin: 0;
+    background: #ffffff;
+    border: 1px solid #e2eaf2;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#practiceChapters .practice-choice:has(input:checked),
+#practiceTopics .practice-choice:has(input:checked) {
+    background: #eff8ff;
+    border: 1.5px solid #38a5e8;
+}
+
+#practiceChapters .practice-choice input,
+#practiceTopics .practice-choice input {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    accent-color: #168bcf;
+    cursor: pointer;
+}
+
+#practiceChapters .practice-choice-name,
+#practiceTopics .practice-choice-name {
+    min-width: 0;
+    color: #243447;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+#practiceChapters .practice-choice-count,
+#practiceTopics .practice-choice-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 6px 10px;
+    color: #1682bd;
+    background: #e8f5ff;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    #practiceChapters .practice-choice,
+    #practiceTopics .practice-choice {
+        min-height: 60px;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    #practiceChapters .practice-choice-name,
+    #practiceTopics .practice-choice-name {
+        font-size: 13px;
+    }
+
+    #practiceChapters .practice-choice-count,
+    #practiceTopics .practice-choice-count {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+}
+
+
     
 /* PRACTICE WELCOME HEADER */
 
@@ -7235,18 +7327,15 @@ async function goToPracticeChapters() {
 
 
 // LOAD CHAPTERS WITH MCQ COUNTS
+
 async function loadPracticeChapters() {
 
-    const container = document.getElementById(
-        "practiceChapters"
-    );
-
+    const container = document.getElementById("practiceChapters");
     if (!container) return;
 
     container.innerHTML = "Loading chapters...";
 
     try {
-
         const mcqs = await getPracticeMcqCatalog();
 
         const filtered = mcqs.filter(mcq =>
@@ -7257,19 +7346,15 @@ async function loadPracticeChapters() {
         const chapterCounts = {};
 
         filtered.forEach(mcq => {
-
             const chapter = mcq.chapter;
-
             chapterCounts[chapter] =
                 (chapterCounts[chapter] || 0) + 1;
-
         });
 
         const chapters = Object.keys(chapterCounts).sort();
 
-        document.getElementById(
-            "practiceChapterTotal"
-        ).textContent = chapters.length;
+        document.getElementById("practiceChapterTotal").textContent =
+            chapters.length;
 
         if (chapters.length === 0) {
             container.innerHTML = "No chapters found.";
@@ -7279,47 +7364,37 @@ async function loadPracticeChapters() {
         container.innerHTML = "";
 
         chapters.forEach(chapter => {
-
             const label = document.createElement("label");
             label.className = "practice-choice";
 
             const checkbox = document.createElement("input");
-
             checkbox.type = "checkbox";
             checkbox.name = "practiceChapter";
             checkbox.value = chapter;
-            checkbox.checked =
-                selectedChapters.includes(chapter);
-
-            checkbox.addEventListener(
-                "change",
-                handleChapterChange
-            );
+            checkbox.checked = selectedChapters.includes(chapter);
+            checkbox.addEventListener("change", handleChapterChange);
 
             const name = document.createElement("span");
+            name.className = "practice-choice-name";
             name.textContent = chapter;
 
             const count = document.createElement("strong");
-            count.textContent =
-                chapterCounts[chapter] + " MCQs";
+            count.className = "practice-choice-count";
+            count.textContent = chapterCounts[chapter] + " MCQs";
 
             label.appendChild(checkbox);
             label.appendChild(name);
             label.appendChild(count);
 
             container.appendChild(label);
-
         });
 
         updateSelectAllPracticeChapters();
 
     } catch (error) {
-
         console.error("Chapter loading error:", error);
         container.innerHTML = "Unable to load chapters.";
-
     }
-
 }
 
 
@@ -7405,18 +7480,15 @@ async function goToPracticeTopics() {
 
 
 // LOAD TOPICS WITH MCQ COUNTS
+
 async function loadPracticeTopics() {
 
-    const container = document.getElementById(
-        "practiceTopics"
-    );
-
+    const container = document.getElementById("practiceTopics");
     if (!container) return;
 
     container.innerHTML = "Loading topics...";
 
     try {
-
         const mcqs = await getPracticeMcqCatalog();
 
         const filtered = mcqs.filter(mcq =>
@@ -7428,19 +7500,15 @@ async function loadPracticeTopics() {
         const topicCounts = {};
 
         filtered.forEach(mcq => {
-
             const topic = mcq.topic;
-
             topicCounts[topic] =
                 (topicCounts[topic] || 0) + 1;
-
         });
 
         const topics = Object.keys(topicCounts).sort();
 
-        document.getElementById(
-            "practiceTopicTotal"
-        ).textContent = topics.length;
+        document.getElementById("practiceTopicTotal").textContent =
+            topics.length;
 
         if (topics.length === 0) {
             container.innerHTML = "No topics found.";
@@ -7450,47 +7518,37 @@ async function loadPracticeTopics() {
         container.innerHTML = "";
 
         topics.forEach(topic => {
-
             const label = document.createElement("label");
             label.className = "practice-choice";
 
             const checkbox = document.createElement("input");
-
             checkbox.type = "checkbox";
             checkbox.name = "practiceTopic";
             checkbox.value = topic;
-            checkbox.checked =
-                selectedTopics.includes(topic);
-
-            checkbox.addEventListener(
-                "change",
-                handleTopicChange
-            );
+            checkbox.checked = selectedTopics.includes(topic);
+            checkbox.addEventListener("change", handleTopicChange);
 
             const name = document.createElement("span");
+            name.className = "practice-choice-name";
             name.textContent = topic;
 
             const count = document.createElement("strong");
-            count.textContent =
-                topicCounts[topic] + " MCQs";
+            count.className = "practice-choice-count";
+            count.textContent = topicCounts[topic] + " MCQs";
 
             label.appendChild(checkbox);
             label.appendChild(name);
             label.appendChild(count);
 
             container.appendChild(label);
-
         });
 
         updateSelectAllPracticeTopics();
 
     } catch (error) {
-
         console.error("Topic loading error:", error);
         container.innerHTML = "Unable to load topics.";
-
     }
-
 }
 
 
