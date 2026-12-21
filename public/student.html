@@ -2086,6 +2086,111 @@
     color: white;
 }
 
+ /* ==========================================
+   PREMIUM QUESTION NAVIGATOR
+========================================== */
+
+.question-navigator {
+    margin-bottom: 22px;
+    padding: 14px;
+    background: #f0f9ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+}
+
+.question-navigator-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#questionNavigatorPanel {
+    padding-top: 16px;
+}
+
+#questionNavigatorGrid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.navigator-question {
+    position: relative;
+    min-height: 43px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.navigator-unattempted {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.navigator-correct {
+    background: #bbf7d0;
+    color: #166534;
+    border-color: #4ade80;
+}
+
+.navigator-incorrect {
+    background: #fecaca;
+    color: #991b1b;
+    border-color: #f87171;
+}
+
+.navigator-review::after {
+    content: "⚑";
+    position: absolute;
+    top: -8px;
+    right: -5px;
+    color: #ea580c;
+    font-size: 15px;
+}
+
+.navigator-current {
+    outline: 3px solid #0284c7;
+    outline-offset: 2px;
+    z-index: 1;
+}
+
+.navigator-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 17px;
+    font-size: 11px;
+    color: #334155;
+}
+
+#practiceReviewButton.active {
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #fb923c;
+}
+
+@media (max-width: 480px) {
+    #questionNavigatorGrid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .navigator-question {
+        min-height: 40px;
+    }
+}
+
     
   </style>
 
@@ -2877,6 +2982,37 @@
   style="display:none;"
 >
 
+  
+<!-- QUESTION NAVIGATOR -->
+<div class="question-navigator">
+
+    <button
+        type="button"
+        class="question-navigator-toggle"
+        onclick="toggleQuestionNavigator()"
+    >
+        <span>Question Navigator</span>
+        <span id="navigatorArrow">▼</span>
+    </button>
+
+    <div
+        id="questionNavigatorPanel"
+        style="display:none;"
+    >
+        <div id="questionNavigatorGrid"></div>
+
+        <div class="navigator-legend">
+            <span>🟢 Correct</span>
+            <span>🔴 Incorrect</span>
+            <span>🟠 Review</span>
+            <span>⚪ Unattempted</span>
+            <span>🔵 Current</span>
+        </div>
+    </div>
+
+</div>
+
+  
   <div
     id="mcqProgress"
     class="page-description"
@@ -2913,6 +3049,16 @@
     ☆ Bookmark
   </button>
 
+  
+<button
+    class="button secondary"
+    onclick="togglePracticeReview()"
+    id="practiceReviewButton"
+    type="button"
+>
+    ⚑ Mark for Review
+</button>
+  
 
   <button
     class="button secondary"
@@ -2952,6 +3098,10 @@
         <strong id="practiceCorrect">0</strong>
     </p>
 
+        <p>Wrong Answers: <strong id="practiceWrong">0</strong></p>
+  
+    <p>Unattempted: <strong id="practiceUnattempted">0</strong></p>
+  
     <button
         class="button primary"
         onclick="startReview()">
@@ -6011,7 +6161,8 @@ function logout() {
 let selectedSubjects = [];
 let selectedChapters = [];
 let selectedTopics = [];
-
+let practiceReviewFlags = [];
+  
 function updatePracticeCountDisplay() {
     const input = document.getElementById("practiceCount");
     const display = document.getElementById("practiceCountDisplay");
@@ -6673,6 +6824,9 @@ async function startPractice() {
             ).fill(null);
 
 
+      practiceReviewFlags = new Array(practiceQuestions.length).fill(false);
+
+      
         document.getElementById(
             "practiceSetup"
         ).style.display = "none";
@@ -7044,6 +7198,8 @@ function displayPracticeQuestion() {
     }
 
     updatePracticeBookmarkButton();
+    updatePracticeReviewButton();
+    updateQuestionNavigator();
 
 }
 
@@ -7360,6 +7516,42 @@ async function togglePracticeBookmark() {
   
   
 // ==========================================
+// MARK QUESTION FOR REVIEW
+// ==========================================
+
+function togglePracticeReview() {
+
+    practiceReviewFlags[currentPracticeIndex] =
+        !practiceReviewFlags[currentPracticeIndex];
+
+    updatePracticeReviewButton();
+    updateQuestionNavigator();
+}
+
+
+// ==========================================
+// UPDATE REVIEW BUTTON
+// ==========================================
+
+function updatePracticeReviewButton() {
+
+    const button = document.getElementById(
+        "practiceReviewButton"
+    );
+
+    if (!button) return;
+
+    if (practiceReviewFlags[currentPracticeIndex]) {
+        button.textContent = "⚑ Marked for Review";
+        button.classList.add("active");
+    } else {
+        button.textContent = "⚑ Mark for Review";
+        button.classList.remove("active");
+    }
+}
+
+  
+// ==========================================
 // SELECT MCQ OPTION
 // ==========================================
 
@@ -7401,7 +7593,9 @@ function selectMcqOption(answer) {
         showInstantFeedback(question, answer);
 
     }
-
+  
+updateQuestionNavigator();
+  
 }
 
 
@@ -7498,7 +7692,85 @@ function previousMcq() {
 
 }
 
+  
+// ==========================================
+// QUESTION NAVIGATOR
+// ==========================================
 
+function toggleQuestionNavigator() {
+
+    const panel = document.getElementById(
+        "questionNavigatorPanel"
+    );
+
+    const arrow = document.getElementById(
+        "navigatorArrow"
+    );
+
+    const isHidden = panel.style.display === "none";
+
+    panel.style.display = isHidden ? "block" : "none";
+    arrow.textContent = isHidden ? "▲" : "▼";
+}
+
+
+// ==========================================
+// BUILD QUESTION NAVIGATOR
+// ==========================================
+
+function updateQuestionNavigator() {
+
+    const grid = document.getElementById(
+        "questionNavigatorGrid"
+    );
+
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    practiceQuestions.forEach((question, index) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "navigator-question";
+        button.textContent = index + 1;
+
+        const answer = practiceAnswers[index];
+
+        if (answer) {
+            const correctAnswer = question.answer
+                ? question.answer.toString().toUpperCase()
+                : "";
+
+            button.classList.add(
+                answer.toUpperCase() === correctAnswer
+                    ? "navigator-correct"
+                    : "navigator-incorrect"
+            );
+        } else {
+            button.classList.add("navigator-unattempted");
+        }
+
+        if (practiceReviewFlags[index]) {
+            button.classList.add("navigator-review");
+        }
+
+        if (index === currentPracticeIndex) {
+            button.classList.add("navigator-current");
+        }
+
+        button.onclick = function() {
+            currentPracticeIndex = index;
+            displayPracticeQuestion();
+        };
+
+        grid.appendChild(button);
+
+    });
+}
+
+  
 // ==========================================
 // FINISH PRACTICE
 // ==========================================
@@ -7506,7 +7778,9 @@ function previousMcq() {
 async function finishPractice() {
 
     let correct = 0;
-
+    let wrong = 0;
+    let unattempted = 0;
+  
     // Subject-wise breakdown
     const subjectBreakdown = {
         Biology: { total: 0, correct: 0 },
@@ -7523,8 +7797,12 @@ async function finishPractice() {
             String(selectedAnswer).trim().toUpperCase() ===
             String(question.answer).trim().toUpperCase();
 
-        if (isCorrect) {
-            correct++;
+        if (!selectedAnswer) {
+    unattempted++;
+} else if (isCorrect) {
+    correct++;
+} else {
+    wrong++;
         }
 
         // Identify the actual subject of this question
@@ -7554,7 +7832,6 @@ async function finishPractice() {
     });
 
     const total = practiceQuestions.length;
-    const wrong = total - correct;
 
     const percentage = total > 0
         ? Number(((correct / total) * 100).toFixed(2))
@@ -7567,6 +7844,8 @@ async function finishPractice() {
 
     document.getElementById("practiceTotal").textContent = total;
     document.getElementById("practiceCorrect").textContent = correct;
+    document.getElementById("practiceWrong").textContent = wrong;
+    document.getElementById("practiceUnattempted").textContent = unattempted;
 
     // Save practice result
     try {
@@ -7644,6 +7923,7 @@ async function finishPractice() {
                 total_questions: total,
                 correct_answers: correct,
                 wrong_answers: wrong,
+                unattempted_answers: unattempted,
                 percentage: percentage,
                 subject_breakdown: subjectBreakdown
             })
@@ -8201,6 +8481,8 @@ function restartPractice() {
 
     practiceAnswers = [];
 
+    practiceReviewFlags = [];
+  
     currentPracticeIndex = 0;
 
     selectedSubjects = [];
