@@ -3128,6 +3128,198 @@
 /* =============== END OF ABMDCAT PRACTICE CSS =============== */
 
     
+
+    /* =========================================================
+   VISUAL UPGRADE: SUBJECT SELECT PAGE (EXACT TARGET LOOK)
+========================================================= */
+
+/* 1. Welcome Header with Target Icon */
+#practiceSetup .practice-welcome {
+    padding: 4px 2px 14px;
+}
+
+#practiceSetup .practice-welcome-icon {
+    display: inline-block !important;
+    margin-right: 4px;
+    font-size: 26px;
+    vertical-align: middle;
+}
+
+#practiceSetup .practice-welcome h2 {
+    font-size: 26px;
+    color: #0f172a;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+#practiceSetup .practice-welcome p {
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.45;
+}
+
+/* 2. Cleaner Flat Stepper (No Box Border) */
+#practiceSetup .practice-stepper {
+    background: transparent;
+    border: none;
+    padding: 6px 2px 16px;
+    margin: 4px 0 8px;
+}
+
+#practiceSetup .practice-step > span {
+    width: 32px;
+    height: 32px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #64748b;
+    font-size: 13px;
+}
+
+#practiceSetup .practice-step.active > span {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+}
+
+#practiceSetup .practice-step.active > strong {
+    color: #1d4ed8;
+    font-weight: 700;
+}
+
+#practiceSetup .practice-step > strong {
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#practiceSetup .practice-step-line {
+    height: 3px;
+    background: #e2e8f0;
+    border-radius: 10px;
+}
+
+/* 3. White Card Wrapper around Step 1 */
+#practiceSetup #practiceSubjectScreen {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+#practiceSetup #practiceSubjectScreen h3 {
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+#practiceSetup #practiceSubjectScreen .page-description {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* 4. Centered Vertical Subject Cards */
+#practiceSetup .subject-selection {
+    gap: 12px;
+    margin: 0;
+}
+
+#practiceSetup .subject-option {
+    min-height: 132px;
+    padding: 16px 10px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+}
+
+/* Icon stacked ABOVE subject name */
+#practiceSetup .subject-option > span:first-of-type {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0;
+    color: #0f172a;
+    font-size: 15.5px;
+    font-weight: 700;
+}
+
+#practiceSetup .subject-option > span:first-of-type::before {
+    font-size: 36px;
+    line-height: 1;
+}
+
+/* Better Chemistry Emoji */
+#practiceSetup .subject-option:has(input[value="Chemistry"]) > span:first-of-type::before {
+    content: "🧪";
+}
+
+/* Selected State (Light Blue Fill + Border) */
+#practiceSetup .subject-option:has(input:checked) {
+    background: #f0f9ff;
+    border: 2px solid #38bdf8;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12);
+}
+
+/* Blue Circle Checkmark in Top-Right */
+#practiceSetup .subject-option .subject-option-check {
+    top: 10px;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+#practiceSetup .subject-option:has(input:checked) .subject-option-check {
+    display: flex;
+}
+
+/* Chapter Count Pill at Bottom */
+#practiceSetup .subject-option .subject-option-meta {
+    display: inline-flex;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#practiceSetup .subject-option:has(input:checked) .subject-option-meta {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* 5. Clean Bottom Action Bar Button */
+#practiceSetup .practice-screen-actions {
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+
+#practiceSetup .practice-screen-actions .button.primary {
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0369a1 !important;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+    
+    
   </style>
 
 </head>
@@ -3643,26 +3835,16 @@
   class="section"
 >
 
-  <h2 class="page-title">
-    Practice MCQs
-  </h2>
-
-  <p class="page-description">
-    Create your own practice test by selecting subjects,
-    chapters, topics and number of MCQs.
-  </p>
-
 
   <!-- =========================
        STEP 1 — SUBJECTS
   ========================= -->
-
+  
 <div class="panel" id="practiceSetup">
 
     <div class="practice-welcome">
-        <div class="practice-welcome-icon">🎯</div>
-        <h2>Practice MCQs</h2>
-        <p>Sharpen your concepts with practice questions</p>
+        <h2><span class="practice-welcome-icon">🎯</span> Practice MCQs</h2>
+        <p>Create your custom practice test by selecting subjects, chapters, topics & number of MCQs</p>
     </div>
 
     
@@ -3690,35 +3872,42 @@
 
     <div class="practice-step-line" id="practiceLine3"></div>
 
-    <div class="practice-step" id="practiceStep4">
+        <div class="practice-step" id="practiceStep4">
         <span>4</span>
-        <strong>Setup</strong>
+        <strong>Start Practice</strong>
     </div>
+
 
 </div>
 
     
 <!-- SCREEN 1: SUBJECTS -->
-<div id="practiceSubjectScreen" class="practice-screen">
+  <div id="practiceSubjectScreen" class="practice-screen">
 
     <h3>1. Select Subject(s)</h3>
-    <p class="page-description">Choose one or more subjects to practice.</p>
+    <p class="page-description">Choose one or more subjects to practice</p>
 
     <div class="subject-selection">
 
         <label class="subject-option">
             <input type="checkbox" name="practiceSubject" value="Biology">
             <span>Biology</span>
+            <span class="subject-option-check">✓</span>
+            <span class="subject-option-meta">Loading...</span>
         </label>
 
         <label class="subject-option">
             <input type="checkbox" name="practiceSubject" value="Chemistry">
             <span>Chemistry</span>
+            <span class="subject-option-check">✓</span>
+            <span class="subject-option-meta">Loading...</span>
         </label>
 
         <label class="subject-option">
             <input type="checkbox" name="practiceSubject" value="Physics">
             <span>Physics</span>
+            <span class="subject-option-check">✓</span>
+            <span class="subject-option-meta">Loading...</span>
         </label>
 
     </div>
@@ -3726,11 +3915,12 @@
     <div class="practice-screen-actions">
         <button type="button" class="button primary"
                 onclick="goToPracticeChapters()">
-            Continue to Chapters →
+            Continue to Chapters (Step 2 of 4) →
         </button>
     </div>
 
 </div>
+
 
 
 <!-- SCREEN 2: CHAPTERS -->
@@ -7190,14 +7380,16 @@ function updatePracticeStepper() {
 // LOAD PRACTICE SUBJECTS
 // ==========================================
 
-function loadPracticeSubjects() {
+async function loadPracticeSubjects() {
 
-    const subjectBoxes =
-        document.querySelectorAll(
-            'input[name="practiceSubject"]'
+    document.querySelectorAll(
+        'input[name="practiceSubject"]'
+    ).forEach(box => {
+
+        box.removeEventListener(
+            "change",
+            handleSubjectChange
         );
-
-    subjectBoxes.forEach(box => {
 
         box.addEventListener(
             "change",
@@ -7205,6 +7397,30 @@ function loadPracticeSubjects() {
         );
 
     });
+
+    // Immediately show chapter counts on all cards
+    try {
+        const mcqs = await getPracticeMcqCatalog();
+
+        document.querySelectorAll(".subject-option").forEach(card => {
+            const checkbox = card.querySelector('input[name="practiceSubject"]');
+            const countBadge = card.querySelector(".subject-option-meta");
+            if (!checkbox || !countBadge) return;
+
+            const chapterNames = new Set(
+                mcqs
+                    .filter(mcq => mcq.subject === checkbox.value && mcq.chapter)
+                    .map(mcq => mcq.chapter)
+            );
+
+            countBadge.textContent =
+                (checkbox.checked ? "Selected • " : "") +
+                chapterNames.size +
+                " Chapters";
+        });
+    } catch (error) {
+        console.error("Initial chapter count error:", error);
+    }
 
 }
 
