@@ -3319,6 +3319,226 @@
 }
 
     
+    /* =========================================================
+   VISUAL UPGRADE: CHAPTER SELECT PAGE (EXACT TARGET LOOK)
+========================================================= */
+
+/* 1. White Card Wrapper */
+#practiceSetup #practiceChapterScreen {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+#practiceSetup #practiceChapterScreen h3 {
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+#practiceSetup #practiceChapterScreen .page-description {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+/* 2. Search Input with Magnifying Glass Icon */
+#practiceSetup .practice-search-wrapper {
+    position: relative;
+    margin: 0 0 12px;
+}
+
+#practiceSetup .practice-search-wrapper::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath stroke-linecap='round' d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+}
+
+#practiceSetup #practiceChapterSearch {
+    margin: 0;
+    height: 42px;
+    padding: 0 14px 0 38px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: #0f172a;
+    background: #ffffff;
+}
+
+#practiceSetup #practiceChapterSearch:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+}
+
+/* 3. "All Chapters (14)" Pill Badge */
+#practiceSetup #practiceChapterScreen .practice-selection-summary {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    margin: 0 0 14px;
+    background: #f0f9ff;
+    border: 1px solid #38bdf8;
+    border-radius: 999px;
+}
+
+#practiceSetup #practiceChapterScreen .practice-selection-summary span {
+    color: #0369a1;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+#practiceSetup #practiceChapterScreen .practice-selection-summary strong {
+    display: inline;
+    min-width: auto;
+    height: auto;
+    padding: 0;
+    background: transparent;
+    color: #0369a1;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+/* 4. iOS-Style Toggle Switch for "Select All Chapters" */
+#practiceSetup #practiceChapterScreen .practice-select-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px 12px;
+    margin: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+#practiceSetup #practiceChapterScreen .practice-select-all input[type="checkbox"] {
+    display: none;
+}
+
+#practiceSetup #practiceChapterScreen .practice-select-all .toggle-track {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+}
+
+#practiceSetup #practiceChapterScreen .practice-select-all .toggle-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease;
+}
+
+#practiceSetup #practiceChapterScreen .practice-select-all input:checked + .toggle-track {
+    background: #2563eb;
+}
+
+#practiceSetup #practiceChapterScreen .practice-select-all input:checked + .toggle-track::after {
+    transform: translateX(16px);
+}
+
+#practiceSetup #practiceChapterScreen .practice-select-all .toggle-label {
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+/* 5. Clean Chapter List Cards */
+#practiceSetup #practiceChapters {
+    gap: 10px;
+    margin: 0;
+    padding: 2px 2px 4px;
+}
+
+#practiceSetup #practiceChapters .practice-choice {
+    min-height: 54px;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    gap: 12px;
+    box-shadow: none;
+}
+
+#practiceSetup #practiceChapters .practice-choice-name {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#practiceSetup #practiceChapters .practice-choice-count {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Selected Chapter Card State */
+#practiceSetup #practiceChapters .practice-choice:has(input:checked) {
+    background: #f0f9ff;
+    border: 1.5px solid #38bdf8;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.1);
+}
+
+#practiceSetup #practiceChapters .practice-choice:has(input:checked) .practice-choice-name {
+    color: #0f172a;
+}
+
+#practiceSetup #practiceChapters .practice-choice:has(input:checked) .practice-choice-count {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+/* 6. Bottom Action Bar (Back Button + Solid Blue Continue Button) */
+#practiceSetup #practiceChapterScreen .practice-screen-actions {
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#practiceSetup #practiceChapterScreen .practice-screen-actions .button.secondary {
+    flex: 0 0 auto;
+    min-width: 96px;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#practiceSetup #practiceChapterScreen .practice-screen-actions .button.primary {
+    flex: 1;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25) !important;
+}
+
+
     
   </style>
 
@@ -3929,19 +4149,21 @@
     <h3>2. Select Chapters</h3>
     <p class="page-description">Select one or more chapters from your chosen subjects.</p>
 
-    <div class="practice-selection-summary">
-        <strong id="practiceChapterTotal">0</strong>
-        <span>Total Chapters</span>
+    <div class="practice-search-wrapper">
+        <input type="search" id="practiceChapterSearch"
+               placeholder="Search chapters..."
+               oninput="filterPracticeChoices('chapter')">
     </div>
 
-    <input type="search" id="practiceChapterSearch"
-           placeholder="Search chapters..."
-           oninput="filterPracticeChoices('chapter')">
+    <div class="practice-selection-summary">
+        <span>All Chapters (<strong id="practiceChapterTotal">0</strong>)</span>
+    </div>
 
     <label class="practice-select-all">
         <input type="checkbox" id="selectAllPracticeChapters"
                onchange="toggleAllPracticeChapters(this.checked)">
-        Select All Chapters
+        <span class="toggle-track"></span>
+        <span class="toggle-label">Select All Chapters</span>
     </label>
 
     <div id="practiceChapters" class="selection-list">
@@ -3956,11 +4178,12 @@
 
         <button type="button" class="button primary"
                 onclick="goToPracticeTopics()">
-            Continue to Topics →
+            Continue to Topics (Step 3 of 4) →
         </button>
     </div>
 
 </div>
+
 
 
 <!-- SCREEN 3: TOPICS -->
