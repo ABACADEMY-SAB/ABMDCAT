@@ -3589,6 +3589,254 @@
     }
 
 
+    /* =========================================================
+   VISUAL UPGRADE: TOPIC SELECT PAGE (EXACT TARGET LOOK)
+========================================================= */
+
+/* 1. White Card Wrapper */
+#practiceSetup #practiceTopicScreen {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px 16px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+#practiceSetup #practiceTopicScreen h3 {
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    margin: 0 0 4px;
+}
+
+#practiceSetup #practiceTopicScreen .page-description {
+    color: #475569;
+    font-size: 13.5px;
+    margin: 0 0 12px;
+}
+
+/* Hide the old big blue "13 Total Topics" box */
+#practiceSetup #practiceTopicScreen .practice-selection-summary {
+    display: none;
+}
+
+/* 2. Clean Pill Breadcrumb ("Biology → Chapter: ...") */
+#practiceSetup #practiceTopicBreadcrumb {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 6px 13px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* 3. Search Input with Magnifying Glass Icon */
+#practiceSetup #practiceTopicSearch {
+    margin: 0;
+    height: 42px;
+    padding: 0 14px 0 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #0f172a;
+    background: #ffffff;
+}
+
+#practiceSetup #practiceTopicSearch:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* 4. iOS-Style Toggle Switch for "Select All Topics (X)" */
+#practiceSetup #practiceTopicScreen .practice-select-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 2px 14px;
+    margin: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+#practiceSetup #practiceTopicScreen .practice-select-all input[type="checkbox"] {
+    display: none;
+}
+
+#practiceSetup #practiceTopicScreen .practice-select-all .toggle-track {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+}
+
+#practiceSetup #practiceTopicScreen .practice-select-all .toggle-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease;
+}
+
+#practiceSetup #practiceTopicScreen .practice-select-all input:checked + .toggle-track {
+    background: #2563eb;
+}
+
+#practiceSetup #practiceTopicScreen .practice-select-all input:checked + .toggle-track::after {
+    transform: translateX(18px);
+}
+
+#practiceSetup #practiceTopicScreen .practice-select-all .toggle-label {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* 5. Topic Cards (Exact Curves, Spacing & Description Subtitle) */
+#practiceSetup #practiceTopics {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 2px 2px 6px;
+}
+
+#practiceSetup #practiceTopics .practice-choice {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    min-height: auto;
+    padding: 13px 14px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#practiceSetup #practiceTopics .practice-choice input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    border-radius: 5px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+#practiceSetup #practiceTopics .practice-choice-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+#practiceSetup #practiceTopics .practice-choice-name {
+    color: #0f172a;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+#practiceSetup #practiceTopics .practice-choice-topics {
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#practiceSetup #practiceTopics .practice-choice-count {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-top: 1px;
+}
+
+/* Selected Topic Card State */
+#practiceSetup #practiceTopics .practice-choice:has(input:checked) {
+    background: #eff6ff;
+    border: 1.5px solid #3b82f6;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.12);
+}
+
+#practiceSetup #practiceTopics .practice-choice:has(input:checked) .practice-choice-name {
+    color: #0f172a;
+}
+
+#practiceSetup #practiceTopics .practice-choice:has(input:checked) .practice-choice-topics {
+    color: #475569;
+}
+
+#practiceSetup #practiceTopics .practice-choice:has(input:checked) .practice-choice-count {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* 6. Clean Footer Summary Line ("Selected: 3 topics • Total ~120 MCQs") */
+#practiceSetup #practiceTopicSelectionSummary {
+    margin: 12px 2px 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* 7. Bottom Action Bar (Back + Solid Blue Continue Button) */
+#practiceSetup #practiceTopicScreen .practice-screen-actions {
+    justify-content: space-between;
+    gap: 12px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+#practiceSetup #practiceTopicScreen .practice-screen-actions .button.secondary {
+    flex: 0 0 auto;
+    min-width: 96px;
+    height: 44px;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#practiceSetup #practiceTopicScreen .practice-screen-actions .button.primary {
+    flex: 1;
+    height: 44px;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25) !important;
+}
+
+
     
   </style>
 
@@ -4240,25 +4488,23 @@
 <div id="practiceTopicScreen" class="practice-screen" style="display:none;">
 
     <h3>3. Select Topics</h3>
-    <p class="page-description">Select specific topics from your chosen chapters.</p>
-
-    <div class="practice-selection-summary">
-        <strong id="practiceTopicTotal">0</strong>
-        <span>Total Topics</span>
-    </div>
+    <p class="page-description" id="practiceTopicSubheading">Select topics to practice</p>
 
     <div id="practiceTopicBreadcrumb" class="practice-topic-breadcrumb">
         Selected chapters
     </div>
 
-    <input type="search" id="practiceTopicSearch"
-           placeholder="Search topics..."
-           oninput="filterPracticeChoices('topic')">
+    <div class="practice-search-wrapper">
+        <input type="search" id="practiceTopicSearch"
+               placeholder="Search topics..."
+               oninput="filterPracticeChoices('topic')">
+    </div>
 
     <label class="practice-select-all">
         <input type="checkbox" id="selectAllPracticeTopics"
                onchange="toggleAllPracticeTopics(this.checked)">
-        Select All Topics
+        <span class="toggle-track"></span>
+        <span class="toggle-label">Select All Topics (<span id="practiceTopicTotal">0</span>)</span>
     </label>
 
     <div id="practiceTopics" class="selection-list">
@@ -4267,7 +4513,7 @@
 
     <div id="practiceTopicSelectionSummary"
          class="practice-topic-selection-summary">
-        Selected: 0 topics
+        Selected: 0 topics • Total ~0 MCQs
     </div>
 
     <div class="practice-screen-actions">
@@ -4278,11 +4524,12 @@
 
         <button type="button" class="button primary"
                 onclick="goToPracticeSetup()">
-            Continue to Setup →
+            Continue to Start Practice (Step 4 of 4) →
         </button>
     </div>
 
 </div>
+
 
     
 <!-- SCREEN 4: FINAL SETUP -->
@@ -8158,7 +8405,7 @@ async function goToPracticeTopics() {
 }
 
 
-// LOAD TOPICS WITH MCQ COUNTS
+// LOAD TOPICS WITH MCQ COUNTS & SUBTITLE DESCRIPTIONS
 async function loadPracticeTopics() {
 
     const container = document.getElementById("practiceTopics");
@@ -8176,11 +8423,15 @@ async function loadPracticeTopics() {
         );
 
         const topicCounts = {};
+        const topicDescriptions = {};
 
         filtered.forEach(mcq => {
             const topic = mcq.topic;
-            topicCounts[topic] =
-                (topicCounts[topic] || 0) + 1;
+            topicCounts[topic] = (topicCounts[topic] || 0) + 1;
+
+            if (!topicDescriptions[topic] && mcq.topic_description) {
+                topicDescriptions[topic] = mcq.topic_description.trim();
+            }
         });
 
         const topics = Object.keys(topicCounts).sort();
@@ -8188,13 +8439,12 @@ async function loadPracticeTopics() {
         document.getElementById("practiceTopicTotal").textContent =
             topics.length;
 
-        const breadcrumb = document.getElementById(
-            "practiceTopicBreadcrumb"
-        );
-
+        const breadcrumb = document.getElementById("practiceTopicBreadcrumb");
         if (breadcrumb) {
-            breadcrumb.textContent =
-                "Chapter: " + selectedChapters.join(", ");
+            const subjectLabel = selectedSubjects.length > 0
+                ? selectedSubjects.join(", ") + " → "
+                : "";
+            breadcrumb.textContent = subjectLabel + selectedChapters.join(", ");
         }
 
         if (topics.length === 0) {
@@ -8206,7 +8456,6 @@ async function loadPracticeTopics() {
         container.innerHTML = "";
 
         topics.forEach(topic => {
-
             const label = document.createElement("label");
             label.className = "practice-choice";
 
@@ -8217,16 +8466,28 @@ async function loadPracticeTopics() {
             checkbox.checked = selectedTopics.includes(topic);
             checkbox.addEventListener("change", handleTopicChange);
 
+            const info = document.createElement("div");
+            info.className = "practice-choice-info";
+
             const name = document.createElement("span");
             name.className = "practice-choice-name";
             name.textContent = topic;
+
+            const desc = document.createElement("span");
+            desc.className = "practice-choice-topics";
+            desc.textContent = topicDescriptions[topic]
+                ? topicDescriptions[topic]
+                : "Key concepts & practice MCQs";
+
+            info.appendChild(name);
+            info.appendChild(desc);
 
             const count = document.createElement("strong");
             count.className = "practice-choice-count";
             count.textContent = topicCounts[topic] + " MCQs";
 
             label.appendChild(checkbox);
-            label.appendChild(name);
+            label.appendChild(info);
             label.appendChild(count);
 
             container.appendChild(label);
@@ -8245,16 +8506,15 @@ async function loadPracticeTopics() {
 // UPDATE TOPIC SELECTION SUMMARY
 function updatePracticeTopicVisualSummary(topicCounts) {
 
-    const summary = document.getElementById(
-        "practiceTopicSelectionSummary"
+    const summary = document.getElementById("practiceTopicSelectionSummary");
+    const subheading = document.getElementById("practiceTopicSubheading");
+    const totalCount = parseInt(
+        document.getElementById("practiceTopicTotal")?.textContent || "0",
+        10
     );
 
-    if (!summary) return;
-
     const selected = Array.from(
-        document.querySelectorAll(
-            'input[name="practiceTopic"]:checked'
-        )
+        document.querySelectorAll('input[name="practiceTopic"]:checked')
     );
 
     const selectedCount = selected.length;
@@ -8263,9 +8523,16 @@ function updatePracticeTopicVisualSummary(topicCounts) {
         return total + (topicCounts[checkbox.value] || 0);
     }, 0);
 
-    summary.textContent =
-        "Selected: " + selectedCount +
-        " topics · Total ~" + totalMcqs + " MCQs available";
+    if (subheading) {
+        subheading.textContent =
+            "Select topics to practice (" + selectedCount + " of " + totalCount + " selected)";
+    }
+
+    if (summary) {
+        summary.textContent =
+            "Selected: " + selectedCount +
+            " topics • Total ~" + totalMcqs + " MCQs";
+    }
 }
 
 
