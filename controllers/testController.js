@@ -2184,7 +2184,6 @@ exports.leaderboard = async (req, res) => {
                 ON s.id = ta.student_id
              WHERE ta.test_id = $1
              AND ta.attempt_type = 'official'
-             AND ta.status IN ('submitted', 'auto_submitted')
              AND r.result_type = 'test'
              ORDER BY r.percentage DESC,
                       s.fullname ASC`,
