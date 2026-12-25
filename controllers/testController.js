@@ -508,6 +508,23 @@ exports.startTest = async (req, res) => {
 
         }
 
+        // Preserve paused official attempts after the deadline
+if (
+    officialAttempt &&
+    officialAttempt.status === "paused"
+) {
+
+    return res.json({
+        success: true,
+        message: "You have an unfinished official test. Resume your saved attempt.",
+        attempt: prepareAttemptResponse(officialAttempt),
+        test,
+        attempt_type: "official",
+        is_paused: true
+    });
+
+}
+        
         // After official end time, allow practice
         if (!isOfficial) {
 
@@ -1031,6 +1048,7 @@ exports.scheduleTest = (req, res) => {
 // Save Test Attempt Answers
 // =====================================
 
+
 exports.saveAttemptAnswers = async (req, res) => {
 
     try {
@@ -1039,12 +1057,24 @@ exports.saveAttemptAnswers = async (req, res) => {
         const studentId = Number(req.body.student_id);
         const answers = req.body.answers;
 
+        const questionIndex =
+            req.body.current_question_index === undefined
+                ? null
+                : Number(req.body.current_question_index);
+
         if (
             !Number.isInteger(attemptId) || attemptId <= 0 ||
             !Number.isInteger(studentId) || studentId <= 0 ||
             !answers ||
             typeof answers !== "object" ||
-            Array.isArray(answers)
+            Array.isArray(answers) ||
+            (
+                questionIndex !== null &&
+                (
+                    !Number.isInteger(questionIndex) ||
+                    questionIndex < 0
+                )
+            )
         ) {
             return res.status(400).json({
                 success: false,
@@ -1052,6 +1082,7 @@ exports.saveAttemptAnswers = async (req, res) => {
             });
         }
 
+        // Get the active attempt and its fixed questions
         const attemptResult = await db.query(
             `SELECT questions_snapshot
              FROM test_attempts
@@ -1075,6 +1106,17 @@ exports.saveAttemptAnswers = async (req, res) => {
         const questions =
             attemptResult.rows[0].questions_snapshot || [];
 
+        if (
+            questionIndex !== null &&
+            questionIndex >= questions.length
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid question position."
+            });
+        }
+
+        // Validate answer keys and values
         const validKeys = new Set(
             questions.map(question =>
                 `${question.question_source}:${question.test_question_id}`
@@ -1090,11 +1132,9 @@ exports.saveAttemptAnswers = async (req, res) => {
                 });
             }
 
-            const answer = answers[key];
-
             if (
-                answer !== null &&
-                typeof answer !== "string"
+                answers[key] !== null &&
+                typeof answers[key] !== "string"
             ) {
                 return res.status(400).json({
                     success: false,
@@ -1103,19 +1143,44 @@ exports.saveAttemptAnswers = async (req, res) => {
             }
         }
 
+        // Save current answers and official deadline snapshot
         const result = await db.query(
-            `UPDATE test_attempts
-             SET answers = $1::jsonb
-             WHERE id = $2
-             AND student_id = $3
-             AND status = 'in_progress'
+            `UPDATE test_attempts ta
+
+             SET answers = $1::jsonb,
+
+                 current_question_index =
+                    COALESCE($2, ta.current_question_index),
+
+                 official_deadline_answers = CASE
+                    WHEN ta.attempt_type = 'official'
+                    AND NOW() <= t.end_time
+                    THEN $1::jsonb
+                    ELSE ta.official_deadline_answers
+                 END,
+
+                 official_deadline_saved_at = CASE
+                    WHEN ta.attempt_type = 'official'
+                    AND NOW() <= t.end_time
+                    THEN NOW()
+                    ELSE ta.official_deadline_saved_at
+                 END
+
+             FROM tests t
+
+             WHERE ta.id = $3
+             AND ta.student_id = $4
+             AND ta.test_id = t.id
+             AND ta.status = 'in_progress'
              AND (
-                attempt_type = 'practice'
-                OR expires_at > NOW()
+                ta.attempt_type = 'practice'
+                OR ta.expires_at > NOW()
              )
-             RETURNING id`,
+
+             RETURNING ta.id, ta.current_question_index`,
             [
                 JSON.stringify(answers),
+                questionIndex,
                 attemptId,
                 studentId
             ]
@@ -1130,7 +1195,9 @@ exports.saveAttemptAnswers = async (req, res) => {
 
         return res.json({
             success: true,
-            message: "Answers saved successfully."
+            message: "Answers saved successfully.",
+            current_question_index:
+                result.rows[0].current_question_index
         });
 
     } catch (error) {
@@ -1148,6 +1215,209 @@ exports.saveAttemptAnswers = async (req, res) => {
 
 
 // =====================================
+// CREATE IMMUTABLE OFFICIAL DEADLINE RESULT
+// =====================================
+
+async function finalizeOfficialDeadlineResult(attemptId) {
+
+    const client = await db.connect();
+
+    try {
+
+        await client.query("BEGIN");
+
+        // Lock the attempt to prevent duplicate official results
+        const attemptResult = await client.query(
+            `SELECT *
+             FROM test_attempts
+             WHERE id = $1
+             AND attempt_type = 'official'
+             FOR UPDATE`,
+            [attemptId]
+        );
+
+        if (!attemptResult.rows.length) {
+            await client.query("COMMIT");
+            return null;
+        }
+
+        const attempt = attemptResult.rows[0];
+
+        // Official result already created
+        if (attempt.official_result_id) {
+            await client.query("COMMIT");
+            return attempt.official_result_id;
+        }
+
+        // Official deadline must have passed
+        const testResult = await client.query(
+            `SELECT *
+             FROM tests
+             WHERE id = $1
+             AND end_time <= NOW()`,
+            [attempt.test_id]
+        );
+
+        if (!testResult.rows.length) {
+            await client.query("COMMIT");
+            return null;
+        }
+
+        const test = testResult.rows[0];
+        const questions = attempt.questions_snapshot || [];
+        const answers = attempt.official_deadline_answers || {};
+
+        if (!questions.length) {
+            throw new Error("Official attempt has no saved questions.");
+        }
+
+        let correct = 0;
+        let attempted = 0;
+
+        const snapshots = questions.map((question, index) => {
+
+            const key =
+                `${question.question_source}:${question.test_question_id}`;
+
+            const selected = answers[key];
+
+            const selectedAnswer =
+                selected == null || selected === ""
+                    ? null
+                    : String(selected).trim().toLowerCase();
+
+            const correctAnswer =
+                String(question.correct_answer).trim().toLowerCase();
+
+            if (selectedAnswer !== null) {
+                attempted++;
+            }
+
+            if (
+                selectedAnswer !== null &&
+                selectedAnswer === correctAnswer
+            ) {
+                correct++;
+            }
+
+            return {
+                question,
+                selectedAnswer,
+                questionOrder: index + 1
+            };
+        });
+
+        const total = questions.length;
+        const wrong = attempted - correct;
+        const unattempted = total - attempted;
+
+        const percentage = Number(
+            ((correct / total) * 100).toFixed(2)
+        );
+
+        // Create the official deadline result
+        const resultInsert = await client.query(
+            `INSERT INTO results
+            (
+                student_id,
+                test_id,
+                subject,
+                chapter,
+                topic,
+                total_questions,
+                correct_answers,
+                wrong_answers,
+                unattempted_answers,
+                percentage,
+                result_type
+            )
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'test')
+            RETURNING id`,
+            [
+                attempt.student_id,
+                attempt.test_id,
+                test.subject,
+                test.chapter,
+                test.topic,
+                total,
+                correct,
+                wrong,
+                unattempted,
+                percentage
+            ]
+        );
+
+        const resultId = resultInsert.rows[0].id;
+
+        // Save the official question review records
+        for (const item of snapshots) {
+
+            const q = item.question;
+
+            await client.query(
+                `INSERT INTO test_attempt_answers
+                (
+                    result_id,
+                    test_id,
+                    question_order,
+                    question_source,
+                    source_question_id,
+                    question,
+                    optiona,
+                    optionb,
+                    optionc,
+                    optiond,
+                    correct_answer,
+                    selected_answer,
+                    explanation
+                )
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+                [
+                    resultId,
+                    attempt.test_id,
+                    item.questionOrder,
+                    q.question_source,
+                    q.source_question_id,
+                    q.question,
+                    q.optiona,
+                    q.optionb,
+                    q.optionc,
+                    q.optiond,
+                    q.correct_answer,
+                    item.selectedAnswer,
+                    q.explanation
+                ]
+            );
+        }
+
+        // Store the official result ID separately.
+        // Do not change the attempt's status or final result.
+        await client.query(
+            `UPDATE test_attempts
+             SET official_result_id = $1
+             WHERE id = $2`,
+            [resultId, attemptId]
+        );
+
+        await client.query("COMMIT");
+
+        return resultId;
+
+    } catch (error) {
+
+        await client.query("ROLLBACK");
+        throw error;
+
+    } finally {
+
+        client.release();
+
+    }
+
+}
+
+
+// =====================================
 // Process Expired Official Attempts
 // =====================================
 
@@ -1155,6 +1425,40 @@ exports.processExpiredAttempts = async () => {
 
     try {
 
+                // Generate official deadline results after each test ends
+        const deadlineAttempts = await db.query(
+            `SELECT ta.id
+             FROM test_attempts ta
+             INNER JOIN tests t ON t.id = ta.test_id
+             WHERE ta.attempt_type = 'official'
+             AND ta.official_result_id IS NULL
+             AND t.end_time <= NOW()
+             ORDER BY t.end_time ASC`
+        );
+
+        for (const attempt of deadlineAttempts.rows) {
+
+            try {
+
+                await finalizeOfficialDeadlineResult(
+                    attempt.id
+                );
+
+                console.log(
+                    `Official deadline result processed for attempt ${attempt.id}.`
+                );
+
+            } catch (error) {
+
+                console.error(
+                    `Official deadline result failed for attempt ${attempt.id}:`,
+                    error
+                );
+
+            }
+
+        }
+        
         const result = await db.query(
             `SELECT id
              FROM test_attempts
@@ -1417,15 +1721,16 @@ for (const item of snapshots) {
             );
         }
 
-        // Mark attempt as submitted
-        await client.query(
-            `UPDATE test_attempts
-             SET status = $1,
-                 submitted_at = NOW(),
-                 result_id = $2
-             WHERE id = $3`,
-            [finalStatus, resultId, attemptId]
-        );
+        // Mark attempt as submitted and save its final result separately
+await client.query(
+    `UPDATE test_attempts
+     SET status = $1,
+         submitted_at = NOW(),
+         result_id = $2,
+         final_result_id = $2
+     WHERE id = $3`,
+    [finalStatus, resultId, attemptId]
+);
 
         await client.query("COMMIT");
 
@@ -1807,19 +2112,20 @@ exports.getTestReport = async (req, res) => {
 ) AS unattempted_answers,
                 COALESCE(r.percentage, 0) AS percentage,
                 CASE
-                    WHEN ta.id IS NULL THEN 'Absent'
-                    WHEN ta.status = 'in_progress' THEN 'In Progress'
-                    WHEN ta.status = 'auto_submitted' THEN 'Auto-submitted'
-                    WHEN ta.status = 'submitted' THEN 'Submitted'
-                    ELSE 'Unknown'
-                END AS report_status
+    WHEN ta.id IS NULL THEN 'Absent'
+    WHEN ta.status = 'paused' THEN 'Paused'
+    WHEN ta.status = 'in_progress' THEN 'In Progress'
+    WHEN ta.status = 'auto_submitted' THEN 'Auto-submitted'
+    WHEN ta.status = 'submitted' THEN 'Submitted'
+    ELSE 'Unknown'
+END AS report_status
              FROM students s
              LEFT JOIN test_attempts ta
                 ON ta.student_id = s.id
                 AND ta.test_id = $1
                 AND ta.attempt_type = 'official'
              LEFT JOIN results r
-                ON r.id = ta.result_id
+    ON r.id = ta.official_result_id
              ORDER BY s.fullname ASC`,
             [testId, test.total_questions]
         );
@@ -1873,7 +2179,7 @@ exports.leaderboard = async (req, res) => {
                 ta.status AS attempt_status
              FROM test_attempts ta
              INNER JOIN results r
-                ON r.id = ta.result_id
+    ON r.id = ta.official_result_id
              INNER JOIN students s
                 ON s.id = ta.student_id
              WHERE ta.test_id = $1
