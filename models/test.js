@@ -226,8 +226,69 @@ result_id INTEGER
         `);
     });
 }
-}
+    
+    
+    // =====================================
+    // PAUSE & RESUME DATABASE SUPPORT
+    // =====================================
 
+    static initializePauseResumeColumns() {
+
+        return db.query(`
+            ALTER TABLE test_attempts
+
+            ADD COLUMN IF NOT EXISTS
+                current_question_index INTEGER NOT NULL DEFAULT 0,
+
+            ADD COLUMN IF NOT EXISTS
+                remaining_seconds INTEGER,
+
+            ADD COLUMN IF NOT EXISTS
+                paused_at TIMESTAMPTZ,
+
+            ADD COLUMN IF NOT EXISTS
+                official_deadline_answers JSONB
+                NOT NULL DEFAULT '{}'::jsonb,
+
+            ADD COLUMN IF NOT EXISTS
+                official_deadline_saved_at TIMESTAMPTZ,
+
+            ADD COLUMN IF NOT EXISTS
+                official_result_id INTEGER
+                REFERENCES results(id) ON DELETE SET NULL,
+
+            ADD COLUMN IF NOT EXISTS
+                final_result_id INTEGER
+                REFERENCES results(id) ON DELETE SET NULL
+
+        `).then(() => {
+
+            return db.query(`
+                ALTER TABLE test_attempts
+                DROP CONSTRAINT IF EXISTS
+                test_attempts_status_check
+            `);
+
+        }).then(() => {
+
+            return db.query(`
+                ALTER TABLE test_attempts
+                ADD CONSTRAINT test_attempts_status_check
+                CHECK (
+                    status IN (
+                        'in_progress',
+                        'paused',
+                        'submitted',
+                        'auto_submitted'
+                    )
+                )
+            `);
+
+        });
+
+    }
+
+}
 
 
 module.exports = Test;
