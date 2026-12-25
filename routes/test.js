@@ -80,6 +80,19 @@ router.put(
     testController.saveAttemptAnswers
 );
 
+// Pause Test Attempt
+router.put(
+    "/attempt/:attemptId/pause",
+    testController.pauseTest
+);
+
+
+// Resume Test Attempt
+router.put(
+    "/attempt/:attemptId/resume",
+    testController.resumeTest
+);
+
 
 // =====================================
 // Submit Attempt
