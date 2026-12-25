@@ -616,6 +616,343 @@ exports.startTest = async (req, res) => {
 
 
 // =====================================
+// PAUSE TEST ATTEMPT
+// =====================================
+
+exports.pauseTest = async (req, res) => {
+
+    const client = await db.connect();
+
+    try {
+
+        const attemptId = Number(req.params.attemptId);
+        const studentId = Number(req.body.student_id);
+        const answers = req.body.answers;
+        const questionIndex = Number(req.body.current_question_index);
+
+        if (
+            !Number.isInteger(attemptId) || attemptId <= 0 ||
+            !Number.isInteger(studentId) || studentId <= 0 ||
+            !answers ||
+            typeof answers !== "object" ||
+            Array.isArray(answers) ||
+            !Number.isInteger(questionIndex) ||
+            questionIndex < 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pause data."
+            });
+        }
+
+        await client.query("BEGIN");
+
+        const attemptResult = await client.query(
+            `SELECT ta.*, t.end_time
+             FROM test_attempts ta
+             INNER JOIN tests t ON t.id = ta.test_id
+             WHERE ta.id = $1
+             AND ta.student_id = $2
+             FOR UPDATE OF ta`,
+            [attemptId, studentId]
+        );
+
+        if (!attemptResult.rows.length) {
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                success: false,
+                message: "Test attempt not found."
+            });
+        }
+
+        const attempt = attemptResult.rows[0];
+
+        if (attempt.status !== "in_progress") {
+            await client.query("ROLLBACK");
+
+            return res.status(409).json({
+                success: false,
+                message: "This attempt is not active."
+            });
+        }
+
+        const questions = attempt.questions_snapshot || [];
+
+        if (
+            !questions.length ||
+            questionIndex >= questions.length
+        ) {
+            await client.query("ROLLBACK");
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid question position."
+            });
+        }
+
+        const validKeys = new Set(
+            questions.map(question =>
+                `${question.question_source}:${question.test_question_id}`
+            )
+        );
+
+        for (const key of Object.keys(answers)) {
+
+            if (
+                !validKeys.has(key) ||
+                (
+                    answers[key] !== null &&
+                    typeof answers[key] !== "string"
+                )
+            ) {
+                await client.query("ROLLBACK");
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid saved answers."
+                });
+            }
+        }
+
+        if (
+            attempt.attempt_type === "official" &&
+            new Date(attempt.expires_at) <= new Date()
+        ) {
+            await client.query("ROLLBACK");
+
+            return res.status(409).json({
+                success: false,
+                message: "The test timer has expired."
+            });
+        }
+
+        const updateResult = await client.query(
+            `UPDATE test_attempts ta
+
+             SET answers = $1::jsonb,
+                 current_question_index = $2,
+                 status = 'paused',
+                 paused_at = NOW(),
+
+                 remaining_seconds = CASE
+                    WHEN ta.attempt_type = 'official'
+                    THEN GREATEST(
+                        0,
+                        CEIL(
+                            EXTRACT(
+                                EPOCH FROM (
+                                    ta.expires_at - NOW()
+                                )
+                            )
+                        )::INTEGER
+                    )
+                    ELSE NULL
+                 END,
+
+                 official_deadline_answers = CASE
+                    WHEN ta.attempt_type = 'official'
+                    AND t.end_time IS NOT NULL
+                    AND NOW() <= t.end_time
+                    THEN $1::jsonb
+                    ELSE ta.official_deadline_answers
+                 END,
+
+                 official_deadline_saved_at = CASE
+                    WHEN ta.attempt_type = 'official'
+                    AND t.end_time IS NOT NULL
+                    AND NOW() <= t.end_time
+                    THEN NOW()
+                    ELSE ta.official_deadline_saved_at
+                 END
+
+             FROM tests t
+
+             WHERE ta.id = $3
+             AND ta.test_id = t.id
+
+             RETURNING ta.id, ta.status,
+                       ta.current_question_index,
+                       ta.remaining_seconds`,
+            [
+                JSON.stringify(answers),
+                questionIndex,
+                attemptId
+            ]
+        );
+
+        await client.query("COMMIT");
+
+        return res.json({
+            success: true,
+            message: "Test paused successfully.",
+            attempt: updateResult.rows[0]
+        });
+
+    } catch (error) {
+
+        await client.query("ROLLBACK");
+
+        console.error("Pause test error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to pause test."
+        });
+
+    } finally {
+
+        client.release();
+
+    }
+
+};
+
+
+// =====================================
+// RESUME TEST ATTEMPT
+// =====================================
+
+exports.resumeTest = async (req, res) => {
+
+    const client = await db.connect();
+
+    try {
+
+        const attemptId = Number(req.params.attemptId);
+        const studentId = Number(req.body.student_id);
+
+        if (
+            !Number.isInteger(attemptId) || attemptId <= 0 ||
+            !Number.isInteger(studentId) || studentId <= 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid resume data."
+            });
+        }
+
+        await client.query("BEGIN");
+
+        const attemptResult = await client.query(
+            `SELECT ta.*, t.end_time
+             FROM test_attempts ta
+             INNER JOIN tests t ON t.id = ta.test_id
+             WHERE ta.id = $1
+             AND ta.student_id = $2
+             FOR UPDATE OF ta`,
+            [attemptId, studentId]
+        );
+
+        if (!attemptResult.rows.length) {
+            await client.query("ROLLBACK");
+
+            return res.status(404).json({
+                success: false,
+                message: "Test attempt not found."
+            });
+        }
+
+        const attempt = attemptResult.rows[0];
+
+        if (attempt.status !== "paused") {
+            await client.query("ROLLBACK");
+
+            return res.status(409).json({
+                success: false,
+                message: "This attempt is not paused."
+            });
+        }
+
+        if (
+            attempt.attempt_type === "official" &&
+            (
+                attempt.remaining_seconds === null ||
+                Number(attempt.remaining_seconds) <= 0
+            )
+        ) {
+            await client.query("ROLLBACK");
+
+            return res.status(409).json({
+                success: false,
+                message: "No remaining test time is available."
+            });
+        }
+
+        const updateResult = await client.query(
+            `UPDATE test_attempts
+
+             SET status = 'in_progress',
+                 paused_at = NULL,
+
+                 expires_at = CASE
+                    WHEN attempt_type = 'official'
+                    THEN NOW() +
+                         (
+                            remaining_seconds *
+                            INTERVAL '1 second'
+                         )
+                    ELSE 'infinity'::timestamptz
+                 END,
+
+                 remaining_seconds = NULL
+
+             WHERE id = $1
+             AND student_id = $2
+             AND status = 'paused'
+
+             RETURNING *`,
+            [attemptId, studentId]
+        );
+
+        const resumedAttempt = updateResult.rows[0];
+
+        const safeQuestions = (
+            resumedAttempt.questions_snapshot || []
+        ).map(question => {
+
+            const {
+                correct_answer,
+                answer,
+                explanation,
+                ...safeQuestion
+            } = question;
+
+            return safeQuestion;
+        });
+
+        await client.query("COMMIT");
+
+        return res.json({
+            success: true,
+            message: "Test resumed successfully.",
+            attempt: {
+                ...resumedAttempt,
+                questions_snapshot: safeQuestions
+            }
+        });
+
+    } catch (error) {
+
+        await client.query("ROLLBACK");
+
+        console.error("Resume test error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to resume test."
+        });
+
+    } finally {
+
+        client.release();
+
+    }
+
+};
+
+
+// =====================================
 // Schedule Test
 // =====================================
 
