@@ -27,6 +27,7 @@ Test.initializeManualQuestionsTable()
         console.log("Unattempted answers column is ready.");
         return Test.initializeTestAttemptsTable();
     })
+    .then(() => Test.initializePauseResumeColumns())
     .then(() => {
         console.log("Official and practice test attempts table is ready.");
         return Result.initializeSubjectBreakdownColumn();
