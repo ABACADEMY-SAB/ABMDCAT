@@ -7082,7 +7082,7 @@ const savedQuestionIndex = currentIndex;
 
 async function pauseCurrentAttempt() {
 
-    if (submitting) return;
+    if (submitting) return false;
 
     const pauseButton =
         document.getElementById("pauseOnlineTest");
@@ -7139,6 +7139,7 @@ async function pauseCurrentAttempt() {
         }
 
         pauseButton.style.display = "none";
+      return true;
 
     } catch (error) {
 
@@ -7146,6 +7147,7 @@ async function pauseCurrentAttempt() {
 
         pauseButton.disabled = false;
         pauseButton.textContent = "Pause Test";
+      return false;
 
     }
 }
@@ -7501,8 +7503,15 @@ document.getElementById("resumeOnlineTest").onclick =
 
         };
 
-        document.getElementById("backToTests").onclick =
-            loadAvailableTests;
+        document.getElementById("backToTests").onclick = async () => {
+
+    const paused = await pauseCurrentAttempt();
+
+    if (paused) {
+        loadAvailableTests();
+    }
+
+};
 
         
         // =====================================
