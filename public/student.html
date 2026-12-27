@@ -6859,8 +6859,36 @@ async function startOnlineTest(testId) {
         }
 
         const test = data.test;
-        const attempt = data.attempt;
-        const questions = attempt.questions_snapshot || [];
+let attempt = data.attempt;
+
+// Automatically resume an already-paused attempt
+if (data.is_paused) {
+
+    const resumeResponse = await fetch(
+        `/api/test/attempt/${attempt.id}/resume`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                student_id: student.id
+            })
+        }
+    );
+
+    const resumeData = await resumeResponse.json();
+
+    if (!resumeResponse.ok || !resumeData.success) {
+        throw new Error(
+            resumeData.message || "Unable to resume saved test."
+        );
+    }
+
+    attempt = resumeData.attempt;
+}
+
+const questions = attempt.questions_snapshot || [];
 
         if (!attempt.id || questions.length === 0) {
             throw new Error("Invalid test attempt data.");
@@ -6878,7 +6906,10 @@ async function startOnlineTest(testId) {
             ...(attempt.answers || {})
         };
 
-        let currentIndex = 0;
+        let currentIndex = Math.min(
+    Math.max(Number(attempt.current_question_index) || 0, 0),
+    questions.length - 1
+);
 
         // Calculate official remaining time
         let expiresAt = null;
@@ -6912,7 +6943,8 @@ async function startOnlineTest(testId) {
 
                 <div id="onlineOptions"></div>
 
-                <div style="display:flex; gap:10px; margin-top:20px;">
+                <div id="onlineQuestionControls"
+    style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
 
                     <button type="button"
                         class="button secondary"
@@ -6933,7 +6965,28 @@ async function startOnlineTest(testId) {
                         Submit Test
                     </button>
 
+                    <button type="button"
+                        class="button secondary"
+                        id="pauseOnlineTest">
+                        Pause Test
+                    </button>
+                    
                 </div>
+                
+<div id="onlinePausedPanel"
+    style="display:none; text-align:center; padding:25px 15px; margin-top:20px; background:#F0F9FF; border:1px solid #BAE6FD; border-radius:12px;">
+
+    <h3 style="color:#0284C7;">Test Paused</h3>
+
+    <p>Your answers and progress have been saved.</p>
+
+    <button type="button"
+        class="button primary"
+        id="resumeOnlineTest">
+        Resume Test
+    </button>
+
+</div>
 
                 <button type="button"
                     class="button secondary"
@@ -6958,8 +7011,10 @@ async function startOnlineTest(testId) {
         async function saveAnswers() {
 
             const savedAnswers = {
-                ...window.currentOnlineAnswers
-            };
+    ...window.currentOnlineAnswers
+};
+
+const savedQuestionIndex = currentIndex;
 
             saveQueue = saveQueue.catch(() => {}).then(async () => {
 
@@ -6971,9 +7026,10 @@ async function startOnlineTest(testId) {
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            student_id: student.id,
-                            answers: savedAnswers
-                        })
+    student_id: student.id,
+    answers: savedAnswers,
+    current_question_index: savedQuestionIndex
+})
                     }
                 );
 
@@ -7020,6 +7076,158 @@ async function startOnlineTest(testId) {
 
         }
 
+        // =====================================
+// PAUSE TEST
+// =====================================
+
+async function pauseCurrentAttempt() {
+
+    if (submitting) return;
+
+    const pauseButton =
+        document.getElementById("pauseOnlineTest");
+
+    pauseButton.disabled = true;
+    pauseButton.textContent = "Pausing...";
+
+    clearTimeout(saveTimer);
+
+    try {
+
+        // Finish any pending answer save first
+        await saveAnswers();
+
+        const pauseResponse = await fetch(
+            `/api/test/attempt/${attemptId}/pause`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    student_id: student.id,
+                    answers: {
+                        ...window.currentOnlineAnswers
+                    },
+                    current_question_index: currentIndex
+                })
+            }
+        );
+
+        const pauseData = await pauseResponse.json();
+
+        if (!pauseResponse.ok || !pauseData.success) {
+            throw new Error(
+                pauseData.message || "Unable to pause test."
+            );
+        }
+
+        clearInterval(timerInterval);
+
+        document.getElementById("onlineTestProgress").style.display = "none";
+        document.getElementById("onlineQuestionText").style.display = "none";
+        document.getElementById("onlineOptions").style.display = "none";
+        document.getElementById("onlineQuestionControls").style.display = "none";
+
+        document.getElementById("onlinePausedPanel").style.display = "block";
+
+        document.getElementById("onlineSaveStatus").textContent =
+            "Your progress is safely saved.";
+
+        if (isOfficial) {
+            timerElement.textContent = "TEST PAUSED";
+        }
+
+        pauseButton.style.display = "none";
+
+    } catch (error) {
+
+        alert(error.message);
+
+        pauseButton.disabled = false;
+        pauseButton.textContent = "Pause Test";
+
+    }
+}
+
+
+// =====================================
+// RESUME TEST
+// =====================================
+
+async function resumeCurrentAttempt() {
+
+    const resumeButton =
+        document.getElementById("resumeOnlineTest");
+
+    resumeButton.disabled = true;
+    resumeButton.textContent = "Resuming...";
+
+    try {
+
+        const resumeResponse = await fetch(
+            `/api/test/attempt/${attemptId}/resume`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    student_id: student.id
+                })
+            }
+        );
+
+        const resumeData = await resumeResponse.json();
+
+        if (!resumeResponse.ok || !resumeData.success) {
+            throw new Error(
+                resumeData.message || "Unable to resume test."
+            );
+        }
+
+        if (isOfficial) {
+
+            expiresAt = new Date(
+                resumeData.attempt.expires_at
+            ).getTime();
+
+            if (!Number.isFinite(expiresAt)) {
+                throw new Error("Invalid resumed timer.");
+            }
+
+        }
+
+        document.getElementById("onlineTestProgress").style.display = "";
+        document.getElementById("onlineQuestionText").style.display = "";
+        document.getElementById("onlineOptions").style.display = "";
+        document.getElementById("onlineQuestionControls").style.display = "flex";
+
+        document.getElementById("onlinePausedPanel").style.display = "none";
+
+        document.getElementById("pauseOnlineTest").style.display = "";
+        document.getElementById("pauseOnlineTest").disabled = false;
+        document.getElementById("pauseOnlineTest").textContent = "Pause Test";
+
+        if (isOfficial) {
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        resumeButton.disabled = false;
+        resumeButton.textContent = "Resume Test";
+
+    } catch (error) {
+
+        alert(error.message);
+
+        resumeButton.disabled = false;
+        resumeButton.textContent = "Resume Test";
+
+    }
+}
+
+      
         // =====================================
         // RENDER QUESTION
         // =====================================
@@ -7095,6 +7303,7 @@ async function startOnlineTest(testId) {
 
             document.getElementById("submitOnlineTest").style.display =
                 isLastQuestion ? "inline-block" : "none";
+          scheduleSave();
 
         }
 
@@ -7277,6 +7486,13 @@ async function startOnlineTest(testId) {
 
         };
 
+        document.getElementById("pauseOnlineTest").onclick =
+    pauseCurrentAttempt;
+
+document.getElementById("resumeOnlineTest").onclick =
+    resumeCurrentAttempt;
+
+      
         document.getElementById("submitOnlineTest").onclick = () => {
 
             if (confirm("Are you sure you want to submit this test?")) {
