@@ -2290,3 +2290,69 @@ exports.getTestReview = async (req, res) => {
         });
     }
 };
+
+
+// =====================================
+// STUDENT - GET PAUSED OFFICIAL TESTS
+// =====================================
+
+exports.getPausedAttempts = async (req, res) => {
+
+    const studentId = Number(req.params.studentId);
+
+    if (!Number.isInteger(studentId) || studentId <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid student ID."
+        });
+    }
+
+    try {
+
+        const result = await db.query(
+            `SELECT
+                ta.id AS attempt_id,
+                ta.test_id,
+                ta.current_question_index,
+                ta.remaining_seconds,
+                ta.paused_at,
+                t.title,
+                t.subject,
+                jsonb_array_length(ta.questions_snapshot)
+                    AS total_questions,
+                (
+                    SELECT COUNT(*)
+                    FROM jsonb_each(ta.answers) AS a
+                    WHERE a.value IS NOT NULL
+                    AND a.value <> '""'::jsonb
+                ) AS attempted_questions
+
+             FROM test_attempts ta
+
+             INNER JOIN tests t
+                ON t.id = ta.test_id
+
+             WHERE ta.student_id = $1
+             AND ta.attempt_type = 'official'
+             AND ta.status = 'paused'
+
+             ORDER BY ta.paused_at DESC`,
+            [studentId]
+        );
+
+        return res.json({
+            success: true,
+            attempts: result.rows
+        });
+
+    } catch (error) {
+
+        console.error("Get paused attempts error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to load paused tests."
+        });
+
+    }
+};
