@@ -2293,7 +2293,7 @@ exports.getTestReview = async (req, res) => {
 
 
 // =====================================
-// STUDENT - GET PAUSED OFFICIAL TESTS
+//  STUDENT - GET ALL PAUSED TESTS
 // =====================================
 
 exports.getPausedAttempts = async (req, res) => {
@@ -2334,7 +2334,6 @@ exports.getPausedAttempts = async (req, res) => {
                 ON t.id = ta.test_id
 
              WHERE ta.student_id = $1
-             AND ta.attempt_type = 'official'
              AND ta.status = 'paused'
 
              ORDER BY ta.paused_at DESC`,
