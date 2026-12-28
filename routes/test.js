@@ -94,6 +94,12 @@ router.put(
 );
 
 
+router.get(
+    "/student/:studentId/paused-attempts",
+    testController.getPausedAttempts
+);
+
+
 // =====================================
 // Submit Attempt
 // =====================================
