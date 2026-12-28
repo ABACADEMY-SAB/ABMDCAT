@@ -2324,6 +2324,7 @@ exports.getPausedAttempts = async (req, res) => {
                     SELECT COUNT(*)
                     FROM jsonb_each(ta.answers) AS a
                     WHERE a.value IS NOT NULL
+                    AND a.value <> 'null'::jsonb
                     AND a.value <> '""'::jsonb
                 ) AS attempted_questions
 
