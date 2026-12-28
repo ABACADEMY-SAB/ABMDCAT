@@ -2313,6 +2313,7 @@ exports.getPausedAttempts = async (req, res) => {
             `SELECT
                 ta.id AS attempt_id,
                 ta.test_id,
+                ta.attempt_type,
                 ta.current_question_index,
                 ta.remaining_seconds,
                 ta.paused_at,
