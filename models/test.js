@@ -269,7 +269,7 @@ result_id INTEGER
                 test_attempts_status_check
             `);
 
-        }).then(() => {
+                }).then(() => {
 
             return db.query(`
                 ALTER TABLE test_attempts
@@ -279,9 +279,25 @@ result_id INTEGER
                         'in_progress',
                         'paused',
                         'submitted',
-                        'auto_submitted'
+                        'auto_submitted',
+                        'discarded'
                     )
                 )
+            `);
+
+        }).then(() => {
+
+            return db.query(`
+                DROP INDEX IF EXISTS unique_official_test_attempt
+            `);
+
+        }).then(() => {
+
+            return db.query(`
+                CREATE UNIQUE INDEX unique_official_test_attempt
+                ON test_attempts (student_id, test_id)
+                WHERE attempt_type = 'official'
+                AND status <> 'discarded'
             `);
 
         });
