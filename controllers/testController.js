@@ -525,7 +525,8 @@ if (
 
 }
         
-        // After official end time, allow practice
+        
+        // After official end time, reuse existing practice attempt
         if (!isOfficial) {
 
             const practiceResult = await db.query(
@@ -534,7 +535,7 @@ if (
                  WHERE student_id = $1
                  AND test_id = $2
                  AND attempt_type = 'practice'
-                 AND status = 'in_progress'
+                 AND status IN ('in_progress', 'paused')
                  ORDER BY started_at DESC
                  LIMIT 1`,
                 [studentId, testId]
@@ -542,19 +543,23 @@ if (
 
             if (practiceResult.rows.length > 0) {
 
+                const practiceAttempt = practiceResult.rows[0];
+
                 return res.json({
                     success: true,
-                    message: "Resuming practice attempt.",
-                    attempt: prepareAttemptResponse(
-                        practiceResult.rows[0]
-                    ),
+                    message: practiceAttempt.status === "paused"
+                        ? "Resuming your saved practice attempt."
+                        : "Resuming practice attempt.",
+                    attempt: prepareAttemptResponse(practiceAttempt),
                     test,
-                    attempt_type: "practice"
+                    attempt_type: "practice",
+                    is_paused: practiceAttempt.status === "paused"
                 });
 
             }
 
         }
+
 
         // Create a fixed question snapshot
         const questions = await createQuestionsSnapshot(testId);
@@ -2310,35 +2315,32 @@ exports.getPausedAttempts = async (req, res) => {
     try {
 
         const result = await db.query(
-            `SELECT
-                ta.id AS attempt_id,
-                ta.test_id,
-                ta.attempt_type,
-                ta.current_question_index,
-                ta.remaining_seconds,
-                ta.paused_at,
-                t.title,
-                t.subject,
-                jsonb_array_length(ta.questions_snapshot)
-                    AS total_questions,
-                (
-                    SELECT COUNT(*)
-                    FROM jsonb_each(ta.answers) AS a
-                    WHERE a.value IS NOT NULL
-                    AND a.value <> 'null'::jsonb
-                    AND a.value <> '""'::jsonb
-                ) AS attempted_questions
-
-             FROM test_attempts ta
-
-             INNER JOIN tests t
-                ON t.id = ta.test_id
-
-             WHERE ta.student_id = $1
-             AND ta.status = 'paused'
-
-             ORDER BY ta.paused_at DESC`,
-            [studentId]
+            `SELECT DISTINCT ON (ta.test_id)
+    ta.id AS attempt_id,
+    ta.test_id,
+    ta.attempt_type,
+    ta.current_question_index,
+    ta.remaining_seconds,
+    ta.paused_at,
+    t.title,
+    t.subject,
+    jsonb_array_length(ta.questions_snapshot) AS total_questions,
+    (
+        SELECT COUNT(*)
+        FROM jsonb_each(ta.answers) AS a
+        WHERE a.value IS NOT NULL
+        AND a.value <> 'null'::jsonb
+        AND a.value <> '""'::jsonb
+    ) AS attempted_questions
+FROM test_attempts ta
+INNER JOIN tests t ON t.id = ta.test_id
+WHERE ta.student_id = $1
+AND ta.status = 'paused'
+ORDER BY
+    ta.test_id,
+    ta.paused_at DESC NULLS LAST,
+    ta.id DESC`,
+[studentId]
         );
 
         return res.json({
