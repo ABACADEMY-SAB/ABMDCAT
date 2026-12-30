@@ -6556,7 +6556,6 @@ async function loadAvailableTests() {
 
     <div id="availableTestsList"></div>
 
-    <div id="pausedOfficialTestsList"></div>
 `;
 
         const list = document.getElementById("availableTestsList");
@@ -6569,7 +6568,42 @@ async function loadAvailableTests() {
         </div>
     `;
       }
+      
+        // =====================================
+        // LOAD PAUSED ATTEMPTS
+        // =====================================
 
+        const student = JSON.parse(
+            localStorage.getItem("student") || "null"
+        );
+
+        const pausedAttemptsByTest = new Map();
+
+        if (student && student.id) {
+            try {
+                const pausedResponse = await fetch(
+                    `/api/test/student/${student.id}/paused-attempts`
+                );
+
+                const pausedData = await pausedResponse.json();
+
+                if (pausedResponse.ok && pausedData.success) {
+                    (pausedData.attempts || []).forEach(attempt => {
+                        pausedAttemptsByTest.set(
+                            Number(attempt.test_id),
+                            attempt
+                        );
+                    });
+                }
+
+            } catch (pausedError) {
+                console.error(
+                    "Load paused attempts error:",
+                    pausedError
+                );
+            }
+        }
+      
         tests.forEach((test, index) => {
             const card = document.createElement("div");
 
@@ -6775,172 +6809,74 @@ async function loadAvailableTests() {
                 card.appendChild(status);
 
                 if (isPublished) {
-                    const startButton = document.createElement("button");
 
-                    startButton.type = "button";
-                    startButton.textContent = "Start Test";
-                    startButton.className = "button primary";
-                    startButton.style.cssText = `
-                        width:100%;
-                        margin-top:10px;
-                        padding:12px;
-                        border-radius:9px;
-                        background:#168BCB;
-                        color:#FFFFFF;
-                        border:0;
-                        font-weight:700;
-                    `;
+    const pausedAttempt = pausedAttemptsByTest.get(
+        Number(test.id)
+    );
 
-                    startButton.onclick = () => {
-                        startOnlineTest(test.id);
-                    };
+    const startButton = document.createElement("button");
 
-                    card.appendChild(startButton);
+    startButton.type = "button";
+    startButton.textContent = pausedAttempt
+        ? "Resume Test"
+        : "Start Test";
+
+    startButton.className = "button primary";
+
+    startButton.style.cssText = `
+        width:100%;
+        margin-top:10px;
+        padding:12px;
+        border-radius:9px;
+        background:#168BCB;
+        color:#FFFFFF;
+        border:0;
+        font-weight:700;
+    `;
+
+    startButton.onclick = () => {
+        startOnlineTest(test.id);
+    };
+
+    card.appendChild(startButton);
+
+    if (pausedAttempt) {
+
+        const progress = document.createElement("p");
+
+        progress.style.cssText = `
+            color:#64748B;
+            font-size:12px;
+            margin-top:10px;
+        `;
+
+        const attempted = Number(pausedAttempt.attempted_questions || 0);
+const total = Number(pausedAttempt.total_questions || 0);
+const remaining = pausedAttempt.remaining_seconds;
+
+if (remaining !== null && remaining !== undefined) {
+
+    const seconds = Math.max(0, Number(remaining));
+    const minutes = Math.floor(seconds / 60);
+    const extraSeconds = seconds % 60;
+
+    progress.textContent =
+        `Saved progress: ${attempted} / ${total} questions • ${minutes}m ${extraSeconds}s remaining`;
+
+} else {
+
+    progress.textContent =
+        `Saved progress: ${attempted} / ${total} questions`;
+
+}
+
+        card.appendChild(progress);
+
+    }
                 }
-            }
 
             list.appendChild(card);
         });
-
-
-        // =====================================
-        // LOAD ALL PAUSED TESTS
-        // =====================================
-
-        const pausedContainer = document.getElementById(
-            "pausedOfficialTestsList"
-        );
-
-        const student = JSON.parse(
-            localStorage.getItem("student") || "null"
-        );
-
-        if (student && student.id && pausedContainer) {
-
-            try {
-                const pausedResponse = await fetch(
-                    `/api/test/student/${student.id}/paused-attempts`
-                );
-
-                const pausedData = await pausedResponse.json();
-
-                if (!pausedResponse.ok || !pausedData.success) {
-                    throw new Error(
-                        pausedData.message || "Unable to load paused tests."
-                    );
-                }
-
-                const pausedAttempts = pausedData.attempts || [];
-
-                if (pausedAttempts.length > 0) {
-
-                    pausedContainer.innerHTML = `
-                        <div style="
-                            margin-top:22px;
-                            padding:16px;
-                            border:1px solid #BAE6FD;
-                            border-radius:14px;
-                            background:#F0F9FF;
-                        ">
-                            <h3 style="color:#0284C7;margin:0 0 6px;">
-                                Resume Your Test
-                            </h3>
-
-                            <p style="color:#64748B;font-size:12px;margin-bottom:14px;">
-                                Continue your previously paused test.
-                            </p>
-
-                            <div id="pausedOfficialTestCards"></div>
-                        </div>
-                    `;
-
-                    const pausedCards = document.getElementById(
-                        "pausedOfficialTestCards"
-                    );
-
-                    pausedAttempts.forEach(attempt => {
-
-                        const card = document.createElement("div");
-
-                        card.style.cssText = `
-                            background:#FFFFFF;
-                            border:1px solid #D8EDF9;
-                            border-radius:12px;
-                            padding:15px;
-                            margin-top:10px;
-                        `;
-
-                        const title = document.createElement("h4");
-                        title.textContent = attempt.title || "Paused Test";
-
-                        const subject = document.createElement("p");
-
-                        subject.textContent =
-                            attempt.attempt_type === "practice"
-                                ? "Practice Test"
-                                : (attempt.subject || "Official Test");
-
-                        const progress = document.createElement("p");
-
-                        progress.textContent =
-                            `Attempted: ${Number(attempt.attempted_questions || 0)} / ${Number(attempt.total_questions || 0)} questions`;
-
-                        const time = document.createElement("p");
-
-                        if (attempt.remaining_seconds !== null) {
-
-                            const seconds = Math.max(
-                                0,
-                                Number(attempt.remaining_seconds)
-                            );
-
-                            const minutes = Math.floor(seconds / 60);
-                            const remainingSeconds = seconds % 60;
-
-                            time.textContent =
-                                `Remaining time: ${minutes}m ${remainingSeconds}s`;
-
-                        } else {
-                            time.textContent = "Untimed test";
-                        }
-
-                        const button = document.createElement("button");
-
-                        button.type = "button";
-                        button.textContent = "Resume Test";
-                        button.className = "button primary";
-
-                        button.style.cssText = `
-                            width:100%;
-                            margin-top:10px;
-                        `;
-
-                        button.onclick = () => {
-                            button.disabled = true;
-                            button.textContent = "Opening Test...";
-                            startOnlineTest(attempt.test_id);
-                        };
-
-                        card.append(
-                            title,
-                            subject,
-                            progress,
-                            time,
-                            button
-                        );
-
-                        pausedCards.appendChild(card);
-
-                    });
-                }
-
-            } catch (pausedError) {
-                console.error(
-                    "Load paused tests error:",
-                    pausedError
-                );
-            }
-        }
 
       
     } catch (error) {
