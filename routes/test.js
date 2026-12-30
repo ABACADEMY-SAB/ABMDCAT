@@ -94,6 +94,13 @@ router.put(
 );
 
 
+// Discard Previous Paused Attempt
+router.put(
+    "/attempt/:attemptId/discard",
+    testController.discardPausedAttempt
+);
+
+
 router.get(
     "/student/:studentId/paused-attempts",
     testController.getPausedAttempts
