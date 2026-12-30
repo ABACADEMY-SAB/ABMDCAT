@@ -445,6 +445,7 @@ exports.startTest = async (req, res) => {
              WHERE student_id = $1
              AND test_id = $2
              AND attempt_type = 'official'
+             AND status <> 'discarded'
              LIMIT 1`,
             [studentId, testId]
         );
@@ -2358,4 +2359,61 @@ ORDER BY
         });
 
     }
+};
+
+
+// =====================================
+// DISCARD PAUSED TEST ATTEMPT
+// =====================================
+
+exports.discardPausedAttempt = async (req, res) => {
+
+    try {
+
+        const attemptId = Number(req.params.attemptId);
+        const studentId = Number(req.body.student_id);
+
+        if (
+            !Number.isInteger(attemptId) || attemptId <= 0 ||
+            !Number.isInteger(studentId) || studentId <= 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid attempt or student ID."
+            });
+        }
+
+        const result = await db.query(
+            `UPDATE test_attempts
+             SET status = 'discarded'
+             WHERE id = $1
+             AND student_id = $2
+             AND status = 'paused'
+             RETURNING id`,
+            [attemptId, studentId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Paused test attempt not found."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Previous paused attempt discarded."
+        });
+
+    } catch (error) {
+
+        console.error("Discard paused attempt error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to discard paused attempt."
+        });
+
+    }
+
 };
