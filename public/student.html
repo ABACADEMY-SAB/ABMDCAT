@@ -6814,33 +6814,65 @@ async function loadAvailableTests() {
         Number(test.id)
     );
 
-    const startButton = document.createElement("button");
-
-    startButton.type = "button";
-    startButton.textContent = pausedAttempt
-        ? "Resume Test"
-        : "Start Test";
-
-    startButton.className = "button primary";
-
-    startButton.style.cssText = `
-        width:100%;
-        margin-top:10px;
-        padding:12px;
-        border-radius:9px;
-        background:#168BCB;
-        color:#FFFFFF;
-        border:0;
-        font-weight:700;
-    `;
-
-    startButton.onclick = () => {
-        startOnlineTest(test.id);
-    };
-
-    card.appendChild(startButton);
-
     if (pausedAttempt) {
+
+        // RESUME EXISTING TEST
+
+        const resumeButton = document.createElement("button");
+
+        resumeButton.type = "button";
+        resumeButton.textContent = "Resume Test";
+        resumeButton.className = "button primary";
+
+        resumeButton.style.cssText = `
+            width:100%;
+            margin-top:10px;
+            padding:12px;
+            border-radius:9px;
+            background:#168BCB;
+            color:#FFFFFF;
+            border:0;
+            font-weight:700;
+        `;
+
+        resumeButton.onclick = () => {
+            startOnlineTest(test.id);
+        };
+
+        card.appendChild(resumeButton);
+
+
+        // START A FRESH TEST
+
+        const newTestButton = document.createElement("button");
+
+        newTestButton.type = "button";
+        newTestButton.textContent = "Start New Test";
+        newTestButton.className = "button primary";
+
+        newTestButton.style.cssText = `
+            width:100%;
+            margin-top:8px;
+            padding:12px;
+            border-radius:9px;
+            background:#FFFFFF;
+            color:#168BCB;
+            border:1px solid #168BCB;
+            font-weight:700;
+        `;
+
+        newTestButton.onclick = () => {
+            startOnlineTest(
+                test.id,
+                true,
+                pausedAttempt.attempt_id
+            );
+        };
+
+        card.appendChild(newTestButton);
+
+
+        // SAVED PROGRESS
 
         const progress = document.createElement("p");
 
@@ -6851,31 +6883,56 @@ async function loadAvailableTests() {
         `;
 
         const attempted = Number(pausedAttempt.attempted_questions || 0);
-const total = Number(pausedAttempt.total_questions || 0);
-const remaining = pausedAttempt.remaining_seconds;
+        const total = Number(pausedAttempt.total_questions || 0);
+        const remaining = pausedAttempt.remaining_seconds;
 
-if (remaining !== null && remaining !== undefined) {
+        if (remaining !== null && remaining !== undefined) {
 
-    const seconds = Math.max(0, Number(remaining));
-    const minutes = Math.floor(seconds / 60);
-    const extraSeconds = seconds % 60;
+            const seconds = Math.max(0, Number(remaining));
+            const minutes = Math.floor(seconds / 60);
+            const extraSeconds = seconds % 60;
 
-    progress.textContent =
-        `Saved progress: ${attempted} / ${total} questions • ${minutes}m ${extraSeconds}s remaining`;
+            progress.textContent =
+                `Saved progress: ${attempted} / ${total} questions • ${minutes}m ${extraSeconds}s remaining`;
 
-} else {
+        } else {
 
-    progress.textContent =
-        `Saved progress: ${attempted} / ${total} questions`;
+            progress.textContent =
+                `Saved progress: ${attempted} / ${total} questions`;
 
-}
+        }
 
         card.appendChild(progress);
 
+    } else {
+
+        // START TEST
+
+        const startButton = document.createElement("button");
+
+        startButton.type = "button";
+        startButton.textContent = "Start Test";
+        startButton.className = "button primary";
+
+        startButton.style.cssText = `
+            width:100%;
+            margin-top:10px;
+            padding:12px;
+            border-radius:9px;
+            background:#168BCB;
+            color:#FFFFFF;
+            border:0;
+            font-weight:700;
+        `;
+
+        startButton.onclick = () => {
+            startOnlineTest(test.id);
+        };
+
+        card.appendChild(startButton);
     }
                 }
-            }
-
+              
             list.appendChild(card);
         });
 
