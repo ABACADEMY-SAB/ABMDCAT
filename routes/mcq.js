@@ -144,6 +144,24 @@ router.post(
     mcqController.importExcel
 );
 
+// =====================================
+// PAUSED PRACTICE SESSIONS
+// =====================================
+router.post(
+    "/practice/pause",
+    mcqController.savePausedPractice
+);
+
+router.get(
+    "/practice/paused/:studentId",
+    mcqController.getPausedPractice
+);
+
+router.delete(
+    "/practice/paused/:studentId",
+    mcqController.deletePausedPractice
+);
+
 
 // =====================================
 // Get MCQ By ID
