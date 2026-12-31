@@ -4777,6 +4777,33 @@
         </label>
 
     </div>
+    
+<!-- RESUME PAUSED PRACTICE CARD -->
+<div id="resumePracticeCard" style="
+    display:none;
+    margin-top:16px;
+    padding:16px;
+    background:#f0f9ff;
+    border:1.5px solid #38bdf8;
+    border-radius:14px;
+">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+            <h4 style="margin:0 0 4px; color:#0369a1; font-size:15px;">
+                Paused Practice Available
+            </h4>
+            <p id="resumePracticeMeta" style="margin:0; color:#475569; font-size:12.5px;">
+                Continue where you left off.
+            </p>
+        </div>
+        <button type="button"
+                class="button primary"
+                onclick="resumePausedPractice()"
+                style="margin:0; white-space:nowrap;">
+            Resume Practice →
+        </button>
+    </div>
+</div>
 
     <div class="practice-screen-actions">
         <button type="button" class="button primary"
@@ -5087,6 +5114,29 @@
   >
     Next
   </button>
+  
+
+  <button
+    class="button secondary"
+    onclick="pausePractice()"
+    id="pausePracticeButton"
+    type="button"
+>
+    ⏸ Pause
+</button>
+
+<div id="practicePausedPanel"
+     style="display:none; margin-top:20px; padding:24px; text-align:center; background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px;">
+    <h3 style="color:#0284c7; margin-top:0;">Practice Paused</h3>
+    <p style="color:#475569;">Your progress and remaining time have been saved.</p>
+    <button type="button" class="button primary" onclick="resumeFromPausedPanel()">
+        ▶ Resume Practice
+    </button>
+    <button type="button" class="button secondary" onclick="exitPausedPracticeToSubjects()">
+        Back to Practice Setup
+    </button>
+</div>
+
 
 </div>
 
@@ -8982,9 +9032,31 @@ function loadPracticeSubjects() {
 
     });
 
+  
+// LOAD PRACTICE SUBJECT LISTENERS
+function loadPracticeSubjects() {
+
+    document.querySelectorAll(
+        'input[name="practiceSubject"]'
+    ).forEach(box => {
+
+        box.removeEventListener(
+            "change",
+            handleSubjectChange
+        );
+
+        box.addEventListener(
+            "change",
+            handleSubjectChange
+        );
+
+    });
+
+checkAndShowPausedPractice()
+  
 }
 
-
+  
 // CONTINUE TO CHAPTERS
 async function goToPracticeChapters() {
 
@@ -9637,6 +9709,10 @@ async function startPractice() {
         selectedMode ? selectedMode.value : "instant";
 
     practiceIsFinishing = false;
+  
+  practiceIsPaused = false;
+await discardPausedPracticeInDb();
+
 
     try {
 
@@ -9698,10 +9774,13 @@ async function startPractice() {
         displayPracticeQuestion();
 
         if (selectedTimer && selectedTimer.value === "custom") {
-            startPracticeTimer(timerMinutes);
+            practiceHasTimer = true;
+            startPracticeTimerFromSeconds(timerMinutes * 60);
         } else {
+            practiceHasTimer = false;
             stopPracticeTimer();
         }
+
 
     } catch (error) {
 
@@ -9914,6 +9993,227 @@ function stopPracticeTimer() {
         timerDisplay.style.display = "none";
     }
 }
+  
+
+  // ==========================================
+// PAUSE & RESUME PRACTICE (PostgreSQL)
+// ==========================================
+let practiceIsPaused = false;
+let practiceHasTimer = false;
+let cachedPausedPracticeSession = null;
+
+async function checkAndShowPausedPractice() {
+    const card = document.getElementById("resumePracticeCard");
+    const meta = document.getElementById("resumePracticeMeta");
+    if (!card || !meta) return;
+
+    const studentId = await getPracticeStudentId();
+    if (!studentId) {
+        card.style.display = "none";
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/mcq/practice/paused/${studentId}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success || !data.session) {
+            cachedPausedPracticeSession = null;
+            card.style.display = "none";
+            return;
+        }
+
+        cachedPausedPracticeSession = data.session;
+        const total = Array.isArray(data.session.questions_snapshot)
+            ? data.session.questions_snapshot.length
+            : 0;
+        const current = (Number(data.session.current_index) || 0) + 1;
+        const timeText = data.session.remaining_seconds !== null && data.session.remaining_seconds !== undefined
+            ? ` • ${Math.floor(data.session.remaining_seconds / 60)}m ${data.session.remaining_seconds % 60}s left`
+            : "";
+
+        meta.textContent = `${data.session.subjects || "Practice"} • Question ${current}/${total}${timeText}`;
+        card.style.display = "block";
+    } catch (error) {
+        console.error("Load paused practice error:", error);
+        card.style.display = "none";
+    }
+}
+
+async function discardPausedPracticeInDb() {
+    const studentId = await getPracticeStudentId();
+    if (!studentId) return;
+
+    try {
+        await fetch(`/api/mcq/practice/paused/${studentId}`, { method: "DELETE" });
+        cachedPausedPracticeSession = null;
+        const card = document.getElementById("resumePracticeCard");
+        if (card) card.style.display = "none";
+    } catch (error) {
+        console.error("Discard paused practice error:", error);
+    }
+}
+
+async function savePausedPracticeToDb() {
+    const studentId = await getPracticeStudentId();
+    if (!studentId || !practiceQuestions.length || practiceIsFinishing) return;
+
+    const payload = {
+        student_id: studentId,
+        subjects: practiceSelectedSubject,
+        chapters: practiceSelectedChapter,
+        topics: practiceSelectedTopic,
+        practice_mode: getPracticeMode(),
+        questions_snapshot: practiceQuestions,
+        answers: practiceAnswers,
+        review_flags: practiceReviewFlags,
+        current_index: currentPracticeIndex,
+        remaining_seconds: practiceHasTimer ? practiceTimeRemaining : null
+    };
+
+    try {
+        await fetch("/api/mcq/practice/pause", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            keepalive: true
+        });
+    } catch (error) {
+        console.error("Save paused practice error:", error);
+    }
+}
+
+async function pausePractice(showOverlay = true) {
+    if (!practiceQuestions.length || practiceIsFinishing || practiceIsPaused) return;
+
+    practiceIsPaused = true;
+    stopPracticeTimer();
+    await savePausedPracticeToDb();
+
+    if (showOverlay) {
+        const panel = document.getElementById("practicePausedPanel");
+        const qBox = document.getElementById("mcqQuestion");
+        const oBox = document.getElementById("mcqOptions");
+        const fBox = document.getElementById("instantFeedback");
+        if (qBox) qBox.style.display = "none";
+        if (oBox) oBox.style.display = "none";
+        if (fBox) fBox.style.display = "none";
+        if (panel) panel.style.display = "block";
+    }
+}
+
+function resumeFromPausedPanel() {
+    practiceIsPaused = false;
+    const panel = document.getElementById("practicePausedPanel");
+    const qBox = document.getElementById("mcqQuestion");
+    const oBox = document.getElementById("mcqOptions");
+    if (panel) panel.style.display = "none";
+    if (qBox) qBox.style.display = "";
+    if (oBox) oBox.style.display = "";
+
+    displayPracticeQuestion();
+
+    if (practiceHasTimer && practiceTimeRemaining > 0) {
+        startPracticeTimerFromSeconds(practiceTimeRemaining);
+    }
+}
+
+function exitPausedPracticeToSubjects() {
+    document.getElementById("mcqTest").style.display = "none";
+    document.getElementById("practiceSetup").style.display = "block";
+    showPracticeScreen("subject");
+    checkAndShowPausedPractice();
+}
+
+function startPracticeTimerFromSeconds(seconds) {
+    stopPracticeTimer();
+    practiceHasTimer = true;
+    practiceTimeRemaining = seconds;
+
+    const mcqTest = document.getElementById("mcqTest");
+    const progress = document.getElementById("mcqProgress");
+    let timerDisplay = document.getElementById("practiceTimerDisplay");
+
+    if (!timerDisplay) {
+        timerDisplay = document.createElement("div");
+        timerDisplay.id = "practiceTimerDisplay";
+        timerDisplay.className = "practice-timer-display";
+        mcqTest.insertBefore(timerDisplay, progress);
+    }
+
+    timerDisplay.style.display = "block";
+
+    function updateDisplay() {
+        const hours = Math.floor(practiceTimeRemaining / 3600);
+        const minutesLeft = Math.floor((practiceTimeRemaining % 3600) / 60);
+        const secs = practiceTimeRemaining % 60;
+        timerDisplay.textContent =
+            "Time Remaining: " +
+            (hours > 0 ? String(hours).padStart(2, "0") + ":" : "") +
+            String(minutesLeft).padStart(2, "0") + ":" +
+            String(secs).padStart(2, "0");
+    }
+
+    updateDisplay();
+    practiceTimerInterval = setInterval(() => {
+        if (practiceIsPaused) return;
+        if (practiceTimeRemaining > 0) {
+            practiceTimeRemaining--;
+            updateDisplay();
+        }
+        if (practiceTimeRemaining <= 0) {
+            stopPracticeTimer();
+            alert("Your practice time is over. Your result will now be submitted.");
+            finishPractice();
+        }
+    }, 1000);
+}
+
+async function resumePausedPractice() {
+    if (!cachedPausedPracticeSession) return;
+    const s = cachedPausedPracticeSession;
+
+    practiceQuestions = Array.isArray(s.questions_snapshot) ? s.questions_snapshot : [];
+    if (!practiceQuestions.length) return;
+
+    practiceAnswers = Array.isArray(s.answers) ? s.answers : new Array(practiceQuestions.length).fill(null);
+    practiceReviewFlags = Array.isArray(s.review_flags) ? s.review_flags : new Array(practiceQuestions.length).fill(false);
+    currentPracticeIndex = Math.min(Math.max(Number(s.current_index) || 0, 0), practiceQuestions.length - 1);
+    practiceSelectedSubject = s.subjects || "";
+    practiceSelectedChapter = s.chapters || "";
+    practiceSelectedTopic = s.topics || "";
+    activePracticeMode = s.practice_mode || "instant";
+    practiceIsFinishing = false;
+    practiceIsPaused = false;
+
+    document.getElementById("practiceSetup").style.display = "none";
+    document.getElementById("mcqResult").style.display = "none";
+    document.getElementById("mcqReview").style.display = "none";
+    document.getElementById("mcqTest").style.display = "block";
+    document.getElementById("practicePausedPanel").style.display = "none";
+    document.getElementById("mcqQuestion").style.display = "";
+    document.getElementById("mcqOptions").style.display = "";
+
+    await loadPracticeBookmarks();
+    displayPracticeQuestion();
+
+    if (s.remaining_seconds !== null && s.remaining_seconds !== undefined) {
+        startPracticeTimerFromSeconds(Number(s.remaining_seconds));
+    } else {
+        practiceHasTimer = false;
+        stopPracticeTimer();
+    }
+}
+
+// AUTO-PAUSE WHEN LEAVING TAB / SITE
+document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "hidden") {
+        const testVisible = document.getElementById("mcqTest")?.style.display !== "none";
+        if (testVisible && practiceQuestions.length > 0 && !practiceIsFinishing && !practiceIsPaused) {
+            pausePractice(true);
+        }
+    }
+});
 
   
 // LOAD SETTINGS
@@ -10816,6 +11116,9 @@ async function finishPractice() {
     practiceIsFinishing = true;
 
     stopPracticeTimer();
+
+  practiceIsPaused = false;
+discardPausedPracticeInDb();
 
     let correct = 0;
     let wrong = 0;
