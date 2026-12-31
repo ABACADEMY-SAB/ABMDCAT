@@ -892,4 +892,104 @@ exports.importExcel = async (req, res) => {
 };
 
 
+// =====================================
+// SAVE PAUSED PRACTICE
+// =====================================
+exports.savePausedPractice = (req, res) => {
+    const {
+        student_id,
+        subjects,
+        chapters,
+        topics,
+        practice_mode,
+        questions_snapshot,
+        answers,
+        review_flags,
+        current_index,
+        remaining_seconds
+    } = req.body;
+
+    if (!student_id || !Array.isArray(questions_snapshot) || questions_snapshot.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Student ID and questions are required"
+        });
+    }
+
+    Mcq.savePausedPractice(
+        {
+            student_id,
+            subjects,
+            chapters,
+            topics,
+            practice_mode,
+            questions_snapshot,
+            answers,
+            review_flags,
+            current_index,
+            remaining_seconds
+        },
+        (err, result) => {
+            if (err) {
+                console.error("Save paused practice error:", err);
+                return res.status(500).json({
+                    success: false,
+                    message: "Database error"
+                });
+            }
+
+            return res.json({
+                success: true,
+                session: result.rows[0]
+            });
+        }
+    );
+};
+
+// =====================================
+// GET PAUSED PRACTICE
+// =====================================
+exports.getPausedPractice = (req, res) => {
+    const { studentId } = req.params;
+
+    Mcq.getPausedPractice(studentId, (err, result) => {
+        if (err) {
+            console.error("Get paused practice error:", err);
+            return res.status(500).json({
+                success: false,
+                message: "Database error"
+            });
+        }
+
+        return res.json({
+            success: true,
+            session: result.rows[0] || null
+        });
+    });
+};
+
+// =====================================
+// DELETE PAUSED PRACTICE
+// =====================================
+exports.deletePausedPractice = (req, res) => {
+    const { studentId } = req.params;
+
+    Mcq.deletePausedPractice(studentId, (err) => {
+        if (err) {
+            console.error("Delete paused practice error:", err);
+            return res.status(500).json({
+                success: false,
+                message: "Database error"
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Paused practice discarded"
+        });
+    });
+};
+
+
+
         
