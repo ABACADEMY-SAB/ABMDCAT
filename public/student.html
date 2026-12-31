@@ -9014,7 +9014,7 @@ async function handleSubjectChange() {
 
 
 // LOAD PRACTICE SUBJECT LISTENERS
-function loadPracticeSubjects() {
+async function loadPracticeSubjects() {
 
     document.querySelectorAll(
         'input[name="practiceSubject"]'
@@ -9032,28 +9032,30 @@ function loadPracticeSubjects() {
 
     });
 
-  
-// LOAD PRACTICE SUBJECT LISTENERS
-function loadPracticeSubjects() {
+    try {
+        const mcqs = await getPracticeMcqCatalog();
 
-    document.querySelectorAll(
-        'input[name="practiceSubject"]'
-    ).forEach(box => {
+        document.querySelectorAll(".subject-option").forEach(card => {
+            const checkbox = card.querySelector('input[name="practiceSubject"]');
+            const countBadge = card.querySelector(".subject-option-meta");
+            if (!checkbox || !countBadge) return;
 
-        box.removeEventListener(
-            "change",
-            handleSubjectChange
-        );
+            const chapterNames = new Set(
+                mcqs
+                    .filter(mcq => mcq.subject === checkbox.value && mcq.chapter)
+                    .map(mcq => mcq.chapter)
+            );
 
-        box.addEventListener(
-            "change",
-            handleSubjectChange
-        );
+            countBadge.textContent =
+                (checkbox.checked ? "Selected • " : "") +
+                chapterNames.size +
+                " Chapters";
+        });
+    } catch (error) {
+        console.error("Initial chapter count error:", error);
+    }
 
-    });
-
-checkAndShowPausedPractice()
-  
+    checkAndShowPausedPractice();
 }
 
   
@@ -9626,32 +9628,6 @@ document.addEventListener("change", function(e) {
 });
 
 
-// UPDATE MCQ COUNT
-function updatePracticeCountDisplay() {
-
-    const input = document.getElementById("practiceCount");
-    const display = document.getElementById("practiceCountDisplay");
-
-    if (input && display) {
-        display.textContent = input.value;
-    }
-
-}
-
-
-function setPracticeCount(value) {
-
-    const input = document.getElementById("practiceCount");
-
-    if (!input) return;
-
-    input.value = value;
-
-    updatePracticeCountDisplay();
-
-              }
-
-
 // ==========================================
 // START PRACTICE
 // ==========================================
@@ -10214,40 +10190,6 @@ document.addEventListener("visibilitychange", function() {
         }
     }
 });
-
-  
-// LOAD SETTINGS
-function loadStudentSettings() {
-
-    const student = JSON.parse(
-        localStorage.getItem("student") || "{}"
-    );
-
-    const nameInput = document.getElementById("settingsFullname");
-
-    if (nameInput) {
-        nameInput.value = student.fullname || "";
-    }
-
-    const savedMode =
-        localStorage.getItem(getPracticePreferenceKey()) || "final-review";
-
-    const selectedRadio = document.querySelector(
-        `input[name="practiceMode"][value="${savedMode}"]`
-    );
-
-    if (selectedRadio) {
-        selectedRadio.checked = true;
-    }
-
-    const message = document.getElementById(
-        "practicePreferenceMessage"
-    );
-
-    if (message) {
-        message.textContent = "";
-    }
-}
 
 
 // SAVE PRACTICE PREFERENCE
@@ -12325,7 +12267,22 @@ if (wrongElement) {
         data.statistics?.wrongQuestions || 0;
 }
 
+      
+        // Accuracy
+        const accuracyElement =
+            document.getElementById("dashboardAccuracy");
 
+        if (accuracyElement) {
+            const totalQ = Number(data.statistics?.totalQuestions || data.statistics?.mcqsPracticed || 0);
+            const wrongQ = Number(data.statistics?.wrongQuestions || 0);
+            const acc = totalQ > 0
+                ? Math.max(0, ((totalQ - wrongQ) / totalQ) * 100)
+                : Number(data.statistics?.average || 0);
+
+            accuracyElement.textContent = `${acc.toFixed(1)}%`;
+        }
+
+      
     } catch (error) {
 
         console.error(
