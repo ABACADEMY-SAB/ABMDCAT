@@ -351,6 +351,83 @@ static practice(data, callback) {
 
     }
 
+    
+// =====================================
+// SAVE / UPDATE PAUSED PRACTICE
+// =====================================
+static savePausedPractice(data, callback) {
+    db.query(
+        `INSERT INTO paused_practice_sessions
+        (
+            student_id,
+            subjects,
+            chapters,
+            topics,
+            practice_mode,
+            questions_snapshot,
+            answers,
+            review_flags,
+            current_index,
+            remaining_seconds,
+            updated_at
+        )
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9,$10,CURRENT_TIMESTAMP)
+        ON CONFLICT (student_id)
+        DO UPDATE SET
+            subjects = EXCLUDED.subjects,
+            chapters = EXCLUDED.chapters,
+            topics = EXCLUDED.topics,
+            practice_mode = EXCLUDED.practice_mode,
+            questions_snapshot = EXCLUDED.questions_snapshot,
+            answers = EXCLUDED.answers,
+            review_flags = EXCLUDED.review_flags,
+            current_index = EXCLUDED.current_index,
+            remaining_seconds = EXCLUDED.remaining_seconds,
+            updated_at = CURRENT_TIMESTAMP
+        RETURNING *`,
+        [
+            data.student_id,
+            data.subjects || "",
+            data.chapters || "",
+            data.topics || "",
+            data.practice_mode || "instant",
+            JSON.stringify(data.questions_snapshot || []),
+            JSON.stringify(data.answers || []),
+            JSON.stringify(data.review_flags || []),
+            Number(data.current_index) || 0,
+            data.remaining_seconds !== null && data.remaining_seconds !== undefined
+                ? Number(data.remaining_seconds)
+                : null
+        ],
+        callback
+    );
+}
+
+// =====================================
+// GET PAUSED PRACTICE FOR STUDENT
+// =====================================
+static getPausedPractice(studentId, callback) {
+    db.query(
+        `SELECT *
+         FROM paused_practice_sessions
+         WHERE student_id = $1`,
+        [studentId],
+        callback
+    );
+}
+
+// =====================================
+// DELETE / DISCARD PAUSED PRACTICE
+// =====================================
+static deletePausedPractice(studentId, callback) {
+    db.query(
+        `DELETE FROM paused_practice_sessions
+         WHERE student_id = $1`,
+        [studentId],
+        callback
+    );
+}
+
 }
 
 module.exports = Mcq;
