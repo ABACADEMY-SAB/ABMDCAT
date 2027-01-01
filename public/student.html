@@ -10190,7 +10190,7 @@ function startPracticeTimerFromSeconds(seconds) {
         timerDisplay = document.createElement("div");
         timerDisplay.id = "practiceTimerDisplay";
         timerDisplay.className = "practice-timer-display";
-        mcqTest.insertBefore(timerDisplay, progress);
+        progress.parentNode.insertBefore(timerDisplay, progress);
     }
 
     timerDisplay.style.display = "block";
