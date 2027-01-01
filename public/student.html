@@ -24,12 +24,32 @@
 
       margin: 0;
 
-      font-family: Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
 
       background: #f5fbff;
 
       color: #111;
 
+    }
+
+    body.practice-fullscreen-active {
+      background: #f1f6fa;
+    }
+
+    body.practice-fullscreen-active header,
+    body.practice-fullscreen-active .sidebar {
+      display: none !important;
+    }
+
+    body.practice-fullscreen-active .layout {
+      display: block !important;
+      min-height: 100vh !important;
+    }
+
+    body.practice-fullscreen-active main {
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow-x: visible !important;
     }
 
 
@@ -2509,212 +2529,294 @@
 
 
 /* =========================================================
-   16. ACTIVE PRACTICE — QUESTION SCREEN
+   16 & 17. ACTIVE PRACTICE — QUESTION SCREEN & NAVIGATOR
 ========================================================= */
 
 #mcqTest {
-    width: calc(100% - 28px);
-    max-width: 900px;
-    margin: 20px auto;
-    padding: 22px;
-    background: linear-gradient(180deg, #ffffff, #f5fbff);
-    border: 1px solid #d8edff;
-    border-radius: 20px;
-    box-shadow: 0 8px 28px rgba(2, 132, 199, .08);
-}
-
-#mcqProgress {
-    display: inline-block;
-    padding: 8px 14px;
-    margin-bottom: 18px;
-    border-radius: 20px;
-    background: #e0f2fe;
-    color: #0369a1;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.practice-timer-display {
     width: 100%;
-    margin: 0 0 16px;
-    padding: 13px 16px;
-    border: 1px solid #bae6fd;
-    border-radius: 12px;
-    background: #eff8ff;
-    color: #0369a1;
-    font-size: 16px;
-    font-weight: 800;
-    text-align: center;
-    letter-spacing: .5px;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 0 88px;
+    background: #f1f6fa;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100vh;
 }
 
-#mcqQuestion {
-    margin: 8px 0 22px;
-    padding: 20px;
+.practice-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
     background: #ffffff;
-    border: 1px solid #dbeafe;
-    border-radius: 16px;
-    color: #082f6b;
-    font-size: 18px;
-    line-height: 1.65;
-    font-weight: 750;
+    border-bottom: 1px solid #e2ecf4;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-#mcqOptions {
+.practice-nav-trigger {
+    border: none;
+    background: transparent;
+    color: #0f568e;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.practice-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    background: #f8fafc;
+    border: 1px solid #dbe4ec;
+    border-radius: 9px;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.practice-topbar-progress {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
+    align-items: flex-end;
+    gap: 5px;
+    min-width: 82px;
+    flex-shrink: 0;
 }
 
-#mcqOptions .mcq-option {
-    width: 100%;
-    min-height: 58px;
-    padding: 14px 16px;
-    border: 1.5px solid #dbeafe;
-    border-radius: 14px;
-    background: #ffffff;
-    color: #16416b;
-    font-size: 15px;
-    font-weight: 650;
-    line-height: 1.5;
-    text-align: left;
-    cursor: pointer;
-    transition: background .2s ease, border-color .2s ease;
+.practice-topbar-progress span {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
 }
 
-#mcqOptions .mcq-option.selected {
-    background: #e0f2fe;
-    border: 2px solid #0284c7;
-    color: #075985;
-}
-
-#mcqOptions .mcq-option.mcq-correct {
-    background: #dcfce7 !important;
-    border: 2px solid #22c55e !important;
-    color: #166534 !important;
-}
-
-#mcqOptions .mcq-option.mcq-incorrect {
-    background: #fee2e2 !important;
-    border: 2px solid #ef4444 !important;
-    color: #991b1b !important;
-}
-
-#mcqOptions .mcq-option:disabled {
-    cursor: default;
-    opacity: 1;
-}
-
-#instantFeedback {
-    border-radius: 14px;
-    line-height: 1.6;
-}
-
-#mcqTest > button {
-    margin: 5px 4px 5px 0;
-}
-
-
-/* =========================================================
-   17. QUESTION NAVIGATOR
-========================================================= */
-
-#mcqTest .question-navigator {
-    margin-bottom: 22px;
-    padding: 14px;
-    background: #f0f9ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 16px;
-}
-
-#mcqTest .question-navigator-toggle {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 14px;
-    background: linear-gradient(135deg, #0284c7, #0369a1);
-    color: #ffffff;
-    border: none;
-    border-radius: 11px;
-    font-size: 15px;
-    font-weight: 750;
-    cursor: pointer;
-}
-
-#mcqTest #questionNavigatorPanel {
-    padding-top: 16px;
-}
-
-#mcqTest #questionNavigatorGrid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 9px;
-}
-
-#mcqTest .navigator-question {
+.practice-progress-track {
     position: relative;
-    min-height: 43px;
+    width: 80px;
+    height: 5px;
+    background: #e2ecf4;
+    border-radius: 999px;
+}
+
+.practice-progress-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg, #38bdf8, #0284c7);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.practice-progress-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #7dd3fc;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px #0284c7;
+    transition: left 0.25s ease;
+}
+
+#questionNavigatorPanel {
+    max-width: 680px;
+    margin: 10px auto 0;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #d8e6f1;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+#questionNavigatorGrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.navigator-question {
+    position: relative;
+    min-height: 40px;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     cursor: pointer;
 }
 
-#mcqTest .navigator-unattempted {
-    background: #e2e8f0;
-    color: #475569;
-}
+.navigator-unattempted { background: #f1f5f9; color: #475569; }
+.navigator-attempted { background: #bae6fd; color: #075985; border-color: #38bdf8; }
+.navigator-correct { background: #bbf7d0; color: #166534; border-color: #4ade80; }
+.navigator-incorrect { background: #fecaca; color: #991b1b; border-color: #f87171; }
+.navigator-review::after { content: "⚑"; position: absolute; top: -7px; right: -4px; color: #ea580c; font-size: 13px; }
+.navigator-current { outline: 2.5px solid #0284c7; outline-offset: 2px; z-index: 1; }
 
-#mcqTest .navigator-attempted {
-    background: #bae6fd;
-    color: #075985;
-    border-color: #38bdf8;
-}
-
-#mcqTest .navigator-correct {
-    background: #bbf7d0;
-    color: #166534;
-    border-color: #4ade80;
-}
-
-#mcqTest .navigator-incorrect {
-    background: #fecaca;
-    color: #991b1b;
-    border-color: #f87171;
-}
-
-#mcqTest .navigator-review::after {
-    content: "⚑";
-    position: absolute;
-    top: -8px;
-    right: -5px;
-    color: #ea580c;
-    font-size: 15px;
-}
-
-#mcqTest .navigator-current {
-    outline: 3px solid #0284c7;
-    outline-offset: 2px;
-    z-index: 1;
-}
-
-#mcqTest .navigator-legend {
+.navigator-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 17px;
+    margin-top: 12px;
     font-size: 11px;
-    color: #334155;
+    color: #475569;
 }
 
-#mcqTest #practiceReviewButton.active {
-    background: #fff7ed;
-    color: #c2410c;
-    border-color: #fb923c;
+.practice-body-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 14px 20px;
 }
+
+.practice-meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    border: 1px solid #dce4ec;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.practice-question-card {
+    background: #ffffff;
+    border: 1px solid #dce6ef;
+    border-radius: 16px;
+    padding: 18px 16px 0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.practice-card-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+#mcqProgress {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    margin: 0;
+    border-radius: 7px;
+    background: #e1effb;
+    color: #0f3b63;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.subject-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+.subject-icon-badge svg { width: 18px; height: 18px; }
+.subject-icon-badge.chem { background: #e8f4fd; color: #0c6da8; }
+.subject-icon-badge.bio  { background: #e6f7f0; color: #0f766e; }
+.subject-icon-badge.phy  { background: #eef2ff; color: #3730a3; }
+
+#mcqQuestion {
+    margin: 0 0 18px;
+    color: #0f172a;
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 800;
+}
+
+#mcqOptions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+.mcq-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 15.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mcq-option-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.mcq-option-radio {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #cbd5e1; background: #ffffff;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 12px; font-weight: 900; color: #ffffff;
+}
+.mcq-option-status { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.mcq-option-status-icon { width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #ffffff; }
+
+.mcq-option.selected { background: #eff6ff; border-color: #0284c7; }
+.mcq-option.selected .mcq-option-radio { background: #0284c7; border-color: #0284c7; }
+
+.mcq-option.mcq-correct { background: #e6f4fb !important; border: 1.8px solid #168bcb !important; color: #0f172a !important; }
+.mcq-option.mcq-correct .mcq-option-radio { background: #53b3b8; border-color: #53b3b8; }
+.mcq-option.mcq-correct .mcq-option-status { color: #0d9488; }
+.mcq-option.mcq-correct .mcq-option-status-icon { background: #0d9488; }
+
+.mcq-option.mcq-incorrect { background: #fef2f2 !important; border: 1.8px solid #ef4444 !important; color: #7f1d1d !important; }
+.mcq-option.mcq-incorrect .mcq-option-radio { background: #ef4444; border-color: #ef4444; }
+.mcq-option.mcq-incorrect .mcq-option-status { color: #dc2626; }
+.mcq-option.mcq-incorrect .mcq-option-status-icon { background: #dc2626; }
+
+#instantFeedback {
+    margin: 4px 0 18px;
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: #eef7fd;
+    border: 1px solid #cce3f5;
+    border-left: 4px solid #38bdf8;
+}
+#instantFeedback.feedback-incorrect { background: #fef2f2; border-color: #fecaca; border-left-color: #ef4444; }
+.feedback-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.feedback-title { margin: 0; font-size: 16px; font-weight: 800; color: #0b6e99; }
+.feedback-thumb-badge { width: 30px; height: 30px; border-radius: 50%; background: #d8eefc; color: #0c6da8; display: inline-flex; align-items: center; justify-content: center; }
+.feedback-exp-heading { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 5px; }
+.feedback-exp-text { margin: 0; font-size: 14px; line-height: 1.5; color: #334155; }
+
+.practice-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 13px 0 15px; margin-top: 6px; border-top: 1px solid #e6edf3;
+}
+.practice-bookmark-btn { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; color: #0c6da8; font-size: 14px; font-weight: 700; padding: 6px 4px; cursor: pointer; }
+.practice-review-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; color: #334155; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.practice-review-btn.active { background: #fff7ed; border-color: #fb923c; color: #c2410c; }
+
+.practice-bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: #ffffff; border-top: 1px solid #e2ecf4;
+    padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.practice-bottom-right { display: flex; align-items: center; gap: 8px; }
+.practice-nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.practice-nav-btn.secondary { background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; }
+.practice-nav-btn.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+.practice-nav-btn.primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); border: none; color: #ffffff; }
 
 
 /* =========================================================
@@ -5014,31 +5116,29 @@
      MCQ TEST
 ========================= -->
 
-<div
-  class="panel"
-  id="mcqTest"
-  style="display:none;"
->
+<div class="panel" id="mcqTest" style="display:none;">
 
-  
-<!-- QUESTION NAVIGATOR -->
-<div class="question-navigator">
+    <div class="practice-topbar">
+        <button type="button" class="practice-nav-trigger" onclick="toggleQuestionNavigator()">
+            Question Navigator
+        </button>
 
-    <button
-        type="button"
-        class="question-navigator-toggle"
-        onclick="toggleQuestionNavigator()"
-    >
-        <span>Question Navigator</span>
-        <span id="navigatorArrow">▼</span>
-    </button>
+        <div class="practice-timer-pill" id="practiceTopTimerPill" style="display:none;">
+            <span>⏱</span>
+            <span>Time Remaining: <strong id="practiceTopTimerValue">00:00</strong></span>
+        </div>
 
-    <div
-        id="questionNavigatorPanel"
-        style="display:none;"
-    >
+        <div class="practice-topbar-progress">
+            <span id="practiceTopProgressText">Question 1 of 1</span>
+            <div class="practice-progress-track">
+                <div class="practice-progress-fill" id="practiceProgressFill"></div>
+                <div class="practice-progress-knob" id="practiceProgressKnob"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="questionNavigatorPanel" style="display:none;">
         <div id="questionNavigatorGrid"></div>
-
         <div class="navigator-legend">
             <span>🟢 Correct</span>
             <span>🔴 Incorrect</span>
@@ -5048,95 +5148,64 @@
         </div>
     </div>
 
-</div>
+    <div class="practice-body-wrap">
 
-  
-  <div
-    id="mcqProgress"
-    class="page-description"
-  >
-    Question 1
-  </div>
+        <div class="practice-meta-tag" id="practiceChapterTopicTag">
+            Chapter • Topic
+        </div>
 
+        <div class="practice-question-card">
 
-  <h3 id="mcqQuestion">
-    Loading question...
-  </h3>
+            <div class="practice-card-badge-row">
+                <div id="mcqProgress">Question 1 of 1</div>
+                <div class="subject-icon-badge chem" id="practiceSubjectIcon" aria-label="Subject"></div>
+            </div>
 
+            <h3 id="mcqQuestion">Loading question...</h3>
 
-  <div id="mcqOptions">
+            <div id="mcqOptions"></div>
 
-  </div>
+            <div id="instantFeedback" style="display:none;"></div>
 
-  <div
-    id="instantFeedback"
-    style="display:none; margin-top:15px; padding:15px; border-radius:10px;"
->
-  </div>
+            <div class="practice-card-footer">
+                <button class="practice-bookmark-btn" onclick="togglePracticeBookmark()" id="practiceBookmarkButton" type="button">
+                    ☆ Bookmark
+                </button>
+                <button class="practice-review-btn" onclick="togglePracticeReview()" id="practiceReviewButton" type="button">
+                    ⚑ Mark for Review
+                </button>
+            </div>
 
-  <!-- =========================
-       BOOKMARK BUTTON
-  ========================= -->
+        </div>
 
-  <button
-    class="button secondary"
-    onclick="togglePracticeBookmark()"
-    id="practiceBookmarkButton"
-    type="button"
-  >
-    ☆ Bookmark
-  </button>
+        <div id="practicePausedPanel"
+             style="display:none; margin-top:20px; padding:24px; text-align:center; background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px;">
+            <h3 style="color:#0284c7; margin-top:0;">Practice Paused</h3>
+            <p style="color:#475569;">Your progress and remaining time have been saved.</p>
+            <button type="button" class="button primary" onclick="resumeFromPausedPanel()">
+                ▶ Resume Practice
+            </button>
+            <button type="button" class="button secondary" onclick="exitPausedPracticeToSubjects()">
+                Back to Practice Setup
+            </button>
+        </div>
 
-  
-<button
-    class="button secondary"
-    onclick="togglePracticeReview()"
-    id="practiceReviewButton"
-    type="button"
->
-    ⚑ Mark for Review
-</button>
-  
+    </div>
 
-  <button
-    class="button secondary"
-    onclick="previousMcq()"
-    id="previousMcqButton"
-  >
-    Previous
-  </button>
+    <div class="practice-bottom-bar">
+        <button class="practice-nav-btn secondary" onclick="previousMcq()" id="previousMcqButton" type="button">
+            ← Previous
+        </button>
 
-
-  <button
-    class="button primary"
-    onclick="nextMcq()"
-    id="nextMcqButton"
-  >
-    Next
-  </button>
-  
-
-  <button
-    class="button secondary"
-    onclick="pausePractice()"
-    id="pausePracticeButton"
-    type="button"
->
-    ⏸ Pause
-</button>
-
-<div id="practicePausedPanel"
-     style="display:none; margin-top:20px; padding:24px; text-align:center; background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px;">
-    <h3 style="color:#0284c7; margin-top:0;">Practice Paused</h3>
-    <p style="color:#475569;">Your progress and remaining time have been saved.</p>
-    <button type="button" class="button primary" onclick="resumeFromPausedPanel()">
-        ▶ Resume Practice
-    </button>
-    <button type="button" class="button secondary" onclick="exitPausedPracticeToSubjects()">
-        Back to Practice Setup
-    </button>
-</div>
-
+        <div class="practice-bottom-right">
+            <button class="practice-nav-btn primary" onclick="nextMcq()" id="nextMcqButton" type="button">
+                Next →
+            </button>
+            <button class="practice-nav-btn secondary" onclick="pausePractice()" id="pausePracticeButton" type="button">
+                ⏸ Pause
+            </button>
+        </div>
+    </div>
 
 </div>
 
@@ -10344,80 +10413,128 @@ async function changeStudentPassword() {
 // DISPLAY QUESTION
 // ==========================================
 
+function setPracticeFullscreen(active) {
+    document.body.classList.toggle("practice-fullscreen-active", Boolean(active));
+}
+
+function getSubjectSvgIcon(subject) {
+    const s = String(subject || "").trim().toLowerCase();
+
+    if (s === "biology" || s === "bio") {
+        return {
+            cls: "bio",
+            svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`
+        };
+    }
+
+    if (s === "physics" || s === "phy") {
+        return {
+            cls: "phy",
+            svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/></svg>`
+        };
+    }
+
+    return {
+        cls: "chem",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg>`
+    };
+}
+
 function displayPracticeQuestion() {
-
     const question = practiceQuestions[currentPracticeIndex];
-
     if (!question) return;
 
+    const total = practiceQuestions.length;
+    const currentNum = currentPracticeIndex + 1;
+
+    const topProgressText = document.getElementById("practiceTopProgressText");
+    const progressFill = document.getElementById("practiceProgressFill");
+    const progressKnob = document.getElementById("practiceProgressKnob");
+    const pct = total > 0 ? (currentNum / total) * 100 : 0;
+
+    if (topProgressText) topProgressText.textContent = `Question ${currentNum} of ${total}`;
+    if (progressFill) progressFill.style.width = `${pct}%`;
+    if (progressKnob) progressKnob.style.left = `${pct}%`;
+
+    const metaTag = document.getElementById("practiceChapterTopicTag");
+    if (metaTag) {
+        const chapter = (question.chapter || practiceSelectedChapter || "Chapter").trim();
+        const topic = (question.topic || practiceSelectedTopic || "Topic").trim();
+        metaTag.textContent = `${chapter} • ${topic}`;
+    }
+
     const progress = document.getElementById("mcqProgress");
+    if (progress) progress.textContent = `Question ${currentNum} of ${total}`;
+
+    const iconBadge = document.getElementById("practiceSubjectIcon");
+    if (iconBadge) {
+        const iconData = getSubjectSvgIcon(question.subject || practiceSelectedSubject);
+        iconBadge.className = `subject-icon-badge ${iconData.cls}`;
+        iconBadge.innerHTML = iconData.svg;
+    }
+
     const questionBox = document.getElementById("mcqQuestion");
     const optionsBox = document.getElementById("mcqOptions");
     const feedbackBox = document.getElementById("instantFeedback");
 
-    progress.textContent =
-        `Question ${currentPracticeIndex + 1} of ${practiceQuestions.length}`;
-
     questionBox.textContent = question.question;
-
     optionsBox.innerHTML = "";
-
     feedbackBox.innerHTML = "";
     feedbackBox.style.display = "none";
+    feedbackBox.classList.remove("feedback-incorrect");
 
     const options = [
-        {key: "A", text: question.optiona},
-        {key: "B", text: question.optionb},
-        {key: "C", text: question.optionc},
-        {key: "D", text: question.optiond}
+        { key: "A", text: question.optiona },
+        { key: "B", text: question.optionb },
+        { key: "C", text: question.optionc },
+        { key: "D", text: question.optiond }
     ];
 
     const instantMode = getPracticeMode() === "instant";
+    const savedAnswer = practiceAnswers[currentPracticeIndex];
 
     options.forEach(option => {
-
         const button = document.createElement("button");
-
         button.type = "button";
         button.className = "mcq-option";
-        button.textContent = `${option.key}. ${option.text}`;
+        button.innerHTML = `
+            <span class="mcq-option-left">
+                <span class="mcq-option-radio"></span>
+                <span class="mcq-option-text"><strong>${option.key}.</strong> ${option.text}</span>
+            </span>
+            <span class="mcq-option-status"></span>
+        `;
 
-        button.onclick = function() {
-            selectMcqOption(option.key);
-        };
+        button.onclick = () => selectMcqOption(option.key);
 
-        if (practiceAnswers[currentPracticeIndex] === option.key) {
+        if (savedAnswer === option.key) {
             button.classList.add("selected");
+            button.querySelector(".mcq-option-radio").textContent = "✓";
         }
-
-        if (instantMode && practiceAnswers[currentPracticeIndex]) {
+        if (instantMode && savedAnswer) {
             button.disabled = true;
         }
-
         optionsBox.appendChild(button);
-
     });
 
-    if (instantMode && practiceAnswers[currentPracticeIndex]) {
-        showInstantFeedback(
-            question,
-            practiceAnswers[currentPracticeIndex]
-        );
+    if (instantMode && savedAnswer) {
+        showInstantFeedback(question, savedAnswer);
     }
 
     updatePracticeBookmarkButton();
     updatePracticeReviewButton();
     updateQuestionNavigator();
 
-  const nextButton = document.getElementById("nextMcqButton");
+    const prevBtn = document.getElementById("previousMcqButton");
+    if (prevBtn) prevBtn.disabled = currentPracticeIndex === 0;
 
-if (nextButton) {
-    nextButton.textContent =
-        currentPracticeIndex === practiceQuestions.length - 1
-            ? "Submit Practice"
-            : "Next";
-}
-  
+    const nextButton = document.getElementById("nextMcqButton");
+    if (nextButton) {
+        nextButton.textContent =
+            currentPracticeIndex === practiceQuestions.length - 1
+                ? "Submit Practice →"
+                : "Next →";
+    }
 }
 
   
@@ -10817,90 +10934,50 @@ updateQuestionNavigator();
 
 
 function showInstantFeedback(question, selectedAnswer) {
-
     const feedbackBox = document.getElementById("instantFeedback");
-
     if (!feedbackBox) return;
 
-    feedbackBox.innerHTML = "";
-
-    const correctAnswer = String(
-        question.answer || ""
-    ).trim().toUpperCase();
-
-    const selected = String(selectedAnswer || "")
-        .trim()
-        .toUpperCase();
-
+    const correctAnswer = String(question.answer || "").trim().toUpperCase();
+    const selected = String(selectedAnswer || "").trim().toUpperCase();
     const isCorrect = selected === correctAnswer;
 
-    // ==========================================
-    // COLOUR THE MCQ OPTIONS
-    // ==========================================
-
-    const optionButtons = document.querySelectorAll(
-        "#mcqOptions .mcq-option"
-    );
-
+    const optionButtons = document.querySelectorAll("#mcqOptions .mcq-option");
     const optionKeys = ["A", "B", "C", "D"];
 
     optionButtons.forEach((button, index) => {
+        const key = optionKeys[index];
+        const radio = button.querySelector(".mcq-option-radio");
+        const status = button.querySelector(".mcq-option-status");
 
-        button.classList.remove(
-            "selected",
-            "mcq-correct",
-            "mcq-incorrect"
-        );
+        button.classList.remove("selected", "mcq-correct", "mcq-incorrect");
 
-        if (optionKeys[index] === correctAnswer) {
+        if (key === correctAnswer) {
             button.classList.add("mcq-correct");
-        }
-
-        if (
-            optionKeys[index] === selected &&
-            !isCorrect
-        ) {
+            if (radio) radio.textContent = "✓";
+            if (status) {
+                status.innerHTML = `<span class="mcq-option-status-icon">✓</span> Correct!`;
+            }
+        } else if (key === selected && !isCorrect) {
             button.classList.add("mcq-incorrect");
+            if (radio) radio.textContent = "✕";
+            if (status) {
+                status.innerHTML = `<span class="mcq-option-status-icon">✕</span> Incorrect`;
+            }
+        } else if (radio) {
+            radio.textContent = "";
         }
-
     });
 
-    // ==========================================
-    // FEEDBACK MESSAGE
-    // ==========================================
-
-    const heading = document.createElement("h3");
-
-    heading.textContent = isCorrect
-        ? "Correct!"
-        : "Incorrect";
-
-    heading.style.color = isCorrect ? "#15803D" : "#DC2626";
-
-    const answerText = document.createElement("p");
-
-    answerText.textContent =
-        `Correct Answer: ${correctAnswer}`;
-
-    const explanationTitle = document.createElement("strong");
-
-    explanationTitle.textContent = "Explanation";
-
-    const explanation = document.createElement("p");
-
-    explanation.textContent =
-        question.explanation || "No explanation available.";
-
-    feedbackBox.appendChild(heading);
-    feedbackBox.appendChild(answerText);
-    feedbackBox.appendChild(explanationTitle);
-    feedbackBox.appendChild(explanation);
-
+    feedbackBox.classList.toggle("feedback-incorrect", !isCorrect);
     feedbackBox.style.display = "block";
-
-    feedbackBox.style.background = isCorrect
-        ? "#DCFCE7"
-        : "#FEE2E2";
+    feedbackBox.innerHTML = `
+        <div class="feedback-header">
+            <h4 class="feedback-title">${isCorrect ? `Correct Answer: ${correctAnswer}` : `Incorrect • Correct Answer: ${correctAnswer}`}</h4>
+            <span class="feedback-thumb-badge">${isCorrect ? "👍" : "👎"}</span>
+        </div>
+        <div class="feedback-exp-heading">💡 Explanation</div>
+        <p class="feedback-exp-text">${question.explanation || "No explanation available."}</p>
+    `;
 }
 
 
