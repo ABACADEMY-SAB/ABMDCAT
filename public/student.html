@@ -9832,11 +9832,14 @@ await discardPausedPracticeInDb();
         }
 
 
-    } catch (error) {
+} catch (error) {
 
-        console.error("Start practice error:", error);
+    console.error("Start practice error:", error);
 
-        alert("Something went wrong while starting practice.");
+    alert(
+        "Practice Error: " +
+        (error.message || error)
+    );
 
     }
 
